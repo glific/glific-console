@@ -1,0 +1,153 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { currentUserKey } from "@/features/auth/current-user";
+import { request } from "@/graphql/client";
+import { graphql } from "@/graphql/document";
+import type {
+  OrganizationInput,
+  OrganizationSettingsQuery,
+  OrganizationSettingsQueryVariables,
+  QualityRatingQuery,
+  QualityRatingQueryVariables,
+  SettingsLanguagesQuery,
+  SettingsLanguagesQueryVariables,
+  SettingsProvidersQuery,
+  SettingsProvidersQueryVariables,
+  UpdateOrganizationSettingsMutation,
+  UpdateOrganizationSettingsMutationVariables,
+} from "@/graphql/generated/graphql";
+
+const organizationSettingsQuery = graphql<OrganizationSettingsQuery, OrganizationSettingsQueryVariables>(`
+  query OrganizationSettings {
+    organization {
+      organization {
+        id
+        name
+        signaturePhrase
+        contact {
+          phone
+        }
+        defaultLanguage {
+          id
+        }
+        activeLanguages {
+          id
+        }
+        setting {
+          lowBalanceThreshold
+          criticalBalanceThreshold
+          sendWarningMail
+          allowBotNumberUpdate
+        }
+      }
+    }
+  }
+`);
+
+const languagesQuery = graphql<SettingsLanguagesQuery, SettingsLanguagesQueryVariables>(`
+  query SettingsLanguages($opts: Opts) {
+    languages(opts: $opts) {
+      id
+      label
+    }
+  }
+`);
+
+const qualityRatingQuery = graphql<QualityRatingQuery, QualityRatingQueryVariables>(`
+  query QualityRating {
+    qualityRating {
+      currentLimit
+    }
+  }
+`);
+
+const providersQuery = graphql<SettingsProvidersQuery, SettingsProvidersQueryVariables>(`
+  query SettingsProviders {
+    providers {
+      id
+      name
+      shortcode
+    }
+  }
+`);
+
+const updateOrganizationMutation = graphql<
+  UpdateOrganizationSettingsMutation,
+  UpdateOrganizationSettingsMutationVariables
+>(`
+  mutation UpdateOrganizationSettings($id: ID!, $input: OrganizationInput!) {
+    updateOrganization(id: $id, input: $input) {
+      organization {
+        id
+      }
+      errors {
+        key
+        message
+      }
+    }
+  }
+`);
+
+export const settingsKeys = {
+  all: ["settings"] as const,
+  organization: () => [...settingsKeys.all, "organization"] as const,
+  languages: () => [...settingsKeys.all, "languages"] as const,
+  qualityRating: () => [...settingsKeys.all, "qualityRating"] as const,
+  providers: () => [...settingsKeys.all, "providers"] as const,
+};
+
+export function useOrganizationSettings() {
+  return useQuery({
+    queryKey: settingsKeys.organization(),
+    queryFn: async () => (await request(organizationSettingsQuery)).organization?.organization ?? null,
+  });
+}
+
+export function useLanguages() {
+  return useQuery({
+    queryKey: settingsKeys.languages(),
+    queryFn: async () =>
+      ((await request(languagesQuery, { opts: { order: "ASC" } })).languages ?? []).flatMap((language) =>
+        language?.id ? [{ value: language.id, label: language.label ?? language.id }] : [],
+      ),
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useQualityRating() {
+  return useQuery({
+    queryKey: settingsKeys.qualityRating(),
+    queryFn: async () => (await request(qualityRatingQuery)).qualityRating?.currentLimit ?? null,
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useProviders() {
+  return useQuery({
+    queryKey: settingsKeys.providers(),
+    queryFn: async () =>
+      ((await request(providersQuery)).providers ?? [])
+        .flatMap((provider) =>
+          provider?.shortcode && provider.name ? [{ shortcode: provider.shortcode, name: provider.name }] : [],
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useUpdateOrganization() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: OrganizationInput }) => {
+      const result = (await request(updateOrganizationMutation, { id, input })).updateOrganization;
+      if (result?.errors?.length) throw new Error(result.errors[0]?.message ?? "");
+    },
+    onSuccess: async () => {
+      // The shell shows the organisation's name and the language menu its active languages.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: settingsKeys.organization() }),
+        queryClient.invalidateQueries({ queryKey: ["organization"] }),
+        queryClient.invalidateQueries({ queryKey: currentUserKey }),
+      ]);
+    },
+  });
+}

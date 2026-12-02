@@ -3,6 +3,7 @@ import { contactsHandlers } from "./contacts";
 import { glificAiHandlers } from "./glific-ai";
 import { notificationsHandlers } from "./notifications";
 import { organizationHandlers } from "./organization";
+import { settingsHandlers } from "./settings";
 import { userHandlers } from "./user";
 
 export { glificApi } from "./api";
@@ -16,4 +17,5 @@ export const handlers = [
   ...notificationsHandlers,
   ...glificAiHandlers,
   ...contactsHandlers,
+  ...settingsHandlers,
 ];

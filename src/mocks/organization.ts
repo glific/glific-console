@@ -29,6 +29,7 @@ export const organizationHandlers = [
           ticketingEnabled: false,
           whatsappFormsEnabled: true,
           whatsappGroupEnabled: false,
+          webChannelEnabled: true,
         },
       },
     }),

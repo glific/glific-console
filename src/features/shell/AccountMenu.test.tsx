@@ -19,7 +19,7 @@ describe("account menu", () => {
       "href",
       `${location.origin}/myaccount`,
     );
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", `${location.origin}/settings`);
+    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings");
     expect(screen.getByRole("menuitem", { name: "Organizations" })).toHaveAttribute(
       "href",
       `${location.origin}/organizations`,
