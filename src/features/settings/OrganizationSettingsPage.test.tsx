@@ -1,0 +1,183 @@
+import { screen, within } from "@testing-library/react";
+import { HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { currentUserWithRoles, glificApi } from "@/mocks/handlers";
+import { organizationSettings } from "@/mocks/settings";
+import { expectNoA11yViolations } from "@/test/axe";
+import { worker } from "@/test/msw";
+import { renderRoute } from "@/test/render";
+
+const nameField = () => screen.findByRole("textbox", { name: "Organisation name" });
+
+function captureUpdate() {
+  const calls: { id: string; input: Record<string, unknown> }[] = [];
+  worker.use(
+    glificApi.mutation("UpdateOrganizationSettings", ({ variables }) => {
+      calls.push(variables as (typeof calls)[number]);
+      return HttpResponse.json({ data: { updateOrganization: { organization: { id: "1" }, errors: null } } });
+    }),
+  );
+  return calls;
+}
+
+function withSetting(setting: Partial<typeof organizationSettings.setting>) {
+  worker.use(
+    glificApi.query("OrganizationSettings", () =>
+      HttpResponse.json({
+        data: {
+          organization: {
+            organization: { ...organizationSettings, setting: { ...organizationSettings.setting, ...setting } },
+          },
+        },
+      }),
+    ),
+  );
+}
+
+describe("Settings: Organisation", () => {
+  it("opens on the Organisation tab with the saved settings, and passes axe", async () => {
+    const { router } = renderRoute("/settings");
+    await expect.element(await nameField()).toHaveValue("Glific");
+    expect(router.state.location.pathname).toBe("/settings/organization");
+    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Webhook signature" })).toHaveValue("glific-secret");
+    expect(screen.getByRole("textbox", { name: "Organisation phone number" })).toHaveAttribute("readonly");
+    expect(await screen.findByRole("textbox", { name: "WhatsApp tier" })).toHaveValue("TIER_10K");
+    const languages = screen.getByRole("combobox", { name: "Supported languages" });
+    expect(within(languages).getByText("English")).toBeVisible();
+    expect(within(languages).getByText("Hindi")).toBeVisible();
+    await expectNoA11yViolations();
+  });
+
+  it("lists the other tabs and integrations, which open in the current app until they move", async () => {
+    renderRoute("/settings/organization");
+    const general = await screen.findByRole("navigation", { name: "Settings" });
+    expect(within(general).getByRole("link", { name: "Organisation" })).toHaveAttribute("aria-current", "page");
+    expect(within(general).getByRole("link", { name: "Flows" })).toHaveAttribute(
+      "href",
+      `${location.origin}/settings/organization-flows`,
+    );
+    expect(within(general).getByRole("link", { name: "Billing" })).toHaveAttribute(
+      "href",
+      `${location.origin}/settings/billing`,
+    );
+    expect(await within(general).findByRole("link", { name: "Web channel" })).toHaveAttribute(
+      "href",
+      `${location.origin}/settings/web_channel`,
+    );
+    const integrations = await screen.findByRole("navigation", { name: "Integrations" });
+    await expect
+      .poll(() =>
+        within(integrations)
+          .queryAllByRole("link")
+          .map((link) => link.textContent),
+      )
+      .toEqual(["BigQuery", "Google Cloud Storage", "Gupshup"]);
+    expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute(
+      "href",
+      `${location.origin}/settings/gupshup`,
+    );
+  });
+
+  it("saves the same fields as the current app", async () => {
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Protsahan");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
+    await userEvent.fill(screen.getByRole("spinbutton", { name: "Low balance threshold for warning emails" }), "20");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toEqual({
+      id: "1",
+      input: {
+        name: "Protsahan",
+        activeLanguageIds: ["1", "2"],
+        defaultLanguageId: "1",
+        signaturePhrase: "glific-secret",
+        setting: { sendWarningMail: true, lowBalanceThreshold: "20", criticalBalanceThreshold: "5" },
+      },
+    });
+    expect(await screen.findByText("Settings saved")).toBeVisible();
+  });
+
+  it("checks required fields and that the default language is supported", async () => {
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.click(await screen.findByRole("combobox", { name: "Supported languages" }));
+    await userEvent.click(await screen.findByRole("option", { name: "English" }));
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => screen.getByRole("combobox", { name: "Supported languages" }).textContent).toBe("Hindi");
+    await userEvent.fill(await nameField(), "");
+    // Submit from the field: leaving it first shows its error and moves the Save button under the pointer.
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByText("Organisation name is required.")).toBeVisible();
+    expect(screen.getByText("Default language needs to be an active language.")).toBeVisible();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("asks for the thresholds only when warning emails are on", async () => {
+    withSetting({ sendWarningMail: true, lowBalanceThreshold: "", criticalBalanceThreshold: "-1" });
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Low balance threshold is required.")).toBeVisible();
+    expect(screen.getByText("Threshold value should not be negative!")).toBeVisible();
+    expect(calls).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
+    expect(screen.queryByRole("spinbutton", { name: "Low balance threshold for warning emails" })).toBeNull();
+  });
+
+  it("confirms before changing the number when Glific has allowed it", async () => {
+    withSetting({ allowBotNumberUpdate: true });
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    const phone = await screen.findByRole("textbox", { name: "Organisation phone number" });
+    await expect.element(phone).toHaveValue("917834811114");
+    await userEvent.fill(phone, "919999999999");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Are you sure you want to update the phone number?",
+    });
+    expect(within(dialog).getByText(/The new number will be 919999999999\./)).toBeVisible();
+    await expectNoA11yViolations(dialog);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Update number" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]?.input.phone).toBe("919999999999");
+  });
+
+  it("shows the backend's error when saving fails", async () => {
+    worker.use(
+      glificApi.mutation("UpdateOrganizationSettings", () =>
+        HttpResponse.json({
+          data: { updateOrganization: { organization: null, errors: [{ key: "name", message: "Name is taken" }] } },
+        }),
+      ),
+    );
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Other");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Name is taken")).toBeVisible();
+  });
+
+  it("shows an error with a retry when the settings don't load", async () => {
+    worker.use(glificApi.query("OrganizationSettings", () => HttpResponse.json({ errors: [{ message: "boom" }] })));
+    renderRoute("/settings/organization");
+    expect(await screen.findByRole("heading", { name: "Couldn't load the organisation settings" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  it("is open to admins only, as in the current app", async () => {
+    for (const roles of [["Manager"], ["Staff"], ["Counsellor"]]) {
+      worker.use(currentUserWithRoles(roles));
+      const { unmount } = renderRoute("/settings/organization");
+      expect(await screen.findByRole("heading", { level: 1, name: /permission|access/i })).toBeVisible();
+      expect(screen.queryByRole("textbox", { name: "Organisation name" })).toBeNull();
+      unmount();
+    }
+    worker.use(currentUserWithRoles(["Admin"]));
+    renderRoute("/settings/organization");
+    await expect.element(await nameField()).toHaveValue("Glific");
+  });
+});
