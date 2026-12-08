@@ -109,6 +109,27 @@ function Combobox(props: ComboboxProps) {
     }
   }
 
+  const triggerProps = {
+    id,
+    type: "button",
+    role: "combobox",
+    "aria-expanded": open,
+    "aria-label": props["aria-label"],
+    "aria-invalid": props["aria-invalid"],
+    "aria-describedby": props["aria-describedby"],
+    disabled,
+    "data-slot": "combobox-trigger",
+  } as const
+  const chevron = (
+    <ChevronDownIcon
+      aria-hidden="true"
+      className={cn(
+        "text-muted-foreground transition-transform",
+        open && "rotate-180",
+      )}
+    />
+  )
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {props.multiple ? (
@@ -138,15 +159,7 @@ function Combobox(props: ComboboxProps) {
             ))}
             <PopoverTrigger asChild>
               <Button
-                id={id}
-                type="button"
-                role="combobox"
-                aria-expanded={open}
-                aria-label={props["aria-label"]}
-                aria-invalid={props["aria-invalid"]}
-                aria-describedby={props["aria-describedby"]}
-                disabled={disabled}
-                data-slot="combobox-trigger"
+                {...triggerProps}
                 variant="ghost"
                 size="sm"
                 className="font-normal text-primary hover:text-primary aria-expanded:text-primary"
@@ -161,13 +174,7 @@ function Combobox(props: ComboboxProps) {
                     {t("combobox.add")}
                   </>
                 )}
-                <ChevronDownIcon
-                  aria-hidden="true"
-                  className={cn(
-                    "text-muted-foreground transition-transform",
-                    open && "rotate-180",
-                  )}
-                />
+                {chevron}
               </Button>
             </PopoverTrigger>
           </div>
@@ -175,15 +182,7 @@ function Combobox(props: ComboboxProps) {
       ) : (
         <PopoverTrigger asChild>
           <Button
-            id={id}
-            type="button"
-            role="combobox"
-            aria-expanded={open}
-            aria-label={props["aria-label"]}
-            aria-invalid={props["aria-invalid"]}
-            aria-describedby={props["aria-describedby"]}
-            disabled={disabled}
-            data-slot="combobox-trigger"
+            {...triggerProps}
             variant="outline"
             className={cn(
               "h-auto min-h-8 w-full justify-between font-normal aria-expanded:border-ring aria-expanded:ring-3 aria-expanded:ring-ring/50",
@@ -201,13 +200,7 @@ function Combobox(props: ComboboxProps) {
                 </span>
               )}
             </span>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className={cn(
-                "text-muted-foreground transition-transform",
-                open && "rotate-180",
-              )}
-            />
+            {chevron}
           </Button>
         </PopoverTrigger>
       )}
