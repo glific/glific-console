@@ -7,23 +7,25 @@ import { cn } from "@/lib/utils";
 export function FormActions({
   onCancel,
   saving = false,
+  saveDisabled = false,
   saveLabel,
   className,
 }: {
   onCancel: () => void;
   saving?: boolean;
+  saveDisabled?: boolean;
   saveLabel?: ReactNode;
   className?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <div className={cn("sticky bottom-0 flex justify-end gap-inline border-t bg-background py-stack", className)}>
-      <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
-        {t("form.cancel")}
-      </Button>
-      <Button type="submit" disabled={saving}>
+    <div className={cn("flex items-center gap-inline", className)}>
+      <Button type="submit" disabled={saving || saveDisabled}>
         {saving ? <Spinner size="sm" label={t("form.saving")} /> : null}
         {saveLabel ?? t("form.save")}
+      </Button>
+      <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>
+        {t("form.cancel")}
       </Button>
     </div>
   );

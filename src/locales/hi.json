@@ -207,7 +207,9 @@
   "combobox": {
     "placeholder": "चुनें…",
     "search": "खोजें…",
-    "empty": "कुछ नहीं मिला"
+    "empty": "कुछ नहीं मिला",
+    "add": "जोड़ें",
+    "remove": "{{label}} निकालें"
   },
   "datePicker": {
     "placeholder": "तारीख चुनें",
@@ -502,6 +504,59 @@
       "ai": "मैं अपने फ्लो में AI कैसे जोड़ूँ?",
       "sheets": "मैं अपने फ्लो में Google Sheets का उपयोग कैसे करूँ?",
       "broadcast": "मैं अपना फ्लो संपर्कों को कैसे भेजूँ?"
+    }
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "saved": "सेटिंग्स सहेजी गईं",
+    "saveError": "सेटिंग्स सहेजी नहीं जा सकीं। फिर से कोशिश करें।",
+    "nav": {
+      "general": "सेटिंग्स",
+      "integrations": "इंटीग्रेशन"
+    },
+    "tabs": {
+      "organization": "संगठन",
+      "flows": "फ्लो",
+      "billing": "बिलिंग",
+      "webChannel": "वेब चैनल"
+    },
+    "organization": {
+      "name": "संगठन का नाम",
+      "languages": "समर्थित भाषाएं",
+      "languagesPlaceholder": "भाषाएं जोड़ें",
+      "defaultLanguage": "डिफ़ॉल्ट भाषा",
+      "defaultLanguagePlaceholder": "भाषा चुनें",
+      "signature": "वेबहुक हस्ताक्षर",
+      "signaturePlaceholder": "एक गुप्त शब्द जिसे आपके वेबहुक जांचते हैं",
+      "phone": "संगठन का फ़ोन नंबर",
+      "phoneHint": "आप नंबर केवल एक बार बदल सकते हैं।",
+      "copyPhone": "फ़ोन नंबर कॉपी करें",
+      "phoneCopied": "फ़ोन नंबर कॉपी हो गया",
+      "copyError": "कॉपी नहीं हो सका। नंबर चुनकर कॉपी करें।",
+      "tier": "व्हाट्सएप टियर",
+      "warningMail": "बैलेंस कम होने पर मुझे ईमेल करें",
+      "lowBalance": "कम बैलेंस पर ($)",
+      "lowBalanceHint": "साप्ताहिक",
+      "criticalBalance": "गंभीर बैलेंस पर ($)",
+      "criticalBalanceHint": "हर दो दिन",
+      "loadError": "संगठन की सेटिंग्स लोड नहीं हो सकीं",
+      "phoneConfirm": {
+        "title": "क्या आप वाकई फ़ोन नंबर बदलना चाहते हैं?",
+        "description": "बाद में नंबर बदलना संभव नहीं होगा। नया नंबर {{phone}} होगा।",
+        "confirm": "नंबर बदलें"
+      },
+      "errors": {
+        "name": "संगठन का नाम आवश्यक है।",
+        "languages": "समर्थित भाषा की आवश्यकता है।",
+        "defaultLanguage": "डिफ़ॉल्ट भाषा की आवश्यकता है।",
+        "defaultNotActive": "डिफ़ॉल्ट भाषा के लिए एक सक्रिय भाषा होना आवश्यक है।",
+        "signature": "वेबहूक हस्ताक्षर आवश्यक है।",
+        "phone": "फ़ोन नंबर आवश्यक है.",
+        "phoneLength": "अधिकतम {{max}} वर्ण इस्तेमाल करें।",
+        "negative": "सीमा का मान ऋणात्मक नहीं हो सकता!",
+        "lowBalanceThreshold": "कम बैलेंस की सीमा आवश्यक है।",
+        "criticalBalanceThreshold": "गंभीर बैलेंस की सीमा आवश्यक है।"
+      }
     }
   }
 }

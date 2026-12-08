@@ -1,4 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
+import { admins } from "@/features/auth/current-user";
+import { RequireAccess } from "@/features/auth/RequireAccess";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequireGlificAdmin } from "@/features/auth/RequireGlificAdmin";
 import { NotFoundPage } from "./NotFoundPage";
@@ -51,6 +53,28 @@ export function createRoutes(): RouteObject[] {
             {
               path: "contacts",
               lazy: async () => ({ Component: (await import("@/features/contacts")).ContactsPage }),
+            },
+            {
+              path: "settings",
+              element: (
+                <RequireAccess allow={admins}>
+                  <Outlet />
+                </RequireAccess>
+              ),
+              children: [
+                {
+                  lazy: async () => ({ Component: (await import("@/features/settings")).SettingsLayout }),
+                  children: [
+                    { index: true, element: <Navigate to="organization" replace /> },
+                    {
+                      path: "organization",
+                      lazy: async () => ({
+                        Component: (await import("@/features/settings")).OrganizationSettingsPage,
+                      }),
+                    },
+                  ],
+                },
+              ],
             },
             {
               path: "design-system",

@@ -207,7 +207,9 @@
   "combobox": {
     "placeholder": "Select…",
     "search": "Search…",
-    "empty": "Nothing found"
+    "empty": "Nothing found",
+    "add": "Add",
+    "remove": "Remove {{label}}"
   },
   "datePicker": {
     "placeholder": "Pick a date",
@@ -502,6 +504,59 @@
       "ai": "How do I integrate AI into my flow?",
       "sheets": "How do I use Google Sheets in my flow?",
       "broadcast": "How do I broadcast my flow to the contacts?"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Settings saved",
+    "saveError": "Couldn't save the settings. Try again.",
+    "nav": {
+      "general": "Settings",
+      "integrations": "Integrations"
+    },
+    "tabs": {
+      "organization": "Organisation",
+      "flows": "Flows",
+      "billing": "Billing",
+      "webChannel": "Web channel"
+    },
+    "organization": {
+      "name": "Organisation name",
+      "languages": "Supported languages",
+      "languagesPlaceholder": "Add languages",
+      "defaultLanguage": "Default language",
+      "defaultLanguagePlaceholder": "Pick a language",
+      "signature": "Webhook signature",
+      "signaturePlaceholder": "A secret your webhooks check",
+      "phone": "Organisation phone number",
+      "phoneHint": "You can change the number only once.",
+      "copyPhone": "Copy phone number",
+      "phoneCopied": "Phone number copied",
+      "copyError": "Couldn't copy. Select the number and copy it instead.",
+      "tier": "WhatsApp tier",
+      "warningMail": "Email me when the balance runs low",
+      "lowBalance": "Low balance at ($)",
+      "lowBalanceHint": "Weekly",
+      "criticalBalance": "Critical balance at ($)",
+      "criticalBalanceHint": "Every two days",
+      "loadError": "Couldn't load the organisation settings",
+      "phoneConfirm": {
+        "title": "Are you sure you want to update the phone number?",
+        "description": "It will not be possible to update the number later. The new number will be {{phone}}.",
+        "confirm": "Update number"
+      },
+      "errors": {
+        "name": "Organisation name is required.",
+        "languages": "Supported language is required.",
+        "defaultLanguage": "Default language is required.",
+        "defaultNotActive": "Default language needs to be an active language.",
+        "signature": "Webhook signature is required.",
+        "phone": "Phone number is required.",
+        "phoneLength": "Use at most {{max}} characters.",
+        "negative": "Threshold value should not be negative!",
+        "lowBalanceThreshold": "Low balance threshold is required.",
+        "criticalBalanceThreshold": "Critical balance threshold is required."
+      }
     }
   }
 }
