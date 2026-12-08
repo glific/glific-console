@@ -38,6 +38,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
   const [pendingPhone, setPendingPhone] = useState<OrganizationValues | null>(null);
   const activeLanguageIds = useWatch({ control: form.control, name: "activeLanguageIds" });
   const sendWarningMail = useWatch({ control: form.control, name: "sendWarningMail" });
+  const defaultLanguageId = useWatch({ control: form.control, name: "defaultLanguageId" });
   const activeLanguages = languages.filter((language) => activeLanguageIds.includes(language.value));
 
   async function save(values: OrganizationValues) {
@@ -102,6 +103,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
               options={languages}
               value={field.value}
               onValueChange={field.onChange}
+              lockedValues={defaultLanguageId ? [defaultLanguageId] : []}
               placeholder={t("settings.organization.languagesPlaceholder")}
               {...aria}
             />
@@ -175,7 +177,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
           )}
         />
         {sendWarningMail ? (
-          <>
+          <div className="grid grid-cols-1 gap-stack sm:grid-cols-2">
             <FormField
               control={form.control}
               name="lowBalanceThreshold"
@@ -190,10 +192,14 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
               hint={t("settings.organization.criticalBalanceHint")}
               render={({ field, ...aria }) => <Input {...field} {...aria} type="number" min={0} inputMode="decimal" />}
             />
-          </>
+          </div>
         ) : null}
       </FormSection>
-      <FormActions onCancel={() => form.reset(defaults)} saving={update.isPending} />
+      <FormActions
+        onCancel={() => form.reset(defaults)}
+        saving={update.isPending}
+        saveDisabled={!form.formState.isDirty}
+      />
 
       <AlertDialog open={pendingPhone !== null} onOpenChange={(open) => !open && setPendingPhone(null)}>
         <AlertDialogContent>

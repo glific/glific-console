@@ -44,9 +44,12 @@ describe("Settings: Organisation", () => {
     expect(screen.getByRole("textbox", { name: "Webhook signature" })).toHaveValue("glific-secret");
     expect(screen.getByRole("textbox", { name: "Organisation phone number" })).toHaveAttribute("readonly");
     expect(await screen.findByRole("textbox", { name: "WhatsApp tier" })).toHaveValue("TIER_10K");
-    const languages = screen.getByRole("combobox", { name: "Supported languages" });
-    expect(within(languages).getByText("English")).toBeVisible();
-    expect(within(languages).getByText("Hindi")).toBeVisible();
+    const languages = screen
+      .getByRole("combobox", { name: "Supported languages" })
+      .closest<HTMLElement>("[data-slot=combobox-field]");
+    expect(within(languages as HTMLElement).getByText("English")).toBeVisible();
+    expect(within(languages as HTMLElement).getByText("Hindi")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     await expectNoA11yViolations();
   });
 
@@ -85,7 +88,7 @@ describe("Settings: Organisation", () => {
     renderRoute("/settings/organization");
     await userEvent.fill(await nameField(), "Protsahan");
     await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
-    await userEvent.fill(screen.getByRole("spinbutton", { name: "Low balance threshold for warning emails" }), "20");
+    await userEvent.fill(screen.getByRole("spinbutton", { name: "Low balance at ($)" }), "20");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await expect.poll(() => calls.length).toBe(1);
     expect(calls[0]).toEqual({
@@ -101,18 +104,18 @@ describe("Settings: Organisation", () => {
     expect(await screen.findByText("Settings saved")).toBeVisible();
   });
 
-  it("checks required fields and that the default language is supported", async () => {
+  it("checks required fields and keeps the default language among the supported ones", async () => {
     const calls = captureUpdate();
     renderRoute("/settings/organization");
-    await userEvent.click(await screen.findByRole("combobox", { name: "Supported languages" }));
-    await userEvent.click(await screen.findByRole("option", { name: "English" }));
+    await expect.element(await screen.findByRole("button", { name: "Remove Hindi" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Remove English" })).toBeNull();
+    await userEvent.click(screen.getByRole("combobox", { name: "Supported languages" }));
+    expect(await screen.findByRole("option", { name: "English" })).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard("{Escape}");
-    await expect.poll(() => screen.getByRole("combobox", { name: "Supported languages" }).textContent).toBe("Hindi");
     await userEvent.fill(await nameField(), "");
     // Submit from the field: leaving it first shows its error and moves the Save button under the pointer.
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByText("Organisation name is required.")).toBeVisible();
-    expect(screen.getByText("Default language needs to be an active language.")).toBeVisible();
     expect(calls).toHaveLength(0);
   });
 
@@ -120,13 +123,14 @@ describe("Settings: Organisation", () => {
     withSetting({ sendWarningMail: true, lowBalanceThreshold: "", criticalBalanceThreshold: "-1" });
     const calls = captureUpdate();
     renderRoute("/settings/organization");
-    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+    await userEvent.fill(await nameField(), "Protsahan");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Low balance threshold is required.")).toBeVisible();
     expect(screen.getByText("Threshold value should not be negative!")).toBeVisible();
     expect(calls).toHaveLength(0);
 
     await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
-    expect(screen.queryByRole("spinbutton", { name: "Low balance threshold for warning emails" })).toBeNull();
+    expect(screen.queryByRole("spinbutton", { name: "Low balance at ($)" })).toBeNull();
   });
 
   it("confirms before changing the number when Glific has allowed it", async () => {

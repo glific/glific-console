@@ -207,7 +207,9 @@
   "combobox": {
     "placeholder": "Select…",
     "search": "Search…",
-    "empty": "Nothing found"
+    "empty": "Nothing found",
+    "add": "Add",
+    "remove": "Remove {{label}}"
   },
   "datePicker": {
     "placeholder": "Pick a date",
@@ -533,10 +535,10 @@
       "copyError": "Couldn't copy. Select the number and copy it instead.",
       "tier": "WhatsApp tier",
       "warningMail": "Email me when the balance runs low",
-      "lowBalance": "Low balance threshold for warning emails",
-      "lowBalanceHint": "Receive low balance threshold mails once a week.",
-      "criticalBalance": "Critical balance threshold for warning emails",
-      "criticalBalanceHint": "Receive critical balance threshold mails every two days.",
+      "lowBalance": "Low balance at ($)",
+      "lowBalanceHint": "Weekly",
+      "criticalBalance": "Critical balance at ($)",
+      "criticalBalanceHint": "Every two days",
       "loadError": "Couldn't load the organisation settings",
       "phoneConfirm": {
         "title": "Are you sure you want to update the phone number?",
