@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { axeProblems, click, dismiss, internalLinks, markControls, openOverlay, settle, watch } from "./crawl";
+import { Journal, type StepKind } from "./journal";
 import { type ExploreRoute, exploredElsewhere, exploreRoutes } from "./routes";
 
 const MAX_CONTROLS = 60;
@@ -22,6 +23,9 @@ async function open(page: Page, route: ExploreRoute) {
   await page.goto(route.path);
   // The dev server compiles a page's modules on first request; the design system page is large.
   await expect(page.locator("h1").first()).toBeVisible({ timeout: 30_000 });
+  // Controls are listed once the page's data is in: the account menu, for one, appears only after the user loads.
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
   await settle(page);
 }
 
@@ -33,14 +37,16 @@ for (const route of exploreRoutes) {
       if (!route.signedOut) await signIn(page);
     });
 
-    test("every control can be clicked without an error", async ({ page }) => {
+    test("every control can be clicked without an error", async ({ page }, testInfo) => {
+      const journal = new Journal(route.path, "clicks every control");
       const problems: string[] = [];
-      const record = (action: string, found: string[]) => {
+      const record = (kind: StepKind, action: string, found: string[]) => {
+        journal.add(kind, action, found);
         for (const problem of found) problems.push(`${action}: ${problem}`);
       };
       const seen: string[] = [];
       watch(page, seen);
-      const flush = (action: string) => record(action, seen.splice(0));
+      const flush = (kind: StepKind, action: string) => record(kind, action, seen.splice(0));
       // Clicks run one after another on the same page; it's reloaded only when a click left it or removed the
       // next control, which keeps a page of 150 controls to a minute or two.
       const reset = async () => {
@@ -55,18 +61,22 @@ for (const route of exploreRoutes) {
       };
 
       await open(page, route);
-      flush("opening the page");
+      flush("open", `opening ${route.path}`);
       const controls = (await markControls(page, rootOf(route), "c")).slice(0, route.maxControls ?? MAX_CONTROLS);
 
       for (const control of controls) {
         const action = `clicking "${control.label}"`;
         const clicked = await clickOrReset(control.id);
-        flush(action);
-        if (!clicked) continue;
+        if (!clicked) {
+          seen.splice(0);
+          journal.skip("click", `${action} (gone from the page after an earlier click)`);
+          continue;
+        }
+        flush("click", action);
 
         let overlay = await openOverlay(page);
         if (overlay) {
-          record(`${action}, then its overlay`, await axeProblems(page, overlay));
+          record("accessibility", `${action}, then checking what it opened`, await axeProblems(page, overlay));
           const prefix = `${control.id}-`;
           const inner = (await markControls(page, overlay, prefix)).slice(0, MAX_OVERLAY_CONTROLS);
           for (const child of inner) {
@@ -82,24 +92,30 @@ for (const route of exploreRoutes) {
               if (!overlay) break;
               await markControls(page, overlay, prefix);
             }
-            await click(page, child.id).catch(() => false);
-            flush(`${action}, then "${child.label}"`);
+            const childAction = `${action}, then "${child.label}"`;
+            if (await click(page, child.id).catch(() => false)) flush("inside overlay", childAction);
+            else journal.skip("inside overlay", childAction);
           }
         }
         await dismiss(page);
       }
 
+      await journal.attach(testInfo);
       expect(problems, `problems found on ${route.path}`).toEqual([]);
     });
 
-    test("its links lead to real pages", async ({ page }) => {
+    test("its links lead to real pages", async ({ page }, testInfo) => {
+      const journal = new Journal(route.path, "follows every link");
       await open(page, route);
       const broken: string[] = [];
       for (const href of await internalLinks(page, rootOf(route))) {
         await page.goto(href);
         await settle(page);
-        if (await page.getByRole("heading", { level: 1, name: "Page not found" }).isVisible()) broken.push(href);
+        const missing = await page.getByRole("heading", { level: 1, name: "Page not found" }).isVisible();
+        journal.add("link", `following ${href}`, missing ? ["leads to Page not found"] : []);
+        if (missing) broken.push(href);
       }
+      await journal.attach(testInfo);
       expect(broken, `links on ${route.path} that lead to "Page not found"`).toEqual([]);
     });
   });

@@ -20,6 +20,9 @@ const CONTROL_SELECTOR = [
 ].join(",");
 
 const OVERLAY_SELECTOR = "[role=dialog],[role=alertdialog],[role=menu],[role=listbox]";
+const OVERLAY_BEFORE = "data-explore-before";
+/** Overlays a click opened: a menu or list box shown inline on the page (as the design system's demos are) isn't one. */
+const NEW_OVERLAY = `:is(${OVERLAY_SELECTOR}):not([${OVERLAY_BEFORE}])`;
 
 /** Ending the session would leave every later click on a signed-out page. */
 const SKIPPED_LABELS = /\b(log ?out|sign ?out)\b/i;
@@ -98,6 +101,12 @@ export async function markControls(page: Page, root: string, prefix: string): Pr
 export async function click(page: Page, id: string): Promise<boolean> {
   const control = page.locator(`[${MARK}="${id}"]`);
   if (!(await control.isVisible().catch(() => false))) return false;
+  await page.evaluate(
+    ([selector, before]) => {
+      for (const el of Array.from(document.querySelectorAll(selector as string))) el.setAttribute(before as string, "");
+    },
+    [OVERLAY_SELECTOR, OVERLAY_BEFORE],
+  );
   await control.click({ timeout: 2000 });
   await settle(page);
   return true;
@@ -109,7 +118,7 @@ export async function dismiss(page: Page) {
     let i = 0;
     i < 3 &&
     (await page
-      .locator(OVERLAY_SELECTOR)
+      .locator(NEW_OVERLAY)
       .last()
       .isVisible()
       .catch(() => false));
@@ -122,7 +131,7 @@ export async function dismiss(page: Page) {
 
 /** The menu or dialog a click opened, if any. */
 export async function openOverlay(page: Page): Promise<string | null> {
-  const overlay = page.locator(OVERLAY_SELECTOR).last();
+  const overlay = page.locator(NEW_OVERLAY).last();
   if (!(await overlay.isVisible().catch(() => false))) return null;
   // Numbered, so an overlay left over from an earlier click is never mistaken for this one.
   const id = String(++overlays);

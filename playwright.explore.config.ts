@@ -10,7 +10,11 @@ export default defineConfig({
   testDir: "e2e/explore",
   fullyParallel: true,
   forbidOnly: isCI,
-  reporter: isCI ? [["github"], ["html", { open: "never", outputFolder: "explore-report" }]] : "list",
+  reporter: [
+    isCI ? ["github"] : ["list"],
+    ["html", { open: "never", outputFolder: "explore-report" }],
+    ["./e2e/explore/summary-reporter.ts"],
+  ],
   timeout: 10 * 60_000,
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

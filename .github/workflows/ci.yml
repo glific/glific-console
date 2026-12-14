@@ -61,12 +61,14 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Click every control on every page
         run: pnpm test:explore
+      # Every run, not only failures: the report and summary show what was covered.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
           name: explore-report
           path: |
             explore-report
+            explore-results
             test-results
           retention-days: 7
 
