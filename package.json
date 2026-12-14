@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:explore": "playwright test --config playwright.explore.config.ts",
     "size": "size-limit",
     "check": "pnpm typecheck && pnpm lint && pnpm lint:ds && pnpm test",
     "changeset": "changeset",

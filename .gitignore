@@ -16,3 +16,4 @@ src/**/__screenshots__
 
 # Temporary copies made by tools/ds-lint/fixtures.test.ts
 **/__ds-lint-fixtures__/
+explore-report

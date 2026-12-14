@@ -46,6 +46,30 @@ jobs:
           path: coverage
           retention-days: 7
 
+  explore:
+    name: Explore every page (mock data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Click every control on every page
+        run: pnpm test:explore
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: explore-report
+          path: |
+            explore-report
+            test-results
+          retention-days: 7
+
   e2e:
     name: E2E and a11y (real backend)
     runs-on: ubuntu-latest
