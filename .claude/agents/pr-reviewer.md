@@ -48,7 +48,7 @@ Release one pages are reskins: same behaviour as the current app in the new desi
 ## 4. User flows
 
 `docs/review/user-flows.md` lists every flow the app supports. Walk the flows the PR touches in the browser, step by
-step, as a person would: keyboard too, not just clicks. With `MODE=full`, walk every flow in the file.
+step, as a person would: keyboard too, not just clicks.
 For each flow say passed, or what broke, with the step and a screenshot. Try the obvious mistakes: an empty form,
 a double click on Save, Escape in a dialog, Back after saving, a very long name. If the PR adds a flow the file
 doesn't list, say so: the PR should add it.

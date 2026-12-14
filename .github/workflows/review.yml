@@ -1,8 +1,8 @@
 name: AI review
 
 # Add the `review` label to a PR to have Claude review it: the code, parity with the current app, the design on
-# glific.vercel.app, and the user flows it touches, walked in a browser on mock data. `review:full` also walks every
-# flow in docs/review/user-flows.md. The label is removed when the review ends, so adding it again reviews again.
+# glific.vercel.app, and the user flows it touches, walked in a browser on mock data. The label is removed when the
+# review ends, so adding it again reviews again.
 on:
   pull_request:
     types: [labeled]
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   review:
-    if: github.event.label.name == 'review' || github.event.label.name == 'review:full'
+    if: github.event.label.name == 'review'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -50,7 +50,6 @@ jobs:
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
-            MODE: ${{ github.event.label.name == 'review:full' && 'full' || 'changed' }}
             APP_URL: ${{ env.APP_URL }}
             CURRENT APP: ./current-app
 
@@ -66,4 +65,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr edit ${{ github.event.pull_request.number }} --remove-label "${{ github.event.label.name }}"
+        run: gh pr edit ${{ github.event.pull_request.number }} --remove-label review
