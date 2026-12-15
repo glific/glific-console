@@ -1,12 +1,18 @@
 import type { ParseKeys } from "i18next";
 import {
+  AwardIcon,
   BotIcon,
+  ChartBarIcon,
   ChartColumnIcon,
+  FilePenLineIcon,
+  FileTextIcon,
   HouseIcon,
   LibraryBigIcon,
+  ListChecksIcon,
   type LucideIcon,
   MessagesSquareIcon,
   SettingsIcon,
+  SheetIcon,
   ShieldIcon,
   UsersIcon,
   WorkflowIcon,
@@ -29,7 +35,17 @@ export type NavPage = {
   label: ParseKeys;
   allow: readonly RoleKind[];
   service?: OrganizationService;
-} & ({ to: string; end?: boolean } | { currentAppPath: string });
+  /** Shown beside the page's name where pages are listed with icons (the Library column). */
+  icon?: LucideIcon;
+} & (
+  | {
+      to: string;
+      end?: boolean;
+      /** A page with its place here but not rebuilt yet: it says so, and links to the page in the current app. */
+      comingSoon?: { currentAppPath: string };
+    }
+  | { currentAppPath: string }
+);
 
 export interface NavSection {
   id: string;
@@ -42,6 +58,9 @@ export interface ResolvedPage {
   id: string;
   label: ParseKeys;
   target: NavLinkTarget;
+  icon?: LucideIcon;
+  /** The page in the current app, for a page that's coming soon here. */
+  currentAppHref?: string;
 }
 
 export interface ResolvedSection {
@@ -95,35 +114,58 @@ export const railGroups: readonly (readonly NavSection[])[] = [
       id: "library",
       label: "nav.library",
       icon: LibraryBigIcon,
+      // Every Library page opens here, in the Library's column; one not rebuilt yet says it's coming soon.
       pages: [
         {
           id: "interactiveMessages",
           label: "nav.pages.interactiveMessages",
           allow: managers,
-          currentAppPath: "/interactive-message",
+          icon: ListChecksIcon,
+          to: "/library/interactive-messages",
+          comingSoon: { currentAppPath: "/interactive-message" },
         },
-        { id: "templates", label: "nav.pages.templates", allow: managers, currentAppPath: "/template" },
+        {
+          id: "templates",
+          label: "nav.pages.templates",
+          allow: managers,
+          icon: FileTextIcon,
+          to: "/library/templates",
+          comingSoon: { currentAppPath: "/template" },
+        },
         {
           id: "whatsappForms",
           label: "nav.pages.whatsappForms",
           allow: managers,
           service: "whatsappFormsEnabled",
-          currentAppPath: "/whatsapp-forms",
+          icon: FilePenLineIcon,
+          to: "/library/whatsapp-forms",
+          comingSoon: { currentAppPath: "/whatsapp-forms" },
         },
         {
           id: "polls",
           label: "nav.pages.polls",
           allow: managers,
           service: "whatsappGroupEnabled",
-          currentAppPath: "/group/polls",
+          icon: ChartBarIcon,
+          to: "/library/polls",
+          comingSoon: { currentAppPath: "/group/polls" },
         },
-        { id: "sheets", label: "nav.pages.sheets", allow: managers, currentAppPath: "/sheet-integration" },
+        {
+          id: "sheets",
+          label: "nav.pages.sheets",
+          allow: managers,
+          icon: SheetIcon,
+          to: "/library/sheets",
+          comingSoon: { currentAppPath: "/sheet-integration" },
+        },
         {
           id: "certificates",
           label: "nav.pages.certificates",
           allow: managers,
           service: "certificateEnabled",
-          currentAppPath: "/certificates",
+          icon: AwardIcon,
+          to: "/library/certificates",
+          comingSoon: { currentAppPath: "/certificates" },
         },
       ],
     },
@@ -206,9 +248,15 @@ export const glificAdminSection: NavSection = {
 export const myAccountUrl = () => currentAppUrl("/myaccount");
 
 function resolvePage(page: NavPage): ResolvedPage {
-  const target: NavLinkTarget =
-    "to" in page ? { to: page.to, end: page.end } : { href: currentAppUrl(page.currentAppPath) };
-  return { id: page.id, label: page.label, target };
+  if (!("to" in page))
+    return { id: page.id, label: page.label, icon: page.icon, target: { href: currentAppUrl(page.currentAppPath) } };
+  return {
+    id: page.id,
+    label: page.label,
+    icon: page.icon,
+    target: { to: page.to, end: page.end },
+    ...(page.comingSoon ? { currentAppHref: currentAppUrl(page.comingSoon.currentAppPath) } : {}),
+  };
 }
 
 export function useNavigation() {
