@@ -165,6 +165,43 @@ describe("Settings: Organisation", () => {
     expect(await screen.findByText("Name is taken")).toBeVisible();
   });
 
+  it("shows a generic error, not the transport's, when the request itself fails", async () => {
+    worker.use(glificApi.mutation("UpdateOrganizationSettings", () => new HttpResponse(null, { status: 500 })));
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Other");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Couldn't save the settings. Try again.")).toBeVisible();
+  });
+
+  it("asks for the WhatsApp tier only on Gupshup", async () => {
+    let asked = false;
+    worker.use(
+      glificApi.query("Organization", () =>
+        HttpResponse.json({
+          data: {
+            organization: {
+              organization: {
+                id: "1",
+                name: "Glific",
+                isTrialOrg: false,
+                isSuspended: false,
+                bsp: { shortcode: "gupshup_enterprise" },
+              },
+            },
+          },
+        }),
+      ),
+      glificApi.query("QualityRating", () => {
+        asked = true;
+        return HttpResponse.json({ data: { qualityRating: { currentLimit: "TIER_10K" } } });
+      }),
+    );
+    renderRoute("/settings/organization");
+    await nameField();
+    expect(screen.queryByRole("textbox", { name: "WhatsApp tier" })).toBeNull();
+    expect(asked).toBe(false);
+  });
+
   it("shows an error with a retry when the settings don't load", async () => {
     worker.use(glificApi.query("OrganizationSettings", () => HttpResponse.json({ errors: [{ message: "boom" }] })));
     renderRoute("/settings/organization");

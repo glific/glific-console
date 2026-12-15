@@ -25,7 +25,7 @@ test.describe("settings", () => {
     test("can't open settings", async ({ page }) => {
       await page.goto("/settings/organization");
       await expect(page.getByRole("textbox", { name: "Organisation name" })).toHaveCount(0);
-      await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Settings");
+      await expect(page.getByRole("heading", { level: 1, name: "You don't have access to this page" })).toBeVisible();
     });
   });
 });

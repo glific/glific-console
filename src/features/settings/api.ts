@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { currentUserKey } from "@/features/auth/current-user";
+import { useOrganization } from "@/features/organization/organization";
 import { request } from "@/graphql/client";
 import { graphql } from "@/graphql/document";
 import type {
@@ -114,9 +115,11 @@ export function useLanguages() {
 }
 
 export function useQualityRating() {
+  const isGupshup = useOrganization().data?.bsp?.shortcode === "gupshup";
   return useQuery({
     queryKey: settingsKeys.qualityRating(),
     queryFn: async () => (await request(qualityRatingQuery)).qualityRating?.currentLimit ?? null,
+    enabled: isGupshup,
     staleTime: 30 * 60_000,
   });
 }
@@ -134,17 +137,22 @@ export function useProviders() {
   });
 }
 
+/** The backend refused the change; its message is meant for the user. */
+export class OrganizationSaveError extends Error {}
+
 export function useUpdateOrganization() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, input }: { id: string; input: OrganizationInput }) => {
       const result = (await request(updateOrganizationMutation, { id, input })).updateOrganization;
-      if (result?.errors?.length) throw new Error(result.errors[0]?.message ?? "");
+      if (result?.errors?.length) throw new OrganizationSaveError(result.errors[0]?.message ?? "");
     },
     onSuccess: async () => {
       // The shell shows the organisation's name and the language menu its active languages.
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: settingsKeys.organization() }),
+        queryClient.invalidateQueries({
+          queryKey: settingsKeys.organization(),
+        }),
         queryClient.invalidateQueries({ queryKey: ["organization"] }),
         queryClient.invalidateQueries({ queryKey: currentUserKey }),
       ]);

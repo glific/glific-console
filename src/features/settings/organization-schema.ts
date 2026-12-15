@@ -1,11 +1,6 @@
 import type { TFunction } from "i18next";
 import { z } from "zod/mini";
 
-const threshold = (t: TFunction) =>
-  z
-    .string()
-    .check(z.refine((value) => value.trim() === "" || Number(value) >= 0, t("settings.organization.errors.negative")));
-
 // Check the default language and thresholds even while another field is invalid, so every error shows at once.
 const everyTime = { when: () => true };
 
@@ -25,8 +20,10 @@ export function organizationSchema(t: TFunction) {
           z.maxLength(30, t("settings.organization.errors.phoneLength", { max: 30 })),
         ),
       sendWarningMail: z.boolean(),
-      lowBalanceThreshold: threshold(t),
-      criticalBalanceThreshold: threshold(t),
+      // Checked below, and only while warning emails are on: otherwise the fields are hidden and a bad stored
+      // value would block Save with an error nobody can see.
+      lowBalanceThreshold: z.string(),
+      criticalBalanceThreshold: z.string(),
     })
     .check(
       z.superRefine((values, ctx) => {
@@ -40,14 +37,14 @@ export function organizationSchema(t: TFunction) {
         }
         if (!values.sendWarningMail) return;
         for (const field of ["lowBalanceThreshold", "criticalBalanceThreshold"] as const) {
-          if (values[field].trim() === "") {
-            ctx.addIssue({
-              code: "custom",
-              path: [field],
-              message: t(`settings.organization.errors.${field}`),
-              input: values[field],
-            });
-          }
+          const value = values[field].trim();
+          const message =
+            value === ""
+              ? t(`settings.organization.errors.${field}`)
+              : Number(value) < 0
+                ? t("settings.organization.errors.negative")
+                : null;
+          if (message) ctx.addIssue({ code: "custom", path: [field], message, input: values[field] });
         }
       }, everyTime),
     );

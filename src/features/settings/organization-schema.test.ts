@@ -26,8 +26,14 @@ describe("organizationSchema", () => {
     expect(issues({ ...valid, name: " ", activeLanguageIds: ["2"] })).toEqual(["name", "defaultLanguageId"]);
   });
 
-  it("needs thresholds only when warning emails are on, and never negative ones", () => {
+  it("needs non-negative thresholds when warning emails are on", () => {
     expect(issues({ ...valid, sendWarningMail: true })).toEqual(["lowBalanceThreshold", "criticalBalanceThreshold"]);
-    expect(issues({ ...valid, lowBalanceThreshold: "-1" })).toEqual(["lowBalanceThreshold"]);
+    expect(
+      issues({ ...valid, sendWarningMail: true, lowBalanceThreshold: "-1", criticalBalanceThreshold: "5" }),
+    ).toEqual(["lowBalanceThreshold"]);
+  });
+
+  it("ignores stored thresholds while warning emails are off and the fields are hidden", () => {
+    expect(issues({ ...valid, lowBalanceThreshold: "-1", criticalBalanceThreshold: "-5" })).toEqual([]);
   });
 });

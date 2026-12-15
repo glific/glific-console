@@ -19,7 +19,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { toast } from "@/components/ui/sonner";
-import { useUpdateOrganization } from "./api";
+import { OrganizationSaveError, useUpdateOrganization } from "./api";
 import { type OrganizationValues, organizationSchema } from "./organization-schema";
 
 interface OrganizationFormProps {
@@ -62,7 +62,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
       form.reset(values);
       toast.success(t("settings.saved"));
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t("settings.saveError"));
+      toast.error(error instanceof OrganizationSaveError && error.message ? error.message : t("settings.saveError"));
     }
   }
 
