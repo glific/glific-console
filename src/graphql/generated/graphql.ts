@@ -74,6 +74,40 @@ export type DateRangeInput = {
   to?: string | null | undefined;
 };
 
+/** The Interactive Message Types enum */
+export type InteractiveMessageTypeEnum =
+  | 'LIST'
+  | 'LOCATION_REQUEST_MESSAGE'
+  | 'QUICK_REPLY';
+
+/** Filtering options for interactives */
+export type InteractiveTemplateFilter = {
+  /** Match the label */
+  label?: string | null | undefined;
+  /** Match a language */
+  language?: string | null | undefined;
+  /** Match a language id */
+  languageId?: number | null | undefined;
+  /** Match a send interactive title field */
+  sendWithTitle?: boolean | null | undefined;
+  /** Match the tag_ids */
+  tagIds?: Array<number | null | undefined> | null | undefined;
+  /** Match term with label and associated tag of template */
+  term?: string | null | undefined;
+  /** Match the type of interactive */
+  type?: InteractiveMessageTypeEnum | null | undefined;
+};
+
+export type InteractiveTemplateInput = {
+  interactiveContent?: unknown;
+  label?: string | null | undefined;
+  languageId?: string | number | null | undefined;
+  sendWithTitle?: boolean | null | undefined;
+  tagId?: string | number | null | undefined;
+  translations?: unknown;
+  type?: InteractiveMessageTypeEnum | null | undefined;
+};
+
 /** Lets collapse sort order, limit and offset into its own little groups */
 export type Opts = {
   limit?: number | null | undefined;
@@ -120,6 +154,61 @@ export type AskGlificFeedbackMutationVariables = Exact<{
 
 
 export type AskGlificFeedbackMutation = { askGlificFeedback: { success: boolean | null } | null };
+
+export type InteractiveMessagesQueryVariables = Exact<{
+  filter: InteractiveTemplateFilter;
+  opts: Opts;
+}>;
+
+
+export type InteractiveMessagesQuery = { countInteractiveTemplates: number | null, interactiveTemplates: Array<{ id: string | null, label: string | null, type: InteractiveMessageTypeEnum | null, interactiveContent: unknown, translations: unknown, language: { id: string | null } | null } | null> | null };
+
+export type InteractiveMessageQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InteractiveMessageQuery = { interactiveTemplate: { interactiveTemplate: { id: string | null, label: string | null, type: InteractiveMessageTypeEnum | null, interactiveContent: unknown, translations: unknown, sendWithTitle: boolean | null, language: { id: string | null } | null, tag: { id: string | null, label: string | null } | null } | null } | null };
+
+export type InteractiveLanguagesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InteractiveLanguagesQuery = { currentUser: { user: { organization: { defaultLanguage: { id: string | null } | null, activeLanguages: Array<{ id: string | null, label: string | null, locale: string | null } | null> | null } | null } | null } | null };
+
+export type DeleteInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteInteractiveMessageMutation = { deleteInteractiveTemplate: { errors: Array<{ message: string } | null> | null } | null };
+
+export type CopyInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+  input?: InteractiveTemplateInput | null | undefined;
+}>;
+
+
+export type CopyInteractiveMessageMutation = { copyInteractiveTemplate: { interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type CreateInteractiveMessageMutationVariables = Exact<{
+  input: InteractiveTemplateInput;
+}>;
+
+
+export type CreateInteractiveMessageMutation = { createInteractiveTemplate: { message: string | null, interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type UpdateInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+  input: InteractiveTemplateInput;
+}>;
+
+
+export type UpdateInteractiveMessageMutation = { updateInteractiveTemplate: { message: string | null, interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type MessageTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MessageTagsQuery = { tags: Array<{ id: string | null, label: string | null } | null> | null };
 
 export type UpdateLanguageMutationVariables = Exact<{
   input: CurrentUserInput;

@@ -2,6 +2,7 @@ import { HttpResponse } from "msw";
 import { createGraphQLSubscriptionHandler, graphql } from "msw/graphql";
 import { authHandlers } from "./auth";
 import { contacts } from "./data";
+import { interactiveMessageHandlers } from "./interactive-messages";
 
 function matches(term: string | undefined, name: string, phone: string) {
   const query = term?.trim().toLowerCase();
@@ -41,6 +42,7 @@ export const handlers = [
   glificSocket("WalletBalanceUpdated", () => {}),
   glificSocket("AskGlificResponse", () => {}),
   ...authHandlers,
+  ...interactiveMessageHandlers,
   // Glific admin in mock mode, so the internal /design-system page is reachable while developing.
   glificApi.query("CurrentUser", () =>
     HttpResponse.json({

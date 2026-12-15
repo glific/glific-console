@@ -12,7 +12,7 @@ const column = () => screen.getByRole("navigation", { name: "Library" });
 describe("Library", () => {
   it("lists every Library page, and opens the first", async () => {
     const { router } = renderRoute("/library");
-    await expect.poll(() => router.state.location.pathname).toBe("/library/interactive-messages");
+    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message");
     const links = await within(await screen.findByRole("navigation", { name: "Library" })).findAllByRole("link");
     // WhatsApp forms is on in the mock organisation; polls and certificates need their features.
     expect(links.map((link) => link.textContent)).toEqual([
@@ -28,7 +28,7 @@ describe("Library", () => {
   });
 
   it("says a page not rebuilt yet is coming soon, and opens it in the current app", async () => {
-    renderRoute("/library/interactive-messages");
+    renderRoute("/library/sheets");
     await userEvent.click(
       await within(await screen.findByRole("navigation", { name: "Library" })).findByRole("link", {
         name: "Google sheets",
