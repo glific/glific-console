@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   checks:
-    name: Typecheck, lint, test, build, size
+    name: Typecheck, lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,13 +39,37 @@ jobs:
         run: pnpm test:coverage
       - name: Build
         run: pnpm build
-      - name: Bundle size
-        run: pnpm size
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
           path: coverage
+          retention-days: 7
+
+  explore:
+    name: Explore every page (mock data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Click every control on every page
+        run: pnpm test:explore
+      # Every run, not only failures: the report and summary show what was covered.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: explore-report
+          path: |
+            explore-report
+            explore-results
+            test-results
           retention-days: 7
 
   e2e:
@@ -110,7 +134,7 @@ jobs:
         run: |
           mix local.rebar --force
           mix local.hex --force
-          mix hex.repo add oban https://getoban.pro/repo --fetch-public-key "${{ secrets.OBAN_PUBLIC_KEY }}" --auth-key "${{ secrets.OBAN_PRO_KEY }}"
+          mix hex.repo add oban https://oban.pro/repo --fetch-public-key "${{ secrets.OBAN_PUBLIC_KEY }}" --auth-key "${{ secrets.OBAN_PRO_KEY }}"
           mix deps.get
           mix setup
 

@@ -30,10 +30,13 @@ function IconButton({
   size = "default",
   variant = "ghost",
   tooltip = true,
+  type = "button",
   ...props
 }: IconButtonProps) {
+  // A bare <button> submits its form; an icon button is almost never the submit, so it opts in explicitly.
   const button = (
     <Button
+      type={type}
       variant={variant}
       size={sizeMap[size]}
       aria-label={label}
