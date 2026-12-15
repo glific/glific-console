@@ -32,7 +32,7 @@ interface OrganizationFormProps {
 
 export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, tier }: OrganizationFormProps) {
   const { t } = useTranslation();
-  const schema = useMemo(() => organizationSchema(t), [t]);
+  const schema = useMemo(() => organizationSchema(t, { phoneEditable: allowPhoneUpdate }), [t, allowPhoneUpdate]);
   const form = useZodForm(schema, defaults);
   const update = useUpdateOrganization();
   const [pendingPhone, setPendingPhone] = useState<OrganizationValues | null>(null);

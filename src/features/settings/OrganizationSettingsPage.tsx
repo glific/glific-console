@@ -10,7 +10,10 @@ export function OrganizationSettingsPage() {
   const languages = useLanguages();
   const tier = useQualityRating();
 
-  if (organization.isError || languages.isError) {
+  const data = organization.data;
+  // A null organisation has finished loading too: without this the skeleton would never go away.
+  const missing = organization.isSuccess && !data?.id;
+  if (organization.isError || languages.isError || missing) {
     return (
       <ErrorState
         title={t("settings.organization.loadError")}
@@ -22,7 +25,6 @@ export function OrganizationSettingsPage() {
     );
   }
 
-  const data = organization.data;
   if (organization.isPending || languages.isPending || !data?.id) {
     return (
       <div aria-busy="true" className="flex flex-col gap-stack">

@@ -14,8 +14,10 @@ const valid = {
   criticalBalanceThreshold: "",
 };
 
-const issues = (values: typeof valid) =>
-  safeParse(organizationSchema(i18next.t), values).error?.issues.map((issue) => issue.path.join(".")) ?? [];
+const issues = (values: typeof valid, phoneEditable = false) =>
+  safeParse(organizationSchema(i18next.t, { phoneEditable }), values).error?.issues.map((issue) =>
+    issue.path.join("."),
+  ) ?? [];
 
 describe("organizationSchema", () => {
   it("accepts the saved settings", () => {
@@ -24,6 +26,13 @@ describe("organizationSchema", () => {
 
   it("reports a default language that isn't supported alongside other errors", () => {
     expect(issues({ ...valid, name: " ", activeLanguageIds: ["2"] })).toEqual(["name", "defaultLanguageId"]);
+  });
+
+  it("checks the phone number only while it's editable", () => {
+    expect(issues({ ...valid, phone: "" })).toEqual([]);
+    expect(issues({ ...valid, phone: " " }, true)).toEqual(["phone"]);
+    expect(issues({ ...valid, phone: "9".repeat(31) }, true)).toEqual(["phone"]);
+    expect(issues(valid, true)).toEqual([]);
   });
 
   it("needs non-negative thresholds when warning emails are on", () => {

@@ -133,6 +133,20 @@ describe("Settings: Organisation", () => {
     expect(screen.queryByRole("spinbutton", { name: "Low balance at ($)" })).toBeNull();
   });
 
+  it("saves without a stored phone number while the number is read-only", async () => {
+    worker.use(
+      glificApi.query("OrganizationSettings", () =>
+        HttpResponse.json({ data: { organization: { organization: { ...organizationSettings, contact: null } } } }),
+      ),
+    );
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Other");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]?.input).not.toHaveProperty("phone");
+  });
+
   it("confirms before changing the number when Glific has allowed it", async () => {
     withSetting({ allowBotNumberUpdate: true });
     const calls = captureUpdate();
@@ -207,6 +221,16 @@ describe("Settings: Organisation", () => {
     renderRoute("/settings/organization");
     expect(await screen.findByRole("heading", { name: "Couldn't load the organisation settings" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  it("shows an error, not an endless skeleton, when the organisation comes back empty", async () => {
+    worker.use(
+      glificApi.query("OrganizationSettings", () =>
+        HttpResponse.json({ data: { organization: { organization: null } } }),
+      ),
+    );
+    renderRoute("/settings/organization");
+    expect(await screen.findByRole("heading", { name: "Couldn't load the organisation settings" })).toBeVisible();
   });
 
   it("is open to admins only, as in the current app", async () => {
