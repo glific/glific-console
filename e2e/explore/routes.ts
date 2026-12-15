@@ -18,6 +18,7 @@ export interface ExploreRoute {
 export const exploreRoutes: ExploreRoute[] = [
   { path: "/", scope: "page" },
   { path: "/contacts" },
+  { path: "/settings/organization" },
   { path: "/design-system", maxControls: 150 },
   { path: "/nowhere" },
   { path: "/login", signedOut: true, scope: "page" },
@@ -30,4 +31,6 @@ export const exploreRoutes: ExploreRoute[] = [
 export const exploredElsewhere: RegExp[] = [
   // Logging out ends the session; the auth flow in e2e/flows covers it.
   /^\/logout$/,
+  // Settings opens on its Organisation tab, explored above.
+  /^\/settings$/,
 ];

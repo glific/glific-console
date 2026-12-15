@@ -50,6 +50,24 @@ Glific AI with the question.
 **Find a contact**: `/contacts` → the list loads with a count → search by name → the list narrows → search for
 something that doesn't exist → "No matching contacts" → clear the search → page through with Next and Previous.
 
+## Settings (admins)
+
+**Edit the organisation**: account menu › Settings → land on `/settings/organization` with the Organisation tab
+selected and the saved values filled in → change the organisation name → Save → see "Settings saved" → reload →
+the new name is still there.
+
+**Check the form**: clear the organisation name, remove English from Supported languages while it's the default →
+Save → see "Organisation name is required." and "Default language needs to be an active language." → nothing is
+saved. Tick "Email me when the balance runs low" → the two threshold fields appear → leave one empty and type `-1`
+in the other → Save → see "… is required." and "Threshold value should not be negative!".
+
+**Leave with unsaved changes**: edit a field → click another rail item → "Leave without saving?" opens →
+Keep editing keeps the edit; Leave opens the other page.
+
+**Other tabs**: Flows, Billing and each integration under Integrations open in the current app.
+
+**Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
+
 ## Design system (Glific admins)
 
 **Browse components**: `/design-system` → every section renders → open each dialog, menu and picker demo and close
