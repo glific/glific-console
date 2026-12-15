@@ -50,6 +50,7 @@ Environment variables are validated at startup (`src/lib/env.ts`); see `.env.exa
 | `pnpm lint:fix`                                        | Format and fix with Biome                                                             |
 | `pnpm test` / `pnpm test:watch` / `pnpm test:coverage` | Vitest Browser Mode                                                                   |
 | `pnpm test:e2e`                                        | Playwright flows and axe checks against your local backend (see below)                |
+| `pnpm test:explore`                                    | Clicks every control on every page on mock data (no backend needed)                   |
 | `pnpm size`                                            | Bundle size budgets (after `pnpm build`)                                              |
 | `pnpm changeset`                                       | Record a user-facing change                                                           |
 
