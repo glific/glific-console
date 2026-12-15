@@ -16,6 +16,7 @@ interface MockVersion {
   outputGuardrails: string;
   status: string;
   isLive: boolean;
+  deprecatedAt: string | null;
   insertedAt: string;
   updatedAt: string;
   vectorStore: { id: string; knowledgeBaseVersionId: string; files: { id: string; name: string; fileSize: number }[] };
@@ -74,6 +75,7 @@ function version(id: string, major: number, minor: number, overrides: Partial<Mo
     outputGuardrails: "[]",
     status: "ready",
     isLive: false,
+    deprecatedAt: null,
     insertedAt: "2026-11-20T10:00:00Z",
     updatedAt: "2026-11-20T10:00:00Z",
     vectorStore: {
@@ -91,7 +93,11 @@ function seed(): MockAssistant[] {
       id: "1",
       assistantDisplayId: "asst_didi",
       name: "Didi health helper",
-      versions: [version("11", 2, 0, { isLive: true }), version("12", 2, 1, { prompt: `${PROMPT} Keep it short.` })],
+      versions: [
+        version("10", 1, 0, { deprecatedAt: "2026-12-09T10:00:00Z", prompt: `${PROMPT} The first one.` }),
+        version("11", 2, 0, { isLive: true }),
+        version("12", 2, 1, { prompt: `${PROMPT} Keep it short.` }),
+      ],
       lastEvaluationSummary: JSON.stringify({ overall_score: 4.2 }),
       updatedAt: "2026-11-21T10:00:00Z",
     },

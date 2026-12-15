@@ -26,6 +26,7 @@ const versionUpdated = graphql<
       outputGuardrails
       status
       isLive
+      deprecatedAt
       insertedAt
       updatedAt
       vectorStore {

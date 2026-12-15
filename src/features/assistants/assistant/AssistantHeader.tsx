@@ -19,9 +19,11 @@ interface AssistantHeaderProps {
   onDraftNameChange: (name: string) => void;
   versions: readonly AssistantVersion[];
   selected: AssistantVersion | null;
+  retiredIds: ReadonlySet<string>;
   onPickVersion: (id: string) => void;
   editor: AssistantEditor;
   saving: boolean;
+  saveBlocked: boolean;
   onSave: () => void;
   onWentLive: () => void;
 }
@@ -32,9 +34,11 @@ export function AssistantHeader({
   onDraftNameChange,
   versions,
   selected,
+  retiredIds,
   onPickVersion,
   editor,
   saving,
+  saveBlocked,
   onSave,
   onWentLive,
 }: AssistantHeaderProps) {
@@ -60,7 +64,7 @@ export function AssistantHeader({
       actions={
         <>
           {versions.length > 0 ? (
-            <VersionSelect versions={versions} selected={selected} onPick={onPickVersion} />
+            <VersionSelect versions={versions} selected={selected} retiredIds={retiredIds} onPick={onPickVersion} />
           ) : null}
           <Button variant="ghost" asChild>
             <a href={ASSISTANTS_HELP_URL} target="_blank" rel="noreferrer">
@@ -75,6 +79,7 @@ export function AssistantHeader({
             selected={selected}
             editor={editor}
             saving={saving}
+            saveBlocked={saveBlocked}
             onSave={onSave}
             onWentLive={onWentLive}
           />

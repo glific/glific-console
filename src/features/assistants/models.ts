@@ -74,6 +74,26 @@ export function isDeprecatedModel(models: readonly AssistantModel[], name: strin
   return !model || model.category === "deprecated";
 }
 
+/**
+ * Why a version can only be looked at: its model is deprecated, or the backend stamped the version itself retired
+ * (a model migration does that) while the model is still offered.
+ */
+export type VersionLock = "deprecatedModel" | "retiredVersion";
+
+export function versionLock(
+  models: readonly AssistantModel[],
+  version: { model: string; deprecatedAt?: string | null },
+): VersionLock | null {
+  if (isDeprecatedModel(models, version.model)) return "deprecatedModel";
+  return version.deprecatedAt ? "retiredVersion" : null;
+}
+
+/** The model a locked version is copied onto: never a deprecated one, nor the locked version's own. */
+export function replacementModel(models: readonly AssistantModel[], lockedModel: string): AssistantModel | undefined {
+  const usable = models.filter((model) => model.category !== "deprecated" && model.name !== lockedModel);
+  return usable.find((model) => model.category === "recommended") ?? usable[0];
+}
+
 /** Switching model resets its settings to that model's defaults, since each model takes different ones. */
 export function configForModel(model: AssistantModel): ModelConfig {
   const temperature = model.temperature?.default;

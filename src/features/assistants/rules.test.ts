@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { assistantModels } from "@/mocks/assistants";
 import { changedSections, newAssistantState, saveInput, stateFromVersion } from "./assistant/editor-state";
-import { configForModel, defaultModelName, findModel, isDeprecatedModel, parseModels } from "./models";
+import {
+  configForModel,
+  defaultModelName,
+  findModel,
+  isDeprecatedModel,
+  parseModels,
+  replacementModel,
+  versionLock,
+} from "./models";
 import { formatScore, parseAssistantHealth, scoreBand } from "./scores";
 import { type AssistantVersion, defaultVersion, goLiveBlock, nextLiveLabel, sortVersions } from "./versions";
 
@@ -26,6 +34,7 @@ function version(
     outputGuardrails: "[]",
     status: "ready",
     isLive: false,
+    deprecatedAt: null,
     savedAt: null,
     knowledgeBase: null,
     ...overrides,
@@ -43,6 +52,18 @@ describe("models", () => {
     expect(isDeprecatedModel(models, "gpt-4-turbo")).toBe(true);
     expect(isDeprecatedModel(models, "gpt-3.5")).toBe(true);
     expect(isDeprecatedModel(models, "gpt-4o")).toBe(false);
+  });
+
+  it("locks a version on a deprecated model, or one the backend retired", () => {
+    expect(versionLock(models, { model: "gpt-4-turbo" })).toBe("deprecatedModel");
+    expect(versionLock(models, { model: "gpt-4o", deprecatedAt: "2026-12-09T00:00:00Z" })).toBe("retiredVersion");
+    expect(versionLock(models, { model: "gpt-4o", deprecatedAt: null })).toBeNull();
+  });
+
+  it("copies a locked version onto a current model other than its own", () => {
+    expect(replacementModel(models, "gpt-4-turbo")?.name).toBe("gpt-4o");
+    expect(replacementModel(models, "gpt-4o")?.name).toBe("gpt-5");
+    expect(replacementModel([], "gpt-4o")).toBeUndefined();
   });
 
   it("defaults to the recommended model, and resets settings to the new model's", () => {

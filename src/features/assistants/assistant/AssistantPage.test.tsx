@@ -1,8 +1,9 @@
 import { screen, within } from "@testing-library/react";
+import { HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { resetAssistantMocks } from "@/mocks/assistants";
-import { currentUserWithRoles } from "@/mocks/handlers";
+import { currentUserWithRoles, glificApi } from "@/mocks/handlers";
 import { expectNoA11yViolations } from "@/test/axe";
 import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
@@ -89,6 +90,21 @@ describe("AssistantPage", () => {
     expect(screen.getByRole("button", { name: "Edit" })).toBeVisible();
   });
 
+  it("keeps a retired version view-only until it's copied onto another model", async () => {
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/);
+    await userEvent.click(versionPicker());
+    expect(await screen.findByText("Retired · 1 · view only")).toBeVisible();
+    await userEvent.click(screen.getByRole("option", { name: /Version 1.0/ }));
+    expect(await screen.findByText("This version is retired")).toBeVisible();
+    expect(screen.getByText("Or copy it into a new draft that uses gpt-5.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Copy into a new draft" }));
+    expect(await screen.findByText("Unsaved changes")).toBeVisible();
+    expect(screen.queryByText("This version is retired")).toBeNull();
+    expect(screen.getByText("gpt-5 · medium reasoning")).toBeVisible();
+  });
+
   it("changes the model, which resets its settings", async () => {
     renderRoute("/assistants/1");
     await screen.findByText(/You are Didi/);
@@ -138,6 +154,19 @@ describe("AssistantPage", () => {
     await expect.poll(() => router.state.location.pathname).toMatch(/^\/assistants\/\d+$/);
     expect(await screen.findByRole("heading", { level: 1, name: /Nutrition helper/ })).toBeVisible();
     expect(screen.getByText("Answer about food.")).toBeVisible();
+  });
+
+  it("still opens when the models don't load, says why, and blocks saving", async () => {
+    worker.use(
+      glificApi.query("AssistantModels", () => HttpResponse.json({ errors: [{ message: "Kaapi is not active" }] })),
+    );
+    renderRoute("/assistants/add");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Couldn't load the AI models");
+    expect(alert.textContent).toContain("Kaapi is not active");
+    expect(screen.getByRole("heading", { level: 1, name: /Untitled assistant/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save version" })).toBeDisabled();
+    await expectNoA11yViolations();
   });
 
   it("says when the assistant doesn't exist", async () => {

@@ -1421,6 +1421,8 @@ type AssistantConfigVersion {
   status: String
   isLive: Boolean
   description: String
+  deprecatedAt: DateTime
+  deprecationReason: String
   vectorStore: VectorStore
   insertedAt: DateTime
   updatedAt: DateTime

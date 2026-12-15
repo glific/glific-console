@@ -574,7 +574,9 @@
       "version": "Version {{version}}",
       "live": "Live",
       "inProgress": "Preparing",
-      "failed": "Failed"
+      "failed": "Failed",
+      "retired_one": "Retired · {{count}} · view only",
+      "retired_other": "Retired · {{count}} · view only"
     },
     "save": {
       "action": "Save version",
@@ -608,11 +610,18 @@
       }
     },
     "deprecated": {
-      "title": "This version uses a deprecated model",
-      "description": "{{model}} is deprecated, so this version can't be edited. You can look at it, or copy it into a new draft that uses {{replacement}}.",
       "copy": "Copy into a new draft",
       "openLive": "Open live version {{version}}",
-      "copied": "Copied into a new draft on {{model}}. Save it as a new version to keep it."
+      "copied": "Copied into a new draft on {{model}}. Save it as a new version to keep it.",
+      "deprecatedModel": {
+        "title": "This version uses a deprecated model",
+        "description": "The model it uses ({{model}}) is deprecated, so this version can no longer be edited. You can still look at it."
+      },
+      "retiredVersion": {
+        "title": "This version is retired",
+        "description": "It was retired when the assistant moved off {{model}}, so it can no longer be edited. You can still look at it."
+      },
+      "copyHint": "Or copy it into a new draft that uses {{replacement}}."
     },
     "instructions": {
       "title": "Instructions",
@@ -713,6 +722,13 @@
           "example": "E.g. \"Call 1800-xxx-xxx\" or \"Reply AGENT to talk to staff.\" Type NA if none.",
           "placeholder": "Escalation path, or NA..."
         }
+      }
+    },
+    "models": {
+      "unavailable": {
+        "title": "Couldn't load the AI models",
+        "description": "{{reason}}. You can look at this assistant, but saving a version needs the models.",
+        "fallback": "The models didn't load"
       }
     }
   }

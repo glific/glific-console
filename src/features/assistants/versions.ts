@@ -24,6 +24,8 @@ export interface AssistantVersion {
   outputGuardrails: unknown;
   status: VersionStatus;
   isLive: boolean;
+  /** Set when the backend retired this version (a model migration); it can then only be looked at. */
+  deprecatedAt: string | null;
   savedAt: string | null;
   knowledgeBase: { id: string | null; versionId: string | null; files: KnowledgeFile[] } | null;
 }
@@ -50,6 +52,7 @@ export function toVersion(payload: VersionPayload): AssistantVersion {
     outputGuardrails: payload.outputGuardrails,
     status: asStatus(payload.status),
     isLive: Boolean(payload.isLive),
+    deprecatedAt: payload.deprecatedAt ?? null,
     savedAt: payload.updatedAt ?? payload.insertedAt ?? null,
     knowledgeBase: store
       ? {

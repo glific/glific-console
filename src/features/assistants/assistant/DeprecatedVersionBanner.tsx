@@ -6,15 +6,16 @@ import { toast } from "@/components/ui/sonner";
 import {
   type AssistantModel,
   configForModel,
-  defaultModelName,
-  findModel,
   isDeprecatedModel,
   type ModelConfig,
+  replacementModel,
+  type VersionLock,
 } from "../models";
 import type { AssistantVersion } from "../versions";
 
 interface DeprecatedVersionBannerProps {
-  /** The retired model the version shown is on. */
+  lock: VersionLock;
+  /** The model the locked version is on. */
   model: string;
   selectedId: string | null;
   versions: readonly AssistantVersion[];
@@ -23,8 +24,9 @@ interface DeprecatedVersionBannerProps {
   onCopyToDraft: (config: ModelConfig) => void;
 }
 
-/** A version on a retired model can be looked at, or copied onto a current model as a new draft. */
+/** A locked version can be looked at, or copied onto a current model as a new draft. */
 export function DeprecatedVersionBanner({
+  lock,
   model,
   selectedId,
   versions,
@@ -33,15 +35,16 @@ export function DeprecatedVersionBanner({
   onCopyToDraft,
 }: DeprecatedVersionBannerProps) {
   const { t } = useTranslation();
-  const replacement = findModel(models, defaultModelName(models));
+  const replacement = replacementModel(models, model);
   const live = versions.find((v) => v.isLive);
   const canOpenLive = live && live.id !== selectedId && !isDeprecatedModel(models, live.model);
   return (
     <Alert>
       <TriangleAlertIcon aria-hidden="true" />
-      <AlertTitle>{t("assistants.deprecated.title")}</AlertTitle>
+      <AlertTitle>{t(`assistants.deprecated.${lock}.title`)}</AlertTitle>
       <AlertDescription className="flex flex-col gap-2">
-        <p>{t("assistants.deprecated.description", { model, replacement: replacement?.name ?? "" })}</p>
+        <p>{t(`assistants.deprecated.${lock}.description`, { model })}</p>
+        {replacement ? <p>{t("assistants.deprecated.copyHint", { replacement: replacement.name })}</p> : null}
         <span className="flex flex-wrap gap-inline">
           {replacement ? (
             <Button

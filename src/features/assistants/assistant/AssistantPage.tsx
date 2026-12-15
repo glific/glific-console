@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/graphql/payload";
 import { useAssistant, useAssistantModels, useAssistantVersions } from "../api";
 import { AssistantWorkspace } from "./AssistantWorkspace";
 
@@ -16,17 +17,15 @@ export function AssistantPage() {
   const versions = useAssistantVersions(id);
   const models = useAssistantModels();
 
-  const failed = models.isError || (!isNew && (assistant.isError || versions.isError));
-  if (failed) {
+  // The models come from Kaapi and fail on their own (an organisation without it, Kaapi down); the assistant can
+  // still be looked at without them, as in the current app.
+  if (!isNew && (assistant.isError || versions.isError)) {
     return (
       <ErrorState
         title={t("assistants.detail.error")}
         onRetry={() => {
-          void models.refetch();
-          if (!isNew) {
-            void assistant.refetch();
-            void versions.refetch();
-          }
+          void assistant.refetch();
+          void versions.refetch();
         }}
       />
     );
@@ -55,7 +54,15 @@ export function AssistantPage() {
       key={assistantId}
       assistant={assistant.data ?? null}
       versions={versions.data ?? []}
-      models={models.data}
+      models={models.data ?? []}
+      modelsError={
+        models.isError
+          ? {
+              message: errorMessage(models.error, t("assistants.models.unavailable.fallback")),
+              retry: () => void models.refetch(),
+            }
+          : null
+      }
     />
   );
 }

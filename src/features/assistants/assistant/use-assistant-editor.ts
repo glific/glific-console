@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type AssistantModel, isDeprecatedModel } from "../models";
+import type { ModelConfig, VersionLock } from "../models";
 import { changedSections, type EditorState } from "./editor-state";
 
 /** What the editor loads: a version, the assistant itself, or a blank new one; `key` says which. */
@@ -10,28 +10,37 @@ export interface EditorSource {
 
 /**
  * The assistant's settings being edited, against the saved ones they started from. Loading another source (picking
- * a version, or a save landing as a new one) replaces both.
+ * a version, or a save landing as a new one) replaces both. A locked source can only be looked at until it's copied
+ * into a new draft.
  */
-export function useAssistantEditor(source: EditorSource, models: readonly AssistantModel[], isNew: boolean) {
+export function useAssistantEditor(source: EditorSource, lock: VersionLock | null) {
   const [loaded, setLoaded] = useState(source);
   const [draft, setDraft] = useState(source.state);
+  const [copied, setCopied] = useState(false);
   if (loaded.key !== source.key) {
     setLoaded(source);
     setDraft(source.state);
+    setCopied(false);
   }
   const baseline = loaded.state;
   const changed = changedSections(draft, baseline);
-  const readOnly =
-    !isNew && isDeprecatedModel(models, baseline.config.model) && isDeprecatedModel(models, draft.config.model);
 
   return {
     state: draft,
     baseline,
     changed,
     isDirty: changed.instructions || changed.knowledge || changed.guardrails,
-    readOnly,
+    lock: copied ? null : lock,
+    readOnly: lock !== null && !copied,
     update: (patch: Partial<EditorState>) => setDraft((current) => ({ ...current, ...patch })),
-    discard: () => setDraft(baseline),
+    copyToDraft: (config: ModelConfig) => {
+      setDraft((current) => ({ ...current, config }));
+      setCopied(true);
+    },
+    discard: () => {
+      setDraft(baseline);
+      setCopied(false);
+    },
     markSaved: () => setLoaded((current) => ({ ...current, state: draft })),
   };
 }

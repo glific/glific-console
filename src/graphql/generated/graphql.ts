@@ -150,7 +150,7 @@ export type AssistantVersionsQueryVariables = Exact<{
 }>;
 
 
-export type AssistantVersionsQuery = { assistantVersions: Array<{ id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null> | null };
+export type AssistantVersionsQuery = { assistantVersions: Array<{ id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, deprecatedAt: string | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null> | null };
 
 export type AssistantModelsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -198,7 +198,7 @@ export type SetLiveVersionMutation = { setLiveVersion: { errors: Array<{ message
 export type AssistantConfigVersionUpdatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AssistantConfigVersionUpdatedSubscription = { assistantConfigVersionUpdated: { id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null };
+export type AssistantConfigVersionUpdatedSubscription = { assistantConfigVersionUpdated: { id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, deprecatedAt: string | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null };
 
 export type GeneratePromptMutationVariables = Exact<{
   input: PromptGeneratorInput;

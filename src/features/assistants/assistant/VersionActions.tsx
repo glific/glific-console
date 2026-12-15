@@ -16,6 +16,8 @@ interface VersionActionsProps {
   selected: AssistantVersion | null;
   editor: AssistantEditor;
   saving: boolean;
+  /** Nothing can be saved without the models; the page says why. */
+  saveBlocked: boolean;
   onSave: () => void;
   onWentLive: () => void;
 }
@@ -27,6 +29,7 @@ export function VersionActions({
   selected,
   editor,
   saving,
+  saveBlocked,
   onSave,
   onWentLive,
 }: VersionActionsProps) {
@@ -43,7 +46,7 @@ export function VersionActions({
             {t("assistants.unsaved.discard.action")}
           </Button>
         ) : null}
-        <Button disabled={saving} aria-busy={saving} onClick={onSave}>
+        <Button disabled={saving || saveBlocked} aria-busy={saving} onClick={onSave}>
           {saving ? <Spinner size="sm" className="text-current" /> : null}
           {t("assistants.save.action")}
         </Button>

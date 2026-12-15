@@ -81,6 +81,7 @@ const assistantVersionsQuery = graphql<AssistantVersionsQuery, AssistantVersions
       outputGuardrails
       status
       isLive
+      deprecatedAt
       insertedAt
       updatedAt
       vectorStore {

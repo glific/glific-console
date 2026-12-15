@@ -6,11 +6,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Assistant } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { InstructionsPanel } from "../instructions/InstructionsPanel";
-import type { AssistantModel } from "../models";
+import { type AssistantModel, versionLock } from "../models";
 import { type AssistantVersion, defaultVersion, sortVersions } from "../versions";
 import { AssistantHeader } from "./AssistantHeader";
 import { DeprecatedVersionBanner } from "./DeprecatedVersionBanner";
 import { newAssistantState, stateFromAssistant, stateFromVersion } from "./editor-state";
+import { ModelsUnavailableAlert } from "./ModelsUnavailableAlert";
 import { UnsavedDot } from "./UnsavedDot";
 import { type EditorSource, useAssistantEditor } from "./use-assistant-editor";
 import { useSaveVersion } from "./use-save-version";
@@ -21,6 +22,8 @@ interface AssistantWorkspaceProps {
   assistant: Assistant | null;
   versions: readonly AssistantVersion[];
   models: readonly AssistantModel[];
+  /** Set when the models couldn't load: the page still shows, but nothing can be saved until they do. */
+  modelsError: { message: string; retry: () => void } | null;
 }
 
 type Tab = "instructions";
@@ -32,13 +35,14 @@ function editorSource(
 ): EditorSource {
   if (version) return { key: `version-${version.id}`, state: stateFromVersion(version, models) };
   if (assistant) return { key: `assistant-${assistant.id}`, state: stateFromAssistant(assistant, models) };
-  return { key: "new", state: newAssistantState(models) };
+  // Keyed on the models too, so a new assistant picks up the default model once they load.
+  return { key: models.length ? "new" : "new-without-models", state: newAssistantState(models) };
 }
 
 const isNewer = (version: AssistantVersion, than: AssistantVersion) =>
   version.major > than.major || (version.major === than.major && version.minor > than.minor);
 
-export function AssistantWorkspace({ assistant, versions, models }: AssistantWorkspaceProps) {
+export function AssistantWorkspace({ assistant, versions, models, modelsError }: AssistantWorkspaceProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isNew = assistant === null;
@@ -59,7 +63,11 @@ export function AssistantWorkspace({ assistant, versions, models }: AssistantWor
   }
 
   const selected = sorted.find((version) => version.id === pickedId) ?? defaultVersion(sorted) ?? null;
-  const editor = useAssistantEditor(editorSource(assistant, selected, models), models, isNew);
+  // Judged on what was loaded, so a version saved without a model isn't unlocked by the default filling in.
+  const lockedModel = selected?.model ?? assistant?.model ?? "";
+  const lock = isNew ? null : versionLock(models, selected ?? { model: lockedModel });
+  const editor = useAssistantEditor(editorSource(assistant, selected, models), lock);
+  const retiredIds = new Set(sorted.filter((version) => versionLock(models, version)).map((version) => version.id));
   useVersionUpdates(assistant?.id);
 
   const save = useSaveVersion({
@@ -91,21 +99,25 @@ export function AssistantWorkspace({ assistant, versions, models }: AssistantWor
         onDraftNameChange={setDraftName}
         versions={sorted}
         selected={selected}
+        retiredIds={retiredIds}
         onPickVersion={pickVersion}
         editor={editor}
         saving={save.isPending}
+        saveBlocked={models.length === 0}
         onSave={save.run}
         onWentLive={() => setAwaitingAbove(newest ?? null)}
       />
+      {modelsError ? <ModelsUnavailableAlert message={modelsError.message} onRetry={modelsError.retry} /> : null}
       {editor.readOnly ? (
         <DeprecatedVersionBanner
-          model={editor.baseline.config.model}
+          lock={lock ?? "deprecatedModel"}
+          model={lockedModel}
           selectedId={selected?.id ?? null}
           versions={sorted}
           models={models}
           onPickVersion={pickVersion}
           onCopyToDraft={(config) => {
-            editor.update({ config });
+            editor.copyToDraft(config);
             setTab("instructions");
           }}
         />
