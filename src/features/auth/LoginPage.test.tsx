@@ -86,4 +86,21 @@ describe("LoginPage", () => {
     expect(await screen.findByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password");
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register");
   });
+
+  it("shows the password without logging in", async () => {
+    let attempts = 0;
+    worker.use(
+      http.post("*/api/v1/session", () => {
+        attempts += 1;
+        return HttpResponse.json({ error: { status: 401, message: "Invalid phone or password" } }, { status: 401 });
+      }),
+    );
+    renderRoute("/login", { signedIn: false });
+    await userEvent.fill(await screen.findByLabelText("Phone number"), "919876543210");
+    await userEvent.fill(screen.getByLabelText("Password"), "password");
+    await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(attempts).toBe(0);
+  });
 });
