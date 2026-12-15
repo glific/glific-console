@@ -14,6 +14,7 @@ TanStack Query, i18next. Single app, pnpm.
 | `pnpm lint:ds`                     | Design-system rules only, plus the fixture self-test proving each rule fires                                            |
 | `pnpm test` / `pnpm test:coverage` | Vitest Browser Mode (Chromium). Coverage gate: 80% on `src/components`                                                  |
 | `pnpm test:e2e`                    | Playwright flows + axe a11y against the real local backend with dev seeds (see README)                                  |
+| `pnpm test:explore`                | Opens every page on mock data and clicks every control: fails on errors, unmocked requests and stray form submits       |
 | `pnpm build` / `pnpm size`         | Production build / bundle budgets (`.size-limit.js`: first load, and each lazy page)                                    |
 | `pnpm changeset`                   | Record a user-facing change                                                                                             |
 
@@ -118,9 +119,12 @@ accept an overwrite blindly. The `form` registry item is empty in this style; us
 - E2E: `e2e/flows` for user journeys, `e2e/a11y` for axe per page. They hit the real backend with its dev seeds, never
   MSW. Sign in with `test.use({ signedInAs: "staff" })` (seed users in `e2e/fixtures.ts`); a test that creates data
   gives it a unique name so tests stay independent.
+- Explorer: a new page goes in `e2e/explore/routes.ts` (CI fails if a menu links to a page that isn't listed). A new
+  or changed user journey goes in `docs/review/user-flows.md`, and a rebuilt page's place in the prototype in
+  `docs/review/design-map.md`; the AI review (the `review` label on a PR) walks and compares from those.
 
 ## Verifying a change
 
 1. `pnpm check` passes.
-2. UI change: `pnpm test:e2e` passes.
+2. UI change: `pnpm test:e2e` and `pnpm test:explore` pass.
 3. Conventional Commit messages (`feat(contacts): ...`); add a changeset for user-facing changes.
