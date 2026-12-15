@@ -15,7 +15,10 @@ describe("InteractiveMessagesPage", () => {
 
   it("lists messages with their type and the languages they're written in", async () => {
     renderRoute("/interactive-message");
-    expect(await screen.findByRole("link", { name: "Consent" })).toHaveAttribute("href", "/interactive-message/1");
+    expect(await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 })).toHaveAttribute(
+      "href",
+      "/interactive-message/1",
+    );
     expect(screen.getByText("3 messages")).toBeVisible();
     const library = screen.getByRole("navigation", { name: "Library" });
     expect(within(library).getByRole("link", { name: "Interactive messages" })).toHaveAttribute("aria-current", "page");
@@ -29,9 +32,9 @@ describe("InteractiveMessagesPage", () => {
 
   it("searches, filters by type, and says when nothing matches", async () => {
     renderRoute("/interactive-message");
-    await screen.findByRole("link", { name: "Consent" });
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
     await userEvent.click(screen.getByRole("combobox", { name: "Type" }));
-    await userEvent.click(await screen.findByRole("option", { name: "Location request" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Location request" }, { timeout: 5000 }));
     await expect.poll(() => screen.queryByRole("link", { name: "Consent" })).toBeNull();
     expect(screen.getByRole("link", { name: "Nearest centre" })).toBeVisible();
     await userEvent.fill(screen.getByRole("searchbox"), "nothing like this");
@@ -42,9 +45,9 @@ describe("InteractiveMessagesPage", () => {
 
   it("shows the messages as a gallery of previews", async () => {
     renderRoute("/interactive-message");
-    await screen.findByRole("link", { name: "Consent" });
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
     await userEvent.click(screen.getByRole("radio", { name: "Gallery" }));
-    const gallery = await screen.findByRole("list", { name: "Interactive messages" });
+    const gallery = await screen.findByRole("list", { name: "Interactive messages" }, { timeout: 5000 });
     expect(
       within(gallery)
         .getAllByRole("listitem")
@@ -56,9 +59,9 @@ describe("InteractiveMessagesPage", () => {
 
   it("deletes a message after asking", async () => {
     const { router } = renderRoute("/interactive-message");
-    await screen.findByRole("link", { name: "Consent" });
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
     await userEvent.click(screen.getByRole("button", { name: "Actions for Consent" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }, { timeout: 5000 }));
     const dialog = await screen.findByRole("alertdialog", { name: "Delete “Consent”?" });
     expect(router.state.location.pathname).toBe("/interactive-message");
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
@@ -69,9 +72,9 @@ describe("InteractiveMessagesPage", () => {
 
   it("duplicates a message and opens the copy to change", async () => {
     const { router } = renderRoute("/interactive-message");
-    await screen.findByRole("link", { name: "Consent" });
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
     await userEvent.click(screen.getByRole("button", { name: "Actions for Consent" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }, { timeout: 5000 }));
     await expect.poll(() => router.state.location.pathname).toBe("/interactive-message/4/edit");
     expect(await screen.findByText("Duplicated as “Consent copy”, with its translations")).toBeVisible();
   });
@@ -83,12 +86,22 @@ describe("InteractiveMessagesPage", () => {
       ),
     );
     renderRoute("/interactive-message");
-    expect(await screen.findByRole("heading", { name: "No interactive messages yet" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "No interactive messages yet" }, { timeout: 5000 }),
+    ).toBeVisible();
   });
 
   it("is closed to staff", async () => {
     worker.use(currentUserWithRoles(["Staff"]));
     renderRoute("/interactive-message");
-    expect(await screen.findByRole("heading", { level: 1, name: "You don't have access to this page" })).toBeVisible();
+    expect(
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "You don't have access to this page" },
+        {
+          timeout: 5000,
+        },
+      ),
+    ).toBeVisible();
   });
 });

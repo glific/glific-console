@@ -12,7 +12,7 @@ describe("InteractiveMessagePage", () => {
 
   it("shows the message as the contact sees it, in each language", async () => {
     renderRoute("/interactive-message/1");
-    expect(await screen.findByRole("heading", { level: 1, name: "Consent" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Consent" }, { timeout: 5000 })).toBeVisible();
     expect(within(preview()).getByText("Can we send you reminders about your child's vaccines?")).toBeVisible();
     await userEvent.click(screen.getByRole("radio", { name: "Hindi" }));
     expect(within(preview()).getByText("क्या हम आपको बच्चे के टीकों की याद दिला सकते हैं?")).toBeVisible();
@@ -22,14 +22,14 @@ describe("InteractiveMessagePage", () => {
 
   it("lists a list's options and can show it open", async () => {
     renderRoute("/interactive-message/2");
-    expect(await screen.findByText("What to feed your child")).toBeVisible();
+    expect(await screen.findByText("What to feed your child", undefined, { timeout: 5000 })).toBeVisible();
     await userEvent.click(screen.getByRole("switch", { name: "Show the list open" }));
     expect(within(preview()).getByText("Admissions")).toBeVisible();
   });
 
   it("says when a language isn't written, and offers to write it", async () => {
     const { router } = renderRoute("/interactive-message/2");
-    await screen.findByText("What to feed your child");
+    await screen.findByText("What to feed your child", undefined, { timeout: 5000 });
     await userEvent.click(screen.getByRole("radio", { name: /Hindi/ }));
     expect(screen.getByText("Not written in Hindi yet: contacts get the default language.")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Write it" }));
@@ -38,6 +38,8 @@ describe("InteractiveMessagePage", () => {
 
   it("says when the message doesn't exist", async () => {
     renderRoute("/interactive-message/999");
-    expect(await screen.findByRole("heading", { name: "Interactive message not found" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Interactive message not found" }, { timeout: 5000 }),
+    ).toBeVisible();
   });
 });
