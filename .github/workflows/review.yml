@@ -57,7 +57,7 @@ jobs:
             including the output format. Use the Playwright browser for the design comparison and the user flows.
           # The browser is Playwright's MCP server on the runner's Chrome; pinned so a release can't change a review.
           claude_args: |
-            --max-turns 80
+            --max-turns 150
             --mcp-config '{"mcpServers":{"playwright":{"command":"npx","args":["-y","@playwright/mcp@0.0.86","--headless","--isolated","--viewport-size","1440,900"]}}}'
             --allowedTools "mcp__playwright,mcp__github_inline_comment__create_inline_comment,Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
 
