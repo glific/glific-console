@@ -26,8 +26,9 @@ password → Reset → land on Log in with a confirmation.
 
 ## The shell
 
-**Rail**: every rail item opens its page; items for pages not rebuilt yet open the current app. Collapse the
-rail and expand it again; the choice is remembered after a reload.
+**Rail**: every rail item opens its page; items for pages not rebuilt yet open the current app, except the
+Library's, which open in its column (see Library). Collapse the rail and expand it again; the choice is remembered
+after a reload.
 
 **Account menu**: open it → My account, Settings, and (Glific admins) Organizations and Design system are there →
 switch the language to हिंदी → the UI changes language → switch back.
@@ -39,6 +40,13 @@ switch the language to हिंदी → the UI changes language → switch ba
 chat clears the conversation.
 
 **Roles**: as staff, the rail shows only staff pages, and `/design-system` says Page not found.
+
+## Library
+
+**Browse the Library**: rail › Library → lands on the first page, highlighted in the Library column → pick another
+page → a page not rebuilt yet says "<page> is coming soon" → Open in the current app → it opens there. A page behind
+an organisation feature that's off (Polls, Certificates, WhatsApp forms) isn't in the column, and its address says
+Page not found. The same address with a trailing slash opens the same page.
 
 ## Home
 

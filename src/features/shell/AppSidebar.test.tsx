@@ -25,10 +25,7 @@ describe("side rail", () => {
     expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Contacts" })).toHaveAttribute("href", "/contacts");
     expect(within(nav).getByRole("link", { name: "Flows" })).toHaveAttribute("href", `${location.origin}/flow`);
-    expect(within(nav).getByRole("link", { name: "Library" })).toHaveAttribute(
-      "href",
-      `${location.origin}/interactive-message`,
-    );
+    expect(within(nav).getByRole("link", { name: "Library" })).toHaveAttribute("href", "/library/interactive-messages");
     await expectNoA11yViolations();
   });
 

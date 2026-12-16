@@ -20,6 +20,8 @@ export const exploreRoutes: ExploreRoute[] = [
   { path: "/contacts" },
   { path: "/settings/organization" },
   { path: "/design-system", maxControls: 150 },
+  // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
+  { path: "/library/templates" },
   { path: "/nowhere" },
   { path: "/login", signedOut: true, scope: "page" },
   { path: "/register", signedOut: true, scope: "page" },
@@ -31,6 +33,8 @@ export const exploreRoutes: ExploreRoute[] = [
 export const exploredElsewhere: RegExp[] = [
   // Logging out ends the session; the auth flow in e2e/flows covers it.
   /^\/logout$/,
+  // The other coming-soon Library pages, explored as /library/templates.
+  /^\/library\/[a-z-]+$/,
   // Settings opens on its Organisation tab, explored above.
   /^\/settings$/,
 ];
