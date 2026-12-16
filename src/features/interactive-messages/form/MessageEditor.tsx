@@ -122,7 +122,13 @@ export function MessageEditor({
         title={title}
         actions={
           <>
-            <Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={busy}>
+            <Button
+              type="button"
+              variant="outline"
+              // Not history back: opened from a link or a new tab, that would leave the app.
+              onClick={() => navigate(messageId ? `/interactive-message/${messageId}` : "/interactive-message")}
+              disabled={busy}
+            >
               {t("interactiveMessages.cancel")}
             </Button>
             <Button type="submit" disabled={busy} aria-busy={busy}>

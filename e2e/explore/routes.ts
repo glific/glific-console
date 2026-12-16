@@ -21,6 +21,10 @@ export const exploreRoutes: ExploreRoute[] = [
   { path: "/design-system", maxControls: 150 },
   // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
   { path: "/library/templates" },
+  { path: "/interactive-message" },
+  { path: "/interactive-message/2" },
+  { path: "/interactive-message/add" },
+  { path: "/interactive-message/1/edit" },
   { path: "/nowhere" },
   { path: "/login", signedOut: true, scope: "page" },
   { path: "/register", signedOut: true, scope: "page" },
@@ -34,4 +38,6 @@ export const exploredElsewhere: RegExp[] = [
   /^\/logout$/,
   // The other coming-soon Library pages, explored as /library/templates.
   /^\/library\/[a-z-]+$/,
+  // Each message's page and form, explored on the mock's messages above.
+  /^\/interactive-message\/\d+(\/edit)?$/,
 ];

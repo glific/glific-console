@@ -72,6 +72,13 @@ describe("MessageFormPage", () => {
     expect(screen.getAllByText("Required").length).toBeGreaterThan(0);
   });
 
+  it("cancels back to the message, even when the form opened first in the tab", async () => {
+    const { router } = renderRoute("/interactive-message/1/edit");
+    await screen.findByRole("heading", { level: 1, name: "Edit Consent" }, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message/1");
+  });
+
   it("checks an attachment's link before saving", async () => {
     renderRoute("/interactive-message/1/edit");
     expect(await screen.findByRole("heading", { level: 1, name: "Edit Consent" }, { timeout: 5000 })).toBeVisible();
