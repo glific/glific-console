@@ -74,12 +74,72 @@ export type DateRangeInput = {
   to?: string | null | undefined;
 };
 
+export type EnabledDayInput = {
+  enabled: boolean;
+  id: number;
+};
+
 /** Lets collapse sort order, limit and offset into its own little groups */
 export type Opts = {
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   order?: SortOrder | null | undefined;
   orderWith?: string | null | undefined;
+};
+
+export type OrganizationInput = {
+  activeLanguageIds?: Array<string | number | null | undefined> | null | undefined;
+  bspId?: string | number | null | undefined;
+  contactId?: string | number | null | undefined;
+  defaultLanguageId?: string | number | null | undefined;
+  email?: string | null | undefined;
+  fields?: unknown;
+  isActive?: boolean | null | undefined;
+  lastCommunicationAt?: string | null | undefined;
+  name?: string | null | undefined;
+  newcontactFlowId?: string | number | null | undefined;
+  optinFlowId?: string | number | null | undefined;
+  outOfOffice?: OutOfOfficeInput | null | undefined;
+  phone?: string | null | undefined;
+  regxFlow?: RegxFlowInput | null | undefined;
+  sessionLimit?: number | null | undefined;
+  setting?: SettingInput | null | undefined;
+  shortcode?: string | null | undefined;
+  signaturePhrase?: string | null | undefined;
+  status?: OrganizationStatusEnum | null | undefined;
+  timezone?: string | null | undefined;
+};
+
+/** The Organization Status enum */
+export type OrganizationStatusEnum =
+  | 'ACTIVE'
+  | 'APPROVED'
+  | 'FORCED_SUSPENSION'
+  | 'INACTIVE'
+  | 'READY_TO_DELETE'
+  | 'SUSPENDED';
+
+export type OutOfOfficeInput = {
+  defaultFlowId?: string | number | null | undefined;
+  enabled?: boolean | null | undefined;
+  enabledDays?: Array<EnabledDayInput | null | undefined> | null | undefined;
+  endTime?: string | null | undefined;
+  flowId?: string | number | null | undefined;
+  startTime?: string | null | undefined;
+};
+
+export type RegxFlowInput = {
+  flowId?: string | number | null | undefined;
+  regx?: string | null | undefined;
+  regxOpt?: string | null | undefined;
+};
+
+export type SettingInput = {
+  criticalBalanceThreshold?: string | null | undefined;
+  lowBalanceThreshold?: string | null | undefined;
+  reportFrequency?: string | null | undefined;
+  runFlowEachTime?: boolean | null | undefined;
+  sendWarningMail?: boolean | null | undefined;
 };
 
 /** Enum for ordering results */
@@ -153,7 +213,37 @@ export type OrganizationQuery = { organization: { organization: { id: string | n
 export type OrganizationServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationServicesQuery = { organizationServices: { askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null } | null };
+export type OrganizationServicesQuery = { organizationServices: { askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null, webChannelEnabled: boolean | null } | null };
+
+export type OrganizationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OrganizationSettingsQuery = { organization: { organization: { id: string | null, name: string | null, signaturePhrase: string | null, contact: { phone: string | null } | null, defaultLanguage: { id: string | null } | null, activeLanguages: Array<{ id: string | null } | null> | null, setting: { lowBalanceThreshold: string | null, criticalBalanceThreshold: string | null, sendWarningMail: boolean | null, allowBotNumberUpdate: boolean | null } | null } | null } | null };
+
+export type SettingsLanguagesQueryVariables = Exact<{
+  opts?: Opts | null | undefined;
+}>;
+
+
+export type SettingsLanguagesQuery = { languages: Array<{ id: string | null, label: string | null } | null> | null };
+
+export type QualityRatingQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type QualityRatingQuery = { qualityRating: { currentLimit: string | null } | null };
+
+export type SettingsProvidersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsProvidersQuery = { providers: Array<{ id: string | null, name: string | null, shortcode: string | null } | null> | null };
+
+export type UpdateOrganizationSettingsMutationVariables = Exact<{
+  id: string | number;
+  input: OrganizationInput;
+}>;
+
+
+export type UpdateOrganizationSettingsMutation = { updateOrganization: { organization: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type WalletBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 

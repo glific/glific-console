@@ -1,7 +1,11 @@
 import { HttpResponse } from "msw";
-import { createGraphQLSubscriptionHandler, graphql } from "msw/graphql";
+import { createGraphQLSubscriptionHandler } from "msw/graphql";
+import { glificApi } from "./api";
 import { authHandlers } from "./auth";
 import { contacts } from "./data";
+import { settingsHandlers } from "./settings";
+
+export { glificApi };
 
 function matches(term: string | undefined, name: string, phone: string) {
   const query = term?.trim().toLowerCase();
@@ -14,8 +18,6 @@ export const languages = [
   { id: "3", label: "Marathi", labelLocale: "मराठी", locale: "mr", localized: false },
 ];
 
-// Any origin, so the handlers answer whichever backend host the app resolves to.
-export const glificApi = graphql.link("*/api");
 const glificSocket = createGraphQLSubscriptionHandler("*/socket");
 
 export function currentUserWithRoles(roles: string[]) {
@@ -83,6 +85,7 @@ export const handlers = [
           ticketingEnabled: false,
           whatsappFormsEnabled: true,
           whatsappGroupEnabled: false,
+          webChannelEnabled: true,
         },
       },
     }),
@@ -128,4 +131,5 @@ export const handlers = [
       data: { contacts: found.slice(offset, offset + (opts.limit ?? found.length)), countContacts: found.length },
     });
   }),
+  ...settingsHandlers,
 ];
