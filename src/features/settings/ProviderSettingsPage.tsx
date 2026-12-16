@@ -1,8 +1,11 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { currentAppUrl } from "@/lib/backend";
 import { useProviderCredential, useProviderSettings } from "./api";
 import { ProviderForm } from "./ProviderForm";
 import { providerFields } from "./provider-fields";
@@ -46,13 +49,29 @@ export function ProviderSettingsPage() {
     );
   }
 
+  const name = provider.data.name ?? shortcode;
+  // File uploads aren't rebuilt here yet; a form without them would save half the settings.
+  if (fields.some((field) => field.upload && !field.hidden)) {
+    return (
+      <EmptyState
+        title={t("settings.providers.currentApp.title", { name })}
+        description={t("settings.providers.currentApp.description")}
+        action={
+          <Button variant="outline" asChild>
+            <a href={currentAppUrl(`/settings/${shortcode}`)}>{t("settings.providers.currentApp.open")}</a>
+          </Button>
+        }
+      />
+    );
+  }
+
   const stored = credential.data;
   return (
     <ProviderForm
       // Remount on another provider, or once a first save creates the credential, so the defaults follow it.
       key={`${shortcode}:${stored?.id ?? "new"}`}
       shortcode={shortcode}
-      name={provider.data.name ?? shortcode}
+      name={name}
       fields={fields}
       credential={stored}
     />

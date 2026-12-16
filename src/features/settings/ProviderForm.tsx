@@ -126,16 +126,14 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
     <form onSubmit={submit} noValidate className="flex flex-col gap-section">
       <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
       <FormSection
-        title={
-          <span className="flex flex-wrap items-center justify-between gap-inline">
-            {name}{" "}
-            {credential?.isActive ? (
-              <Badge variant="success">
-                <StatusDot tone="success" />
-                {t("settings.providers.connected")}
-              </Badge>
-            ) : null}
-          </span>
+        title={name}
+        aside={
+          credential?.isActive ? (
+            <Badge variant="success">
+              <StatusDot tone="success" />
+              {t("settings.providers.connected")}
+            </Badge>
+          ) : null
         }
       >
         {isGupshup ? null : (

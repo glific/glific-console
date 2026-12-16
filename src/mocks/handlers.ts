@@ -2,7 +2,6 @@ import { HttpResponse } from "msw";
 import { createGraphQLSubscriptionHandler } from "msw/graphql";
 import { glificApi } from "./api";
 import { assistantHandlers } from "./assistants";
-
 import { authHandlers, MOCK_OTP } from "./auth";
 import { contacts } from "./data";
 import { settingsHandlers } from "./settings";
@@ -15,27 +14,9 @@ function matches(term: string | undefined, name: string, phone: string) {
 }
 
 export const languages = [
-  {
-    id: "1",
-    label: "English",
-    labelLocale: "English",
-    locale: "en",
-    localized: true,
-  },
-  {
-    id: "2",
-    label: "Hindi",
-    labelLocale: "हिंदी",
-    locale: "hi",
-    localized: true,
-  },
-  {
-    id: "3",
-    label: "Marathi",
-    labelLocale: "मराठी",
-    locale: "mr",
-    localized: false,
-  },
+  { id: "1", label: "English", labelLocale: "English", locale: "en", localized: true },
+  { id: "2", label: "Hindi", labelLocale: "हिंदी", locale: "hi", localized: true },
+  { id: "3", label: "Marathi", labelLocale: "मराठी", locale: "mr", localized: false },
 ];
 
 const glificSocket = createGraphQLSubscriptionHandler("*/socket");

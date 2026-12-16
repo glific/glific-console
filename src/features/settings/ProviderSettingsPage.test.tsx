@@ -32,12 +32,13 @@ const parsed = (call: Saved | undefined) => ({
 });
 
 // The page is a lazy route; the first test waits for its chunk too.
-const heading = (name: string) => screen.findByRole("heading", { level: 2, name: new RegExp(name) }, { timeout: 5000 });
+const heading = (name: string) => screen.findByRole("heading", { level: 2, name }, { timeout: 5000 });
 
 describe("Settings: integrations", () => {
   it("shows Google Cloud Storage as connected with its saved values, and passes axe", async () => {
     renderRoute("/settings/google_cloud_storage");
-    expect(await heading("Google Cloud Storage")).toMatchTextContent(/Connected/);
+    await heading("Google Cloud Storage");
+    expect(screen.getByText("Connected")).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Active" })).toBeChecked();
     expect(screen.getAllByRole("textbox").map((field) => (field as HTMLInputElement).labels?.[0]?.textContent)).toEqual(
       ["Service account key (JSON)", "Bucket name"],
@@ -70,7 +71,8 @@ describe("Settings: integrations", () => {
   it("creates the credential for a provider without one, requiring its fields once active", async () => {
     const calls = captureSaves();
     renderRoute("/settings/google_sheets");
-    expect(await heading("Google Sheet")).not.toMatchTextContent(/Connected/);
+    await heading("Google Sheet");
+    expect(screen.queryByText("Connected")).toBeNull();
     await userEvent.click(screen.getByRole("checkbox", { name: "Active" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Service account key (JSON) is required.")).toBeVisible();
@@ -187,7 +189,7 @@ describe("Settings: integrations", () => {
     expect(parsed(calls[0]).secrets).toEqual({ product_id: "product", token: "token" });
   });
 
-  it("handles any field name, keeps untouched values in their type and shows uploads read-only", async () => {
+  it("handles any field name and keeps untouched values in their type", async () => {
     worker.use(
       glificApi.query("ProviderSettings", () =>
         HttpResponse.json({
@@ -200,7 +202,6 @@ describe("Settings: integrations", () => {
                 keys: JSON.stringify({
                   "api.url": { label: "API URL", position: 1 },
                   limit: { label: "Limit", position: 2 },
-                  logo: { label: "Logo", type: "upload", position: 3 },
                 }),
                 secrets: JSON.stringify({}),
               },
@@ -215,7 +216,7 @@ describe("Settings: integrations", () => {
               credential: {
                 id: "9",
                 isActive: false,
-                keys: JSON.stringify({ "api.url": "https://a.test", limit: 40, logo: "https://cdn.test/logo.png" }),
+                keys: JSON.stringify({ "api.url": "https://a.test", limit: 40 }),
                 secrets: JSON.stringify({}),
               },
             },
@@ -226,15 +227,42 @@ describe("Settings: integrations", () => {
     const calls = captureSaves();
     renderRoute("/settings/custom");
     await heading("Custom");
-    expect(screen.getByRole("textbox", { name: "Logo" })).toHaveAttribute("readonly");
     await userEvent.fill(screen.getByRole("textbox", { name: "API URL" }), "https://b.test");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await expect.poll(() => calls.length).toBe(1);
     expect(parsed(calls[0]).keys).toEqual({
       "api.url": "https://b.test",
       limit: 40,
-      logo: "https://cdn.test/logo.png",
     });
+  });
+
+  it("sends integrations that need a file upload to the current app", async () => {
+    worker.use(
+      glificApi.query("ProviderSettings", () =>
+        HttpResponse.json({
+          data: {
+            providers: [
+              {
+                id: "4",
+                name: "Web channel",
+                shortcode: "web_channel",
+                keys: JSON.stringify({ logo: { label: "Logo", type: "upload" } }),
+                secrets: JSON.stringify({}),
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    renderRoute("/settings/web_channel");
+    expect(
+      await screen.findByRole("heading", { name: "Web channel opens in the current app" }, { timeout: 5000 }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open in the current app" })).toHaveAttribute(
+      "href",
+      `${location.origin}/settings/web_channel`,
+    );
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 
   it("shows the backend's message when saving fails", async () => {

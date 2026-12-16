@@ -813,6 +813,11 @@
       "maytapiConfirm": {
         "title": "Are you sure you want to change these credentials?",
         "description": "All information related to this account will be deleted. All data has already been backed up in BigQuery."
+      },
+      "currentApp": {
+        "title": "{{name}} opens in the current app",
+        "description": "Its settings need a file upload, which isn't here yet.",
+        "open": "Open in the current app"
       }
     }
   },

@@ -14,6 +14,7 @@ export interface ProviderField {
   viewOnly: boolean;
   hidden: boolean;
   required: boolean;
+  upload: boolean;
   options: { label: string; value: string }[] | null;
 }
 
@@ -39,8 +40,8 @@ function toField(name: string, config: unknown, part: ProviderField["part"]): Om
     label: typeof spec.label === "string" && spec.label.trim() ? spec.label.trim() : name,
     part,
     defaultValue: spec.default ?? "",
-    // Uploads aren't supported here yet; showing the stored link read-only keeps it from being overwritten.
-    viewOnly: spec.view_only === true || spec.type === "upload",
+    viewOnly: spec.view_only === true,
+    upload: spec.type === "upload",
     // The design shows admins only what they can set; view-only values are still kept when saving.
     hidden: spec.hide === true || spec.view_only === true,
     required: spec.is_required === true,
