@@ -5,6 +5,8 @@ const pages = [
   { path: "/contacts", heading: "Contacts" },
   { path: "/interactive-message", heading: "Interactive messages" },
   { path: "/interactive-message/add", heading: "New interactive message" },
+  { path: "/assistants", heading: "AI assistants" },
+  { path: "/assistants/add", heading: /Untitled assistant/ },
   { path: "/settings/organization", heading: "Settings" },
   { path: "/design-system", heading: "Design system" },
   { path: "/nowhere", heading: "Page not found" },

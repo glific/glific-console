@@ -15,6 +15,27 @@ export type AskGlificInput = {
   requestId?: string | null | undefined;
 };
 
+/** Filtering options for Assistants */
+export type AssistantFilter = {
+  /** Match the name */
+  name?: string | null | undefined;
+  /** Match the name or assistant display ID */
+  nameOrAssistantId?: string | null | undefined;
+};
+
+export type AssistantInput = {
+  description?: string | null | undefined;
+  effort?: string | null | undefined;
+  inputGuardrails?: unknown;
+  instructions?: string | null | undefined;
+  knowledgeBaseVersionId?: string | null | undefined;
+  model?: string | null | undefined;
+  name?: string | null | undefined;
+  outputGuardrails?: unknown;
+  settings?: unknown;
+  temperature?: number | null | undefined;
+};
+
 /** Filtering options for contacts */
 export type ContactFilter = {
   /** Match the bsp provider status */
@@ -162,6 +183,28 @@ export type OutOfOfficeInput = {
   startTime?: string | null | undefined;
 };
 
+/** Input object for prompt generation — the 9-question NGO answers */
+export type PromptGeneratorInput = {
+  /** Target audience */
+  audience?: string | null | undefined;
+  /** Escalation path (e.g. how to reach a human agent) */
+  escalation?: string | null | undefined;
+  /** Exact fallback message when the chatbot cannot answer */
+  fallback?: string | null | undefined;
+  /** Response format guidelines */
+  format?: string | null | undefined;
+  /** Language policy (e.g. Hindi and English) */
+  language?: string | null | undefined;
+  /** Organization or chatbot name */
+  name?: string | null | undefined;
+  /** Off-limits topics the chatbot must avoid */
+  offLimits?: string | null | undefined;
+  /** Purpose or mission of the chatbot */
+  purpose?: string | null | undefined;
+  /** Desired tone (e.g. friendly, professional) */
+  tone?: string | null | undefined;
+};
+
 export type RegxFlowInput = {
   flowId?: string | number | null | undefined;
   regx?: string | null | undefined;
@@ -180,6 +223,90 @@ export type SettingInput = {
 export type SortOrder =
   | 'ASC'
   | 'DESC';
+
+export type AssistantsQueryVariables = Exact<{
+  filter?: AssistantFilter | null | undefined;
+  opts?: Opts | null | undefined;
+}>;
+
+
+export type AssistantsQuery = { countAssistants: number | null, assistants: Array<{ id: string | null, assistantDisplayId: string | null, name: string | null, liveVersionLabel: string | null, activeConfigVersionId: string | null, lastEvaluationSummary: unknown, updatedAt: string | null } | null> | null };
+
+export type AssistantQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type AssistantQuery = { assistant: { assistant: { id: string | null, assistantDisplayId: string | null, name: string | null, model: string | null, instructions: string | null, temperature: number | null, effort: string | null, cloneStatus: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null } | null };
+
+export type AssistantVersionsQueryVariables = Exact<{
+  assistantId: string | number;
+}>;
+
+
+export type AssistantVersionsQuery = { assistantVersions: Array<{ id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, deprecatedAt: string | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null> | null };
+
+export type AssistantModelsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AssistantModelsQuery = { kaapiModels: Array<{ modelName: string | null, completionType: Array<string | null> | null, config: unknown, badge: string | null, category: string | null } | null> | null };
+
+export type CreateAssistantMutationVariables = Exact<{
+  input?: AssistantInput | null | undefined;
+}>;
+
+
+export type CreateAssistantMutation = { createAssistant: { assistant: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type UpdateAssistantMutationVariables = Exact<{
+  id: string | number;
+  input?: AssistantInput | null | undefined;
+}>;
+
+
+export type UpdateAssistantMutation = { updateAssistant: { errors: Array<{ message: string } | null> | null } | null };
+
+export type CloneAssistantMutationVariables = Exact<{
+  id: string | number;
+  versionId?: string | number | null | undefined;
+}>;
+
+
+export type CloneAssistantMutation = { cloneAssistant: { message: string | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type DeleteAssistantMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteAssistantMutation = { deleteAssistant: { errors: Array<{ message: string } | null> | null } | null };
+
+export type SetLiveVersionMutationVariables = Exact<{
+  assistantId: string | number;
+  versionId: string | number;
+}>;
+
+
+export type SetLiveVersionMutation = { setLiveVersion: { errors: Array<{ message: string } | null> | null } | null };
+
+export type AssistantConfigVersionUpdatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AssistantConfigVersionUpdatedSubscription = { assistantConfigVersionUpdated: { id: string | null, majorVersion: number | null, minorVersion: number | null, versionLabel: string | null, model: string | null, prompt: string | null, settings: unknown, inputGuardrails: unknown, outputGuardrails: unknown, status: string | null, isLive: boolean | null, deprecatedAt: string | null, insertedAt: string | null, updatedAt: string | null, vectorStore: { id: string | null, knowledgeBaseVersionId: string | null, files: Array<{ id: string | null, name: string | null, fileSize: number | null } | null> | null } | null } | null };
+
+export type GeneratePromptMutationVariables = Exact<{
+  input: PromptGeneratorInput;
+}>;
+
+
+export type GeneratePromptMutation = { generatePrompt: { promptGeneration: { id: string | null, status: string | null, generatedPrompt: string | null, errorMessage: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type PromptGenerationQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type PromptGenerationQuery = { promptGeneration: { promptGeneration: { id: string | null, status: string | null, generatedPrompt: string | null, errorMessage: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
 
 export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -302,7 +429,7 @@ export type OrganizationQuery = { organization: { organization: { id: string | n
 export type OrganizationServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationServicesQuery = { organizationServices: { askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null, webChannelEnabled: boolean | null } | null };
+export type OrganizationServicesQuery = { organizationServices: { aiGuardrailEnabled: boolean | null, askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, promptGeneratorEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null, webChannelEnabled: boolean | null } | null };
 
 export type OrganizationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 

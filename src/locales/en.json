@@ -506,6 +506,234 @@
       "broadcast": "How do I broadcast my flow to the contacts?"
     }
   },
+  "assistants": {
+    "new": "New AI assistant",
+    "untitled": "Untitled assistant",
+    "howToUse": "How to use",
+    "cancel": "Cancel",
+    "actions": "Actions for {{name}}",
+    "copyId": "Copy the assistant ID {{id}}",
+    "idCopied": "Copied",
+    "liveVersion": "Live · v{{version}}",
+    "notLive": "Not live yet",
+    "health": "Live version health",
+    "score": {
+      "value": "{{score}}/{{max}} · {{band}}",
+      "none": "Not evaluated",
+      "good": "Good",
+      "okay": "Could improve",
+      "bad": "Needs improvement"
+    },
+    "list": {
+      "title": "AI assistants",
+      "description": "Assistants answer from your files, with the instructions you give them. Flows call them by their ID.",
+      "label": "AI assistants",
+      "search": "Search by name or ID",
+      "more": "Show more",
+      "error": "Couldn't load AI assistants",
+      "empty": {
+        "title": "No AI assistants yet",
+        "description": "Make one to answer questions from your files in a flow."
+      },
+      "noResults": {
+        "title": "No matching assistants",
+        "description": "Try a different name or assistant ID."
+      }
+    },
+    "clone": {
+      "action": "Make a copy",
+      "title": "Copy this assistant?",
+      "description": "This makes a copy of the live version of <b>{{name}}</b>.",
+      "confirm": "Make a copy",
+      "started": "Making a copy. It shows up here when it's ready.",
+      "done": "The copy is ready",
+      "failed": "Couldn't copy the assistant"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete “{{name}}”?",
+      "description": "Flows that use it will stop getting answers. This can't be undone.",
+      "confirm": "Delete",
+      "done": "Assistant deleted",
+      "failed": "Couldn't delete the assistant"
+    },
+    "detail": {
+      "new": "New assistant",
+      "parts": "Parts of the assistant",
+      "error": "Couldn't load the assistant",
+      "notFound": "Assistant not found",
+      "backToList": "Back to AI assistants"
+    },
+    "rename": {
+      "action": "Rename",
+      "label": "Assistant name",
+      "save": "Save name",
+      "failed": "Couldn't rename the assistant"
+    },
+    "versions": {
+      "label": "Version",
+      "none": "No version yet",
+      "version": "Version {{version}}",
+      "live": "Live",
+      "inProgress": "Preparing",
+      "failed": "Failed",
+      "retired_one": "Retired · {{count}} · view only",
+      "retired_other": "Retired · {{count}} · view only"
+    },
+    "save": {
+      "action": "Save version",
+      "created": "Assistant created",
+      "done": "Saved as a new version",
+      "failed": "Couldn't save the version"
+    },
+    "goLive": {
+      "action": "Go live",
+      "title": "Put it live as version {{version}}?",
+      "description": "Version <b>{{version}}</b> starts answering everywhere this assistant is used in your flows.",
+      "confirm": "Go live",
+      "done": "It's live in your flows",
+      "failed": "Couldn't put the version live",
+      "locked": "Can't go live"
+    },
+    "unsaved": {
+      "badge": "Unsaved changes",
+      "tab": "Unsaved changes",
+      "keepEditing": "Keep editing",
+      "discard": {
+        "action": "Discard",
+        "title": "Discard unsaved changes?",
+        "description": "The instructions and model go back to the version you started from. This can't be undone.",
+        "confirm": "Discard changes"
+      },
+      "switch": {
+        "title": "Switch version?",
+        "description": "Your unsaved changes will be lost, and that version's settings loaded instead.",
+        "confirm": "Switch version"
+      }
+    },
+    "deprecated": {
+      "copy": "Copy into a new draft",
+      "openLive": "Open live version {{version}}",
+      "copied": "Copied into a new draft on {{model}}. Save it as a new version to keep it.",
+      "deprecatedModel": {
+        "title": "This version uses a deprecated model",
+        "description": "The model it uses ({{model}}) is deprecated, so this version can no longer be edited. You can still look at it."
+      },
+      "retiredVersion": {
+        "title": "This version is retired",
+        "description": "It was retired when the assistant moved off {{model}}, so it can no longer be edited. You can still look at it."
+      },
+      "copyHint": "Or copy it into a new draft that uses {{replacement}}."
+    },
+    "instructions": {
+      "title": "Instructions",
+      "edit": "Edit",
+      "write": "Write instructions",
+      "empty": "No instructions yet",
+      "showAll": "Show all",
+      "showLess": "Show less",
+      "summary": {
+        "effort": "{{effort}} reasoning",
+        "temperature": "temperature {{temperature}}"
+      },
+      "dialogTitle": "Edit instructions",
+      "dialogDescription": "Changes are kept as unsaved changes until you save a version.",
+      "prompt": "Instructions",
+      "placeholder": "Describe who this assistant is, what it helps with, what it must never do, and what language it should reply in…",
+      "model": "Model",
+      "modelGroups": {
+        "recommended": "Recommended",
+        "all": "All models",
+        "deprecated": "Deprecated"
+      },
+      "settingsFor": "Settings for {{model}}",
+      "effort": "Reasoning effort",
+      "temperature": "Temperature",
+      "noSettings": "This model has no settings to tune.",
+      "noTemperature": "This model doesn't take a temperature. Use the settings it offers instead.",
+      "done": "Done"
+    },
+    "generator": {
+      "action": "Generate with AI",
+      "title": "Generate instructions with AI",
+      "description": "Answer 9 questions to get instructions written for your assistant.",
+      "answered": "{{answered}}/{{total}} answered",
+      "required": "Answer this question",
+      "submit": "Generate",
+      "generating": "Generating…",
+      "failed": "Couldn't generate the instructions. Try again.",
+      "timeout": "Generating took too long. Try again.",
+      "use": "Use these instructions",
+      "review": {
+        "title": "Written by AI",
+        "description": "Read it and edit it if needed before you use it.",
+        "label": "Generated instructions"
+      },
+      "questions": {
+        "name": {
+          "title": "Name",
+          "question": "What is your organization's name and the name you want to give this AI assistant?",
+          "example": "E.g. \"Chatbot name: SNEHA DIDI, by org: SNEHA\"",
+          "placeholder": "Organization name and chatbot name..."
+        },
+        "purpose": {
+          "title": "Core purpose",
+          "question": "In one or two sentences, what is this assistant supposed to help people with?",
+          "example": "E.g. \"Responds to queries from women on early childhood healthcare, pregnancy, government schemes.\"",
+          "placeholder": "Describe the core purpose..."
+        },
+        "audience": {
+          "title": "Audience",
+          "question": "Who will be chatting with the assistant? Describe in as much detail as possible.",
+          "example": "E.g. \"Pregnant or new mothers from urban slums, low literacy, familiar with everyday Hindi or Urdu.\"",
+          "placeholder": "Describe your audience..."
+        },
+        "language": {
+          "title": "Language",
+          "question": "What language(s) should it reply in — always English, always Hindi, or match the user's language?",
+          "example": "Specify Hinglish, Hindi script, regional languages, or match the input language.",
+          "placeholder": "Language preference..."
+        },
+        "tone": {
+          "title": "Tone",
+          "question": "What tone? (Simple & friendly / formal / instructional like a health worker)",
+          "example": "E.g. \"Language a 5-year-old will understand\" or \"Formal structured responses.\"",
+          "placeholder": "Describe the tone..."
+        },
+        "format": {
+          "title": "Response format",
+          "question": "How long should responses be, and in what format (bullet points, short paragraphs, numbered steps)?",
+          "example": "E.g. \"Max 3 short sentences\" or \"Use numbered steps for instructions.\"",
+          "placeholder": "Describe the response format..."
+        },
+        "offLimits": {
+          "title": "Off-limits",
+          "question": "Are there any topics the assistant must never respond to?",
+          "example": "E.g. \"No medical diagnosis or legal advice.\" Type NA if none.",
+          "placeholder": "List off-limits topics, or NA..."
+        },
+        "fallback": {
+          "title": "Fallback",
+          "question": "What should the assistant say when it doesn't know the answer?",
+          "example": "E.g. \"Sorry, I'm not sure about that — please contact our helpline.\"",
+          "placeholder": "Exact fallback message..."
+        },
+        "escalation": {
+          "title": "Escalation",
+          "question": "How should users reach a human or escalate urgent / out-of-scope queries?",
+          "example": "E.g. \"Call 1800-xxx-xxx\" or \"Reply AGENT to talk to staff.\" Type NA if none.",
+          "placeholder": "Escalation path, or NA..."
+        }
+      }
+    },
+    "models": {
+      "unavailable": {
+        "title": "Couldn't load the AI models",
+        "description": "{{reason}}. You can look at this assistant, but saving a version needs the models.",
+        "fallback": "The models didn't load"
+      }
+    }
+  },
   "library": {
     "comingSoon": {
       "title": "{{page}} is coming soon",
