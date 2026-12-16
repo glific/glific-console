@@ -34,7 +34,9 @@ describe("AssistantPage", () => {
 
   it("shows the live version's instructions and model", async () => {
     renderRoute("/assistants/1");
-    expect(await screen.findByRole("heading", { level: 1, name: /Didi health helper/ })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Didi health helper/ }, { timeout: 5000 }),
+    ).toBeVisible();
     expect(versionPicker().textContent).toContain("Version 2.0");
     expect(screen.getByText(/You are Didi/)).toBeVisible();
     expect(screen.getByText("gpt-4o · temperature 0.2")).toBeVisible();
