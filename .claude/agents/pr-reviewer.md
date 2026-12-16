@@ -57,14 +57,14 @@ doesn't list, say so: the PR should add it.
 
 ### Labels
 
-| Label  | Means                                                  | Goes in                   |
-| ------ | ------------------------------------------------------ | ------------------------- |
-| Bug    | Wrong behaviour                                        | Findings table            |
-| Risk   | Likely to break: a race, a missing invalidation, a11y | Findings table            |
-| Parity | Differs from the current app                           | Findings table            |
-| Design | Differs from glific.vercel.app                         | Design list               |
-| Nit    | Style or naming                                        | Collapsed block, or drop  |
-| Info   | Context, nothing to do                                 | Collapsed block, or drop  |
+| Label  | Means                                                 | Goes in                  |
+| ------ | ----------------------------------------------------- | ------------------------ |
+| Bug    | Wrong behaviour                                       | Findings table           |
+| Risk   | Likely to break: a race, a missing invalidation, a11y | Findings table           |
+| Parity | Differs from the current app                          | Findings table           |
+| Design | Differs from glific.vercel.app                        | Design list              |
+| Nit    | Style or naming                                       | Collapsed block, or drop |
+| Info   | Context, nothing to do                                | Collapsed block, or drop |
 
 Each Bug, Risk and Parity finding is also **Must fix** or **Should fix**.
 
@@ -77,7 +77,7 @@ How it fails: <concrete input or steps, and the wrong result>
 Fix: <what to change>
 ```
 
-Add a ```` ```suggestion ```` block when the fix is a one- or two-line change. A finding without its file and line
+Add a ` ```suggestion ` block when the fix is a one- or two-line change. A finding without its file and line
 (when it has one), how it fails, or its fix isn't posted: make it complete, or drop it.
 
 Number the findings F1, F2, … by severity, Must fix first. The same number is used inline and in the summary, so
