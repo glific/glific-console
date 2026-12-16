@@ -9,6 +9,7 @@ update its row.
 | Home (`/`)                          | `/`                 | The page that opens                                                                           |
 | Contacts (`/contacts`)              | `/contacts`         | The page that opens                                                                           |
 | Settings (`/settings/*`)            | `/`                 | Account menu (bottom left) › Settings                                                         |
+| My account (`/myaccount`)           | `/`                 | Account menu (bottom left) › My account                                                       |
 | AI assistants (`/assistants`)       | `/ai`               | AI assistants                                                                                 |
 | An AI assistant (`/assistants/:id`) | `/ai`               | AI assistants › click a card                                                                  |
 | Library pages                       | `/library/:section` | The section named in the URL                                                                  |

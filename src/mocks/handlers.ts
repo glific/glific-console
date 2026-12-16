@@ -1,7 +1,7 @@
 import { HttpResponse } from "msw";
 import { createGraphQLSubscriptionHandler } from "msw/graphql";
 import { glificApi } from "./api";
-import { authHandlers } from "./auth";
+import { authHandlers, MOCK_OTP } from "./auth";
 import { contacts } from "./data";
 import { settingsHandlers } from "./settings";
 
@@ -119,6 +119,26 @@ export const handlers = [
   glificApi.mutation("MarkNotificationsRead", () => HttpResponse.json({ data: { markNotificationAsRead: true } })),
   glificApi.mutation("AskGlific", () => HttpResponse.json({ data: { askGlific: { errors: null } } })),
   glificApi.mutation("AskGlificFeedback", () => HttpResponse.json({ data: { askGlificFeedback: { success: true } } })),
+  glificApi.query("MyAccount", () =>
+    HttpResponse.json({
+      data: {
+        currentUser: {
+          user: { id: "1", name: "Glific Admin", phone: "917834811114", email: "admin@glific.org" },
+        },
+      },
+    }),
+  ),
+  glificApi.mutation("UpdatePassword", ({ variables }) => {
+    const input = variables.input as { otp?: string };
+    return HttpResponse.json({
+      data: {
+        updateCurrentUser:
+          input.otp === MOCK_OTP
+            ? { user: { id: "1" }, errors: null }
+            : { user: null, errors: [{ key: "otp", message: "incorrect_code" }] },
+      },
+    });
+  }),
   glificApi.mutation("UpdateLanguage", () =>
     HttpResponse.json({ data: { updateCurrentUser: { user: { id: "1" }, errors: null } } }),
   ),

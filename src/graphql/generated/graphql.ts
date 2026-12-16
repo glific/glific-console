@@ -56,6 +56,13 @@ export type ContactStatusEnum =
   | 'PROCESSING'
   | 'VALID';
 
+export type CredentialInput = {
+  isActive?: boolean | null | undefined;
+  keys?: unknown;
+  secrets?: unknown;
+  shortcode?: string | null | undefined;
+};
+
 export type CurrentUserInput = {
   email?: string | null | undefined;
   languageId?: string | number | null | undefined;
@@ -128,6 +135,14 @@ export type OutOfOfficeInput = {
   startTime?: string | null | undefined;
 };
 
+/** Filtering options for providers */
+export type ProviderFilter = {
+  /** Match the name */
+  name?: string | null | undefined;
+  /** Match the shortcode of provider */
+  shortcode?: string | null | undefined;
+};
+
 export type RegxFlowInput = {
   flowId?: string | number | null | undefined;
   regx?: string | null | undefined;
@@ -146,6 +161,18 @@ export type SettingInput = {
 export type SortOrder =
   | 'ASC'
   | 'DESC';
+
+export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyAccountQuery = { currentUser: { user: { id: string | null, name: string | null, phone: string | null, email: string | null } | null } | null };
+
+export type UpdatePasswordMutationVariables = Exact<{
+  input: CurrentUserInput;
+}>;
+
+
+export type UpdatePasswordMutation = { updateCurrentUser: { user: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -236,6 +263,35 @@ export type SettingsProvidersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type SettingsProvidersQuery = { providers: Array<{ id: string | null, name: string | null, shortcode: string | null } | null> | null };
+
+export type ProviderSettingsQueryVariables = Exact<{
+  filter?: ProviderFilter | null | undefined;
+}>;
+
+
+export type ProviderSettingsQuery = { providers: Array<{ id: string | null, name: string | null, shortcode: string | null, keys: unknown, secrets: unknown } | null> | null };
+
+export type ProviderCredentialQueryVariables = Exact<{
+  shortcode: string;
+}>;
+
+
+export type ProviderCredentialQuery = { credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
+
+export type CreateCredentialMutationVariables = Exact<{
+  input: CredentialInput;
+}>;
+
+
+export type CreateCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type UpdateCredentialMutationVariables = Exact<{
+  id: string | number;
+  input: CredentialInput;
+}>;
+
+
+export type UpdateCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type UpdateOrganizationSettingsMutationVariables = Exact<{
   id: string | number;

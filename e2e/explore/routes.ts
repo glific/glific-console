@@ -19,6 +19,9 @@ export const exploreRoutes: ExploreRoute[] = [
   { path: "/", scope: "page" },
   { path: "/contacts" },
   { path: "/settings/organization" },
+  { path: "/settings/google_cloud_storage" },
+  { path: "/settings/gupshup" },
+  { path: "/myaccount" },
   { path: "/design-system", maxControls: 150 },
   // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
   { path: "/library/templates" },
@@ -37,4 +40,6 @@ export const exploredElsewhere: RegExp[] = [
   /^\/library\/[a-z-]+$/,
   // Settings opens on its Organisation tab, explored above.
   /^\/settings$/,
+  // Every integration is the same page; Google Cloud Storage and Gupshup stand for them all.
+  /^\/settings\/(bigquery|google_sheets|maytapi)$/,
 ];

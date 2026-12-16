@@ -245,8 +245,6 @@ export const glificAdminSection: NavSection = {
   ],
 };
 
-export const myAccountUrl = () => currentAppUrl("/myaccount");
-
 function resolvePage(page: NavPage): ResolvedPage {
   if (!("to" in page))
     return { id: page.id, label: page.label, icon: page.icon, target: { href: currentAppUrl(page.currentAppPath) } };
