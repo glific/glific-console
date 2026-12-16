@@ -18,6 +18,9 @@ export interface ExploreRoute {
 export const exploreRoutes: ExploreRoute[] = [
   { path: "/", scope: "page" },
   { path: "/contacts" },
+  { path: "/assistants" },
+  { path: "/assistants/1" },
+  { path: "/assistants/add" },
   { path: "/settings/organization" },
   { path: "/settings/google_cloud_storage" },
   { path: "/settings/gupshup" },

@@ -1,6 +1,8 @@
 import { HttpResponse } from "msw";
 import { createGraphQLSubscriptionHandler } from "msw/graphql";
 import { glificApi } from "./api";
+import { assistantHandlers } from "./assistants";
+
 import { authHandlers, MOCK_OTP } from "./auth";
 import { contacts } from "./data";
 import { settingsHandlers } from "./settings";
@@ -13,9 +15,27 @@ function matches(term: string | undefined, name: string, phone: string) {
 }
 
 export const languages = [
-  { id: "1", label: "English", labelLocale: "English", locale: "en", localized: true },
-  { id: "2", label: "Hindi", labelLocale: "हिंदी", locale: "hi", localized: true },
-  { id: "3", label: "Marathi", labelLocale: "मराठी", locale: "mr", localized: false },
+  {
+    id: "1",
+    label: "English",
+    labelLocale: "English",
+    locale: "en",
+    localized: true,
+  },
+  {
+    id: "2",
+    label: "Hindi",
+    labelLocale: "हिंदी",
+    locale: "hi",
+    localized: true,
+  },
+  {
+    id: "3",
+    label: "Marathi",
+    labelLocale: "मराठी",
+    locale: "mr",
+    localized: false,
+  },
 ];
 
 const glificSocket = createGraphQLSubscriptionHandler("*/socket");
@@ -43,6 +63,7 @@ export const handlers = [
   glificSocket("WalletBalanceUpdated", () => {}),
   glificSocket("AskGlificResponse", () => {}),
   ...authHandlers,
+  ...assistantHandlers,
   // Glific admin in mock mode, so the internal /design-system page is reachable while developing.
   glificApi.query("CurrentUser", () =>
     HttpResponse.json({
@@ -78,9 +99,11 @@ export const handlers = [
     HttpResponse.json({
       data: {
         organizationServices: {
+          aiGuardrailEnabled: true,
           askGlificEnabled: true,
           glificAiEnabled: false,
           certificateEnabled: false,
+          promptGeneratorEnabled: true,
           rolesAndPermission: false,
           ticketingEnabled: false,
           whatsappFormsEnabled: true,
@@ -123,7 +146,12 @@ export const handlers = [
     HttpResponse.json({
       data: {
         currentUser: {
-          user: { id: "1", name: "Glific Admin", phone: "917834811114", email: "admin@glific.org" },
+          user: {
+            id: "1",
+            name: "Glific Admin",
+            phone: "917834811114",
+            email: "admin@glific.org",
+          },
         },
       },
     }),
@@ -135,12 +163,17 @@ export const handlers = [
         updateCurrentUser:
           input.otp === MOCK_OTP
             ? { user: { id: "1" }, errors: null }
-            : { user: null, errors: [{ key: "otp", message: "incorrect_code" }] },
+            : {
+                user: null,
+                errors: [{ key: "otp", message: "incorrect_code" }],
+              },
       },
     });
   }),
   glificApi.mutation("UpdateLanguage", () =>
-    HttpResponse.json({ data: { updateCurrentUser: { user: { id: "1" }, errors: null } } }),
+    HttpResponse.json({
+      data: { updateCurrentUser: { user: { id: "1" }, errors: null } },
+    }),
   ),
   glificApi.query("Contacts", ({ variables }) => {
     const filter = (variables.filter ?? {}) as { term?: string };
@@ -148,7 +181,10 @@ export const handlers = [
     const found = contacts.filter((contact) => matches(filter.term, contact.name, contact.maskedPhone));
     const offset = opts.offset ?? 0;
     return HttpResponse.json({
-      data: { contacts: found.slice(offset, offset + (opts.limit ?? found.length)), countContacts: found.length },
+      data: {
+        contacts: found.slice(offset, offset + (opts.limit ?? found.length)),
+        countContacts: found.length,
+      },
     });
   }),
   ...settingsHandlers,

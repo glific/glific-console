@@ -29,9 +29,11 @@ const organizationQuery = graphql<OrganizationQuery, OrganizationQueryVariables>
 const organizationServicesQuery = graphql<OrganizationServicesQuery, OrganizationServicesQueryVariables>(`
   query OrganizationServices {
     organizationServices {
+      aiGuardrailEnabled
       askGlificEnabled
       glificAiEnabled
       certificateEnabled
+      promptGeneratorEnabled
       rolesAndPermission
       ticketingEnabled
       whatsappFormsEnabled
@@ -42,9 +44,11 @@ const organizationServicesQuery = graphql<OrganizationServicesQuery, Organizatio
 `);
 
 export type OrganizationService =
+  | "aiGuardrailEnabled"
   | "askGlificEnabled"
   | "glificAiEnabled"
   | "certificateEnabled"
+  | "promptGeneratorEnabled"
   | "rolesAndPermission"
   | "ticketingEnabled"
   | "whatsappFormsEnabled"
