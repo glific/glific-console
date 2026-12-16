@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
-import { managers } from "@/features/auth/current-user";
+import { admins, managers } from "@/features/auth/current-user";
 import { RequireAccess } from "@/features/auth/RequireAccess";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequireGlificAdmin } from "@/features/auth/RequireGlificAdmin";
@@ -12,32 +12,51 @@ export function createRoutes(): RouteObject[] {
     // Every page is lazy so the first load is only the shell; each route fetches its own chunk.
     {
       path: "login",
-      lazy: async () => ({ Component: (await import("@/features/auth/LoginPage")).LoginPage }),
+      lazy: async () => ({
+        Component: (await import("@/features/auth/LoginPage")).LoginPage,
+      }),
       errorElement: <RouteErrorBoundary />,
     },
     {
       path: "register",
-      lazy: async () => ({ Component: (await import("@/features/auth/RegisterPage")).RegisterPage }),
+      lazy: async () => ({
+        Component: (await import("@/features/auth/RegisterPage")).RegisterPage,
+      }),
       errorElement: <RouteErrorBoundary />,
     },
     {
       path: "forgot-password",
-      lazy: async () => ({ Component: (await import("@/features/auth/ForgotPasswordPage")).ForgotPasswordPage }),
+      lazy: async () => ({
+        Component: (await import("@/features/auth/ForgotPasswordPage")).ForgotPasswordPage,
+      }),
       errorElement: <RouteErrorBoundary />,
     },
     {
       path: "trial",
-      lazy: async () => ({ Component: (await import("@/features/auth/TrialSignUpPage")).TrialSignUpPage }),
+      lazy: async () => ({
+        Component: (await import("@/features/auth/TrialSignUpPage")).TrialSignUpPage,
+      }),
       errorElement: <RouteErrorBoundary />,
     },
     // The current app's sign-in addresses, still in old emails and bookmarks once this app takes over.
     { path: "registration", element: <Navigate to="/register" replace /> },
     { path: "confirmotp", element: <Navigate to="/register" replace /> },
-    { path: "resetpassword-phone", element: <Navigate to="/forgot-password" replace /> },
-    { path: "resetpassword-confirmotp", element: <Navigate to="/forgot-password" replace /> },
+    {
+      path: "resetpassword-phone",
+      element: <Navigate to="/forgot-password" replace />,
+    },
+    {
+      path: "resetpassword-confirmotp",
+      element: <Navigate to="/forgot-password" replace />,
+    },
     { path: "trial-registration", element: <Navigate to="/trial" replace /> },
     { path: "logout/*", element: <Navigate to="/logout" replace /> },
-    { path: "logout", lazy: async () => ({ Component: (await import("@/features/auth/LogoutPage")).LogoutPage }) },
+    {
+      path: "logout",
+      lazy: async () => ({
+        Component: (await import("@/features/auth/LogoutPage")).LogoutPage,
+      }),
+    },
     {
       element: (
         <RequireAuth>
@@ -49,10 +68,17 @@ export function createRoutes(): RouteObject[] {
         {
           errorElement: <RouteErrorBoundary />,
           children: [
-            { index: true, lazy: async () => ({ Component: (await import("@/features/home")).HomePage }) },
+            {
+              index: true,
+              lazy: async () => ({
+                Component: (await import("@/features/home")).HomePage,
+              }),
+            },
             {
               path: "contacts",
-              lazy: async () => ({ Component: (await import("@/features/contacts")).ContactsPage }),
+              lazy: async () => ({
+                Component: (await import("@/features/contacts")).ContactsPage,
+              }),
             },
             {
               // The Library's pages share its column; interactive messages keep the current app's addresses.
@@ -116,6 +142,33 @@ export function createRoutes(): RouteObject[] {
               ],
             },
             {
+              path: "settings",
+              element: (
+                <RequireAccess allow={admins}>
+                  <Outlet />
+                </RequireAccess>
+              ),
+              children: [
+                {
+                  lazy: async () => ({
+                    Component: (await import("@/features/settings")).SettingsLayout,
+                  }),
+                  children: [
+                    {
+                      index: true,
+                      element: <Navigate to="organization" replace />,
+                    },
+                    {
+                      path: "organization",
+                      lazy: async () => ({
+                        Component: (await import("@/features/settings")).OrganizationSettingsPage,
+                      }),
+                    },
+                  ],
+                },
+              ],
+            },
+            {
               path: "design-system",
               element: (
                 <RequireGlificAdmin>
@@ -125,7 +178,9 @@ export function createRoutes(): RouteObject[] {
               children: [
                 {
                   index: true,
-                  lazy: async () => ({ Component: (await import("@/features/design-system")).DesignSystemPage }),
+                  lazy: async () => ({
+                    Component: (await import("@/features/design-system")).DesignSystemPage,
+                  }),
                 },
               ],
             },

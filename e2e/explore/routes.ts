@@ -18,6 +18,7 @@ export interface ExploreRoute {
 export const exploreRoutes: ExploreRoute[] = [
   { path: "/", scope: "page" },
   { path: "/contacts" },
+  { path: "/settings/organization" },
   { path: "/design-system", maxControls: 150 },
   // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
   { path: "/library/templates" },
@@ -40,4 +41,6 @@ export const exploredElsewhere: RegExp[] = [
   /^\/library\/[a-z-]+$/,
   // Each message's page and form, explored on the mock's messages above.
   /^\/interactive-message\/\d+(\/edit)?$/,
+  // Settings opens on its Organisation tab, explored above.
+  /^\/settings$/,
 ];
