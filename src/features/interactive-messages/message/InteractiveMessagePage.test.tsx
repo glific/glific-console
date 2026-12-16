@@ -53,7 +53,8 @@ describe("InteractiveMessagePage", () => {
     await userEvent.click(remove);
     await screen.findByRole("alertdialog");
     await userEvent.keyboard("{Escape}");
-    await expect.poll(() => document.activeElement).toBe(remove);
+    // Focus moves once the dialog has finished closing.
+    await expect.poll(() => document.activeElement, { timeout: 3000 }).toBe(remove);
   });
 
   it("says when the message doesn't exist", async () => {

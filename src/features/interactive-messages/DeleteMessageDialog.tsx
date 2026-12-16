@@ -26,6 +26,13 @@ interface DeleteMessageDialogProps {
   returnFocus?: HTMLElement | null;
 }
 
+/** The element itself, or, if its list re-rendered meanwhile, the one that replaced it (same label). */
+function reconnect(element: HTMLElement | null): HTMLElement | null {
+  if (!element || element.isConnected) return element;
+  const label = element.getAttribute("aria-label");
+  return label ? document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(label)}"]`) : null;
+}
+
 /** Stays open while deleting, and on a failure, so the reason can be read. */
 export function DeleteMessageDialog({ message, onClose, onDeleted, returnFocus = null }: DeleteMessageDialogProps) {
   const { t } = useTranslation();
@@ -37,9 +44,9 @@ export function DeleteMessageDialog({ message, onClose, onDeleted, returnFocus =
     <AlertDialog open={message !== null} onOpenChange={(open) => !open && !remove.isPending && onClose()}>
       <AlertDialogContent
         onCloseAutoFocus={(event) => {
-          const target = openedFrom.current;
+          const target = reconnect(openedFrom.current);
           openedFrom.current = null;
-          if (!target?.isConnected) return;
+          if (!target) return;
           event.preventDefault();
           target.focus();
         }}

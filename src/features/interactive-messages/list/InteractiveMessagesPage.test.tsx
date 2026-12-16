@@ -102,12 +102,15 @@ describe("InteractiveMessagesPage", () => {
   it("gives focus back to the row's menu when the delete dialog closes", async () => {
     renderRoute("/interactive-message");
     await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
-    const actions = screen.getByRole("button", { name: "Actions for Consent" });
-    await userEvent.click(actions);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Consent" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
     await screen.findByRole("alertdialog");
     await userEvent.keyboard("{Escape}");
-    await expect.poll(() => document.activeElement).toBe(actions);
+    // Focus moves once the dialog has finished closing.
+    // By label: if the row re-rendered meanwhile, focus goes to the button that replaced it.
+    await expect
+      .poll(() => document.activeElement?.getAttribute("aria-label"), { timeout: 3000 })
+      .toBe("Actions for Consent");
   });
 
   it("shows the empty state and the load error", async () => {
