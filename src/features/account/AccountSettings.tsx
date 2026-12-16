@@ -1,6 +1,7 @@
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/ErrorState";
-import { FormSection } from "@/components/form";
+import { FormSection, UnsavedChangesGuard } from "@/components/form";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +12,10 @@ import { InterfaceLanguageForm } from "./InterfaceLanguageForm";
 export function AccountSettings() {
   const { t, i18n } = useTranslation();
   const account = useMyAccount();
+  // The router honours one blocker at a time, so the two forms share a single guard.
+  const [dirty, setDirty] = useState({ language: false, password: false });
+  const languageDirty = useCallback((language: boolean) => setDirty((now) => ({ ...now, language })), []);
+  const passwordDirty = useCallback((password: boolean) => setDirty((now) => ({ ...now, password })), []);
 
   const user = account.data;
   // A null user has finished loading too: without this the skeleton would never go away.
@@ -40,6 +45,7 @@ export function AccountSettings() {
   ];
   return (
     <div className="flex flex-col gap-section">
+      <UnsavedChangesGuard when={dirty.language || dirty.password} />
       <FormSection title={t("account.details")}>
         {details.map((detail) => (
           <Field key={detail.id}>
@@ -49,8 +55,8 @@ export function AccountSettings() {
         ))}
       </FormSection>
       {/* Remount on a new language so the saved one becomes the form's default. */}
-      <InterfaceLanguageForm key={i18n.language} />
-      <ChangePasswordForm phone={user.phone ?? ""} />
+      <InterfaceLanguageForm key={i18n.language} onDirtyChange={languageDirty} />
+      <ChangePasswordForm phone={user.phone ?? ""} onDirtyChange={passwordDirty} />
     </div>
   );
 }

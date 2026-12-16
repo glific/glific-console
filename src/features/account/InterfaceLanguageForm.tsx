@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/mini";
-import { FormActions, FormField, FormSection, UnsavedChangesGuard, useZodForm } from "@/components/form";
+import { FormActions, FormField, FormSection, useZodForm } from "@/components/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguageSwitch } from "@/features/language/use-language-switch";
 
-export function InterfaceLanguageForm() {
+export function InterfaceLanguageForm({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const { t } = useTranslation();
   const { languages, current, change } = useLanguageSwitch();
   const schema = useMemo(
@@ -13,13 +13,14 @@ export function InterfaceLanguageForm() {
     [t],
   );
   const form = useZodForm(schema, { locale: current });
+  const dirty = form.formState.isDirty && !form.formState.isSubmitting;
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   const submit = form.handleSubmit(async ({ locale }) => {
     await change(locale);
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-stack">
-      <UnsavedChangesGuard when={form.formState.isDirty && !form.formState.isSubmitting} />
+    <form onSubmit={submit} noValidate>
       <FormSection title={t("account.language.title")}>
         <FormField
           control={form.control}
@@ -40,13 +41,13 @@ export function InterfaceLanguageForm() {
             </Select>
           )}
         />
+        <FormActions
+          variant="inline"
+          onCancel={() => form.reset({ locale: current })}
+          saving={form.formState.isSubmitting}
+          saveDisabled={!form.formState.isDirty}
+        />
       </FormSection>
-      <FormActions
-        variant="inline"
-        onCancel={() => form.reset({ locale: current })}
-        saving={form.formState.isSubmitting}
-        saveDisabled={!form.formState.isDirty}
-      />
     </form>
   );
 }

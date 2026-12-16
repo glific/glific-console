@@ -70,7 +70,7 @@ describe("Settings: integrations", () => {
     expect(await heading("Google Sheet")).not.toMatchTextContent(/Connected/);
     await userEvent.click(screen.getByRole("checkbox", { name: "Active" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Goth Credentials is required.")).toBeVisible();
+    expect(await screen.findByText("Service account key (JSON) is required.")).toBeVisible();
     expect(calls).toHaveLength(0);
 
     await userEvent.fill(screen.getByRole("textbox", { name: "Service account key (JSON)" }), '{"a": 1}');
@@ -140,17 +140,75 @@ describe("Settings: integrations", () => {
     expect(screen.getByRole("textbox", { name: "App ID" })).toHaveAttribute("readonly");
   });
 
-  it("warns before changing the Maytapi credentials", async () => {
+  it("warns before changing the Maytapi credentials, and saves on Continue", async () => {
     const calls = captureSaves();
     renderRoute("/settings/maytapi");
     await heading("Maytapi");
     await userEvent.fill(screen.getByRole("textbox", { name: "Product Id" }), "product");
+    await userEvent.fill(screen.getByLabelText("Token"), "token");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    const dialog = await screen.findByRole("alertdialog", {
-      name: "Are you sure you want to change these credentials?",
-    });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    const title = "Are you sure you want to change these credentials?";
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: title })).getByRole("button", { name: "Cancel" }),
+    );
     expect(calls).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: title })).getByRole("button", { name: "Continue" }),
+    );
+    await expect.poll(() => calls.length).toBe(1);
+    expect(parsed(calls[0]).secrets).toEqual({ product_id: "product", token: "token" });
+  });
+
+  it("handles any field name, keeps untouched values in their type and shows uploads read-only", async () => {
+    worker.use(
+      glificApi.query("ProviderSettings", () =>
+        HttpResponse.json({
+          data: {
+            providers: [
+              {
+                id: "9",
+                name: "Custom",
+                shortcode: "custom",
+                keys: JSON.stringify({
+                  "api.url": { label: "API URL", position: 1 },
+                  limit: { label: "Limit", position: 2 },
+                  logo: { label: "Logo", type: "upload", position: 3 },
+                }),
+                secrets: JSON.stringify({}),
+              },
+            ],
+          },
+        }),
+      ),
+      glificApi.query("ProviderCredential", () =>
+        HttpResponse.json({
+          data: {
+            credential: {
+              credential: {
+                id: "9",
+                isActive: false,
+                keys: JSON.stringify({ "api.url": "https://a.test", limit: 40, logo: "https://cdn.test/logo.png" }),
+                secrets: JSON.stringify({}),
+              },
+            },
+          },
+        }),
+      ),
+    );
+    const calls = captureSaves();
+    renderRoute("/settings/custom");
+    await heading("Custom");
+    expect(screen.getByRole("textbox", { name: "Logo" })).toHaveAttribute("readonly");
+    await userEvent.fill(screen.getByRole("textbox", { name: "API URL" }), "https://b.test");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(parsed(calls[0]).keys).toEqual({
+      "api.url": "https://b.test",
+      limit: 40,
+      logo: "https://cdn.test/logo.png",
+    });
   });
 
   it("shows the backend's message when saving fails", async () => {

@@ -5,6 +5,8 @@ import { z } from "zod/mini";
 export const gupshupCredentialFields = ["app_name", "api_key", "app_id"] as const;
 
 export interface ProviderField {
+  /** The form's name for the field. Provider names can hold dots or be all digits, which react-hook-form reads as paths. */
+  key: string;
   name: string;
   label: string;
   part: "keys" | "secrets";
@@ -29,7 +31,7 @@ export function parseJsonObject(value: unknown): Config {
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Config) : {};
 }
 
-function toField(name: string, config: unknown, part: ProviderField["part"]): ProviderField {
+function toField(name: string, config: unknown, part: ProviderField["part"]): Omit<ProviderField, "key"> {
   const spec = parseJsonObject(config);
   const options = spec.type === "select" && Array.isArray(spec.options) ? spec.options : null;
   return {
@@ -37,7 +39,8 @@ function toField(name: string, config: unknown, part: ProviderField["part"]): Pr
     label: typeof spec.label === "string" && spec.label.trim() ? spec.label.trim() : name,
     part,
     defaultValue: spec.default ?? "",
-    viewOnly: spec.view_only === true,
+    // Uploads aren't supported here yet; showing the stored link read-only keeps it from being overwritten.
+    viewOnly: spec.view_only === true || spec.type === "upload",
     hidden: spec.hide === true,
     required: spec.is_required === true,
     options: options
@@ -71,11 +74,13 @@ export function providerFields(shortcode: string, keys: unknown, secrets: unknow
       ...all
         .filter((entry) => !shown.has(entry.field.name))
         .map((entry) => ({ ...entry, field: { ...entry.field, hidden: true } })),
-    ].map((entry) => entry.field);
+    ].map((entry, index) => ({ ...entry.field, key: `f${index}` }));
   }
   // jsonb returns keys sorted by length, so a provider that cares about order declares `position`. The sort is
   // stable, so the rest keep their order.
-  return all.sort((a, b) => position(a.config) - position(b.config)).map((entry) => entry.field);
+  return all
+    .sort((a, b) => position(a.config) - position(b.config))
+    .map((entry, index) => ({ ...entry.field, key: `f${index}` }));
 }
 
 /** Gupshup stores "NA" for a field it hasn't been given. */
@@ -99,12 +104,12 @@ export function providerSchema(t: TFunction, fields: ProviderField[], alwaysActi
       for (const field of fields) {
         if (!isEditable(field)) continue;
         const required = alwaysActive || form.isActive || field.required;
-        if (required && !form.values[field.name]?.trim()) {
+        if (required && !form.values[field.key]?.trim()) {
           ctx.addIssue({
             code: "custom",
-            path: ["values", field.name],
+            path: ["values", field.key],
             message: t("settings.providers.required", { label: field.label }),
-            input: form.values[field.name],
+            input: form.values[field.key],
           });
         }
       }

@@ -63,13 +63,27 @@ describe("My account", () => {
     );
     renderRoute("/myaccount");
     await nameField();
-    const save = screen.getAllByRole("button", { name: "Save" })[0];
-    expect(save).toBeDisabled();
-    await userEvent.click(screen.getByRole("combobox", { name: "Language" }));
+    const section = within(screen.getByRole("region", { name: "Glific's language" }));
+    expect(section.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(section.getByRole("combobox", { name: "Language" }));
     await userEvent.click(await screen.findByRole("option", { name: "हिंदी" }));
-    await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0] as HTMLElement);
+    await userEvent.click(section.getByRole("button", { name: "Save" }));
     await expect.poll(() => calls).toEqual([{ languageId: "2" }]);
     expect(await screen.findByText("भाषा बदल दी गई")).toBeVisible();
+  });
+
+  it("guards an unsaved language even after the password form opens", async () => {
+    const { router } = renderRoute("/myaccount");
+    await nameField();
+    const section = within(screen.getByRole("region", { name: "Glific's language" }));
+    await userEvent.click(section.getByRole("combobox", { name: "Language" }));
+    await userEvent.click(await screen.findByRole("option", { name: "हिंदी" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send a code to my WhatsApp" }));
+    await screen.findByRole("textbox", { name: "Code" });
+    await router.navigate("/contacts");
+    const dialog = await screen.findByRole("alertdialog", { name: "Leave without saving?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Keep editing" }));
+    expect(router.state.location.pathname).toBe("/myaccount");
   });
 
   it("sends a code to WhatsApp, then changes the password", async () => {
@@ -118,6 +132,19 @@ describe("My account", () => {
     await userEvent.fill(screen.getByLabelText("New password"), "Secret@12345");
     await userEvent.click(passwordSection().getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Too many attempts, please retry after sometime.")).toBeVisible();
+  });
+
+  it("sends the code again", async () => {
+    let sent = 0;
+    worker.use(
+      http.post("*/api/v1/registration/send-otp", () => {
+        sent += 1;
+        return HttpResponse.json({ data: { message: "OTP sent" } });
+      }),
+    );
+    await openPasswordForm();
+    await userEvent.click(passwordSection().getByRole("button", { name: "Send the code again" }));
+    await expect.poll(() => sent).toBe(2);
   });
 
   it("says when the code couldn't be sent, and Cancel goes back", async () => {

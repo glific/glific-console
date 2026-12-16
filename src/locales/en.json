@@ -604,6 +604,7 @@
       "title": "Password",
       "hint": "To change your password, first get a code on WhatsApp.",
       "sendCode": "Send a code to my WhatsApp",
+      "resend": "Send the code again",
       "sending": "Sending",
       "codeSent": "Code sent to your WhatsApp",
       "sendError": "Couldn't send a code to {{phone}}.",

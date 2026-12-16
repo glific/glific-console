@@ -52,8 +52,14 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
   );
   const locked = isGupshup && gupshupCredentialFields.every((field) => isSetGupshupValue(stored[field]));
   const fields = useMemo(
-    () => declared.map((field) => (locked && !field.hidden ? { ...field, viewOnly: true } : field)),
-    [declared, locked],
+    () =>
+      declared.map((field) => ({
+        ...field,
+        // The backend calls it "Goth Credentials"; the design names what to paste.
+        label: field.name === "service_account" ? t("settings.providers.serviceAccount") : field.label,
+        viewOnly: field.viewOnly || (locked && !field.hidden),
+      })),
+    [declared, locked, t],
   );
   const defaults: ProviderValues = useMemo(
     () => ({
@@ -61,7 +67,7 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
       values: Object.fromEntries(
         fields.map((field) => {
           const value = stored[field.name] ?? field.defaultValue;
-          return [field.name, isGupshup && value === "NA" ? "" : displayValue(value)];
+          return [field.key, isGupshup && value === "NA" ? "" : displayValue(value)];
         }),
       ),
     }),
@@ -76,8 +82,11 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
   async function persist(values: ProviderValues) {
     const parts = { keys: {} as Record<string, unknown>, secrets: {} as Record<string, unknown> };
     for (const field of fields) {
-      // Fields the form can't change keep what's stored, in its own type: a number stays a number.
-      const value = isEditable(field) ? values.values[field.name] : (stored[field.name] ?? field.defaultValue);
+      const saved = stored[field.name] ?? field.defaultValue;
+      const typed = values.values[field.key];
+      // A field the form can't change, or one left as it was, sends what's stored in its own type: 40 stays 40.
+      const untouched = typeof saved !== "string" && typed === defaults.values[field.key];
+      const value = !isEditable(field) || untouched ? saved : typed;
       if (value) parts[field.part][field.name] = value;
     }
     try {
@@ -138,10 +147,10 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
         )}
         {visible.map((field) => (
           <FormField
-            key={field.name}
+            key={field.key}
             control={form.control}
-            name={`values.${field.name}`}
-            label={field.name === "service_account" ? t("settings.providers.serviceAccount") : field.label}
+            name={`values.${field.key}`}
+            label={field.label}
             render={({ field: control, ...aria }) => (
               <ProviderFieldControl
                 {...aria}
@@ -178,9 +187,9 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
           {isGupshup && pending ? (
             <dl className="flex flex-col gap-1 text-body-sm">
               {visible.map((field) => (
-                <div key={field.name} className="flex gap-inline">
+                <div key={field.key} className="flex gap-inline">
                   <dt className="text-muted-foreground">{field.label}</dt>
-                  <dd className="break-all">{pending.values[field.name] || t("settings.providers.notSet")}</dd>
+                  <dd className="break-all">{pending.values[field.key] || t("settings.providers.notSet")}</dd>
                 </div>
               ))}
             </dl>

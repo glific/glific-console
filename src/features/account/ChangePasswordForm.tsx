@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormActions, FormField, FormSection, UnsavedChangesGuard, useZodForm } from "@/components/form";
+import { FormActions, FormField, FormSection, useZodForm } from "@/components/form";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,13 @@ import { passwordSchema } from "./password-schema";
 
 const empty = { otp: "", password: "" };
 
-export function ChangePasswordForm({ phone }: { phone: string }) {
+export function ChangePasswordForm({
+  phone,
+  onDirtyChange,
+}: {
+  phone: string;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
   const { t } = useTranslation();
   const [codeSent, setCodeSent] = useState(false);
   const schema = useMemo(() => passwordSchema(t), [t]);
@@ -19,6 +25,8 @@ export function ChangePasswordForm({ phone }: { phone: string }) {
   const sendCode = useSendPasswordCode();
   const update = useUpdatePassword();
   const saving = form.formState.isSubmitting || update.isPending;
+  const dirty = form.formState.isDirty && !saving;
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   async function requestCode() {
     try {
@@ -56,7 +64,6 @@ export function ChangePasswordForm({ phone }: { phone: string }) {
     <FormSection title={t("account.password.title")} description={codeSent ? undefined : t("account.password.hint")}>
       {codeSent ? (
         <form onSubmit={submit} noValidate className="flex flex-col gap-stack">
-          <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
           <FormField
             control={form.control}
             name="otp"
@@ -72,7 +79,17 @@ export function ChangePasswordForm({ phone }: { phone: string }) {
             label={t("account.password.newPassword")}
             render={({ field, ...aria }) => <PasswordInput {...field} {...aria} autoComplete="new-password" />}
           />
-          <FormActions variant="inline" onCancel={close} saving={saving} />
+          <div className="flex flex-wrap items-center gap-inline">
+            <FormActions variant="inline" onCancel={close} saving={saving} />
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => void requestCode()}
+              disabled={sendCode.isPending || saving}
+            >
+              {t("account.password.resend")}
+            </Button>
+          </div>
         </form>
       ) : (
         <div>
