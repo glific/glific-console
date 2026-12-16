@@ -5,6 +5,7 @@ const pages = [
   { path: "/contacts", heading: "Contacts" },
   { path: "/assistants", heading: "AI assistants" },
   { path: "/assistants/add", heading: /Untitled assistant/ },
+  { path: "/settings/organization", heading: "Settings" },
   { path: "/design-system", heading: "Design system" },
   { path: "/nowhere", heading: "Page not found" },
 ];
@@ -14,6 +15,9 @@ for (const { path, heading } of pages) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     if (path === "/contacts") await expect(page.getByRole("table")).toBeVisible();
+    if (path === "/settings/organization") {
+      await expect(page.getByRole("textbox", { name: "Organisation name" })).not.toHaveValue("");
+    }
     await checkA11y();
   });
 }

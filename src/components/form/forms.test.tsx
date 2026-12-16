@@ -86,6 +86,14 @@ describe("forms", () => {
 });
 
 describe("zodResolver", () => {
+  it("puts Save first in the inline variant, and Cancel first in the default sticky bar", () => {
+    const { unmount } = renderWithProviders(<FormActions onCancel={() => undefined} />);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancel", "Save"]);
+    unmount();
+    renderWithProviders(<FormActions variant="inline" onCancel={() => undefined} />);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Save", "Cancel"]);
+  });
+
   it("nests errors by path and keeps the first error per field", async () => {
     const nested = z.object({
       rules: z.array(z.object({ value: z.string().check(z.minLength(1, "Required"), z.minLength(3, "Too short")) })),

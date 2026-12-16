@@ -80,6 +80,31 @@ offers Copy into a new draft, which loads it on the replacement model ready to s
 **New assistant**: New AI assistant → `/assistants/add` with the default model filled in → write instructions →
 Save version → "Assistant created" and the address becomes `/assistants/<id>`.
 
+## Settings (admins)
+
+**Edit the organisation**: account menu › Settings → land on `/settings/organization` with the Organisation tab
+selected and the saved values filled in → Save is disabled until something changes → change the organisation
+name → double-click Save → one "Settings saved" and one request → reload → the new name is still there.
+
+**Languages**: the default language's chip in Supported languages has no remove button, and its option can't be
+unticked → add Marathi → make it the default → English now has a remove button and Marathi doesn't → remove a
+chip with the keyboard (Tab to its remove button, Enter) → focus moves to the next chip or to Add.
+
+**Check the form**: clear the organisation name → Save → see "Organisation name is required." → nothing is
+saved. Tick "Email me when the balance runs low" → the two threshold fields appear → leave one empty and type `-1`
+in the other → Save → see "… is required." and "Threshold value should not be negative!".
+
+**Leave with unsaved changes**: edit a field → click Contacts in the rail → "Leave without saving?" opens →
+Keep editing keeps the edit; Leave opens Contacts. (Rail items for pages not rebuilt yet open the current app, so
+the browser's own "Leave site?" prompt shows for those instead.)
+
+**Read-only fields**: the phone number (unless Glific has allowed a change) and the WhatsApp tier look read-only
+and can't be typed into; the copy button still copies the number.
+
+**Other tabs**: Flows, Billing and each integration under Integrations open in the current app.
+
+**Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
+
 ## Design system (Glific admins)
 
 **Browse components**: `/design-system` → every section renders → open each dialog, menu and picker demo and close

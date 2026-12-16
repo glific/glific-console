@@ -38,6 +38,7 @@ const organizationServicesQuery = graphql<OrganizationServicesQuery, Organizatio
       ticketingEnabled
       whatsappFormsEnabled
       whatsappGroupEnabled
+      webChannelEnabled
     }
   }
 `);
@@ -51,7 +52,8 @@ export type OrganizationService =
   | "rolesAndPermission"
   | "ticketingEnabled"
   | "whatsappFormsEnabled"
-  | "whatsappGroupEnabled";
+  | "whatsappGroupEnabled"
+  | "webChannelEnabled";
 
 export function useOrganization() {
   const session = useSession();
