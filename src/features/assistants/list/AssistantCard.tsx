@@ -13,10 +13,11 @@ interface AssistantCardProps {
   assistant: AssistantSummary;
   onClone: (assistant: AssistantSummary) => void;
   onDelete: (assistant: AssistantSummary) => void;
+  copying: boolean;
 }
 
 /** The whole card opens the assistant; the ID and the menu sit above that link so they stay clickable. */
-export function AssistantCard({ assistant, onClone, onDelete }: AssistantCardProps) {
+export function AssistantCard({ assistant, onClone, onDelete, copying }: AssistantCardProps) {
   const { t } = useTranslation();
   const live = assistant.liveVersionLabel;
   return (
@@ -36,7 +37,7 @@ export function AssistantCard({ assistant, onClone, onDelete }: AssistantCardPro
             <AssistantIdCopy id={assistant.assistantDisplayId} className="relative -ml-2 self-start" />
           ) : null}
         </div>
-        <AssistantMenu assistant={assistant} onClone={onClone} onDelete={onDelete} />
+        <AssistantMenu assistant={assistant} onClone={onClone} onDelete={onDelete} copying={copying} />
       </div>
       <div className="flex flex-wrap items-center gap-inline border-t pt-3 text-body-sm text-muted-foreground">
         {live ? (

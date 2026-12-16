@@ -37,7 +37,8 @@ export function VersionActions({
   const [discarding, setDiscarding] = useState(false);
   const [goingLive, setGoingLive] = useState(false);
 
-  if (!assistantId || editor.isDirty) {
+  // As in the current app, Save version shows once something has changed, so a new assistant isn't saved empty.
+  if (editor.isDirty) {
     return (
       <>
         {editor.isDirty ? <Badge variant="warning">{t("assistants.unsaved.badge")}</Badge> : null}
@@ -67,7 +68,7 @@ export function VersionActions({
     );
   }
 
-  if (!selected) return null;
+  if (!assistantId || !selected) return null;
 
   // The deprecated banner says why a locked version can't go live, and the version picker marks one still being
   // prepared or failed; the live version has nothing to do.

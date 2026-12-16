@@ -77,6 +77,23 @@ describe("AssistantsPage", () => {
     expect(await screen.findByRole("link", { name: "Copy of Didi health helper" })).toBeVisible();
   });
 
+  it("waits for one copy before starting another", async () => {
+    worker.use(
+      glificApi.query("Assistant", () =>
+        HttpResponse.json({ data: { assistant: { assistant: { id: "1", cloneStatus: "in_progress" } } } }),
+      ),
+    );
+    renderRoute("/assistants");
+    await screen.findByRole("link", { name: "Didi health helper" }, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Didi health helper" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Make a copy" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Copy this assistant?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Make a copy" }));
+    await expect.poll(() => screen.queryByRole("alertdialog")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Government schemes guide" }));
+    expect(await screen.findByRole("menuitem", { name: "Make a copy" })).toHaveAttribute("aria-disabled", "true");
+  });
+
   it.each([["Manager"], ["Admin"], ["Glific_admin"], ["Programme lead"]])("opens for %s", async (role) => {
     worker.use(currentUserWithRoles([role]));
     renderRoute("/assistants");

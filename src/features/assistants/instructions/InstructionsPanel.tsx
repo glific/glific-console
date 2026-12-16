@@ -7,17 +7,22 @@ import type { AssistantEditor } from "../assistant/use-assistant-editor";
 import type { AssistantModel } from "../models";
 import { InstructionsDialog } from "./InstructionsDialog";
 import { InstructionsText } from "./InstructionsText";
+import { emptyAnswers } from "./prompt-questions";
 import { useModelSummary } from "./use-model-summary";
 
 interface InstructionsPanelProps {
   editor: AssistantEditor;
   models: readonly AssistantModel[];
+  /** The model of the locked version this draft was copied from. */
+  unavailableModel: string | null;
 }
 
 /** The instructions and model as they stand; Edit changes them in a dialog, as unsaved changes. */
-export function InstructionsPanel({ editor, models }: InstructionsPanelProps) {
+export function InstructionsPanel({ editor, models, unavailableModel }: InstructionsPanelProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  // Kept here, for the life of the page, so the generator's answers survive closing the dialogs, as in the current app.
+  const [answers, setAnswers] = useState(emptyAnswers);
   const { prompt, config } = editor.state;
   const summary = useModelSummary(config);
 
@@ -57,6 +62,8 @@ export function InstructionsPanel({ editor, models }: InstructionsPanelProps) {
         onOpenChange={setEditing}
         value={{ prompt, config }}
         models={models}
+        unavailableModel={unavailableModel}
+        generator={{ answers, onAnswersChange: setAnswers }}
         onDone={(next) => {
           editor.update(next);
           setEditing(false);

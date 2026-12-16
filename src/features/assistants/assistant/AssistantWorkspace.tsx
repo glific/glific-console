@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Assistant } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { InstructionsPanel } from "../instructions/InstructionsPanel";
-import { type AssistantModel, versionLock } from "../models";
+import { type AssistantModel, configForModel, defaultModelName, findModel, versionLock } from "../models";
 import { type AssistantVersion, defaultVersion, sortVersions } from "../versions";
 import { AssistantHeader } from "./AssistantHeader";
 import { DeprecatedVersionBanner } from "./DeprecatedVersionBanner";
@@ -35,9 +35,10 @@ function editorSource(
 ): EditorSource {
   if (version) return { key: `version-${version.id}`, state: stateFromVersion(version, models) };
   if (assistant) return { key: `assistant-${assistant.id}`, state: stateFromAssistant(assistant, models) };
-  // Keyed on the models too, so a new assistant picks up the default model once they load.
-  return { key: models.length ? "new" : "new-without-models", state: newAssistantState(models) };
+  return { key: "new", state: newAssistantState(models) };
 }
+
+const NEW_VERSION_WAIT_MS = 30_000;
 
 const isNewer = (version: AssistantVersion, than: AssistantVersion) =>
   version.major > than.major || (version.major === than.major && version.minor > than.minor);
@@ -57,10 +58,6 @@ export function AssistantWorkspace({ assistant, versions, models, modelsError }:
   const [createdId, setCreatedId] = useState<string | null>(null);
 
   const newest = sorted[0];
-  if (awaitingAbove !== undefined && newest && (awaitingAbove === null || isNewer(newest, awaitingAbove))) {
-    setAwaitingAbove(undefined);
-    setPickedId(newest.id);
-  }
 
   const selected = sorted.find((version) => version.id === pickedId) ?? defaultVersion(sorted) ?? null;
   // Judged on what was loaded, so a version saved without a model isn't unlocked by the default filling in.
@@ -69,6 +66,27 @@ export function AssistantWorkspace({ assistant, versions, models, modelsError }:
   const editor = useAssistantEditor(editorSource(assistant, selected, models), lock);
   const retiredIds = new Set(sorted.filter((version) => versionLock(models, version)).map((version) => version.id));
   useVersionUpdates(assistant?.id);
+
+  // A version that lands after a save or go-live is opened only while nothing is being edited, so it never replaces
+  // a draft; and the wait ends after a while, so a colleague's later version doesn't switch the screen.
+  useEffect(() => {
+    if (awaitingAbove === undefined || !newest || editor.isDirty) return;
+    if (awaitingAbove === null || isNewer(newest, awaitingAbove)) {
+      setAwaitingAbove(undefined);
+      setPickedId(newest.id);
+    }
+  }, [awaitingAbove, newest, editor.isDirty]);
+  useEffect(() => {
+    if (awaitingAbove === undefined) return;
+    const timer = setTimeout(() => setAwaitingAbove(undefined), NEW_VERSION_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [awaitingAbove]);
+
+  // A new assistant opened before the models loaded gets the default model when they arrive, keeping its draft.
+  const defaultModel = findModel(models, defaultModelName(models));
+  useEffect(() => {
+    if (isNew && defaultModel) editor.fillDefaultConfig(configForModel(defaultModel));
+  }, [isNew, defaultModel, editor.fillDefaultConfig]);
 
   const save = useSaveVersion({
     assistant,
@@ -130,7 +148,7 @@ export function AssistantWorkspace({ assistant, versions, models, modelsError }:
           </TabsTrigger>
         </TabsList>
         <TabsContent value="instructions" className="pt-stack">
-          <InstructionsPanel editor={editor} models={models} />
+          <InstructionsPanel editor={editor} models={models} unavailableModel={lock ? lockedModel : null} />
         </TabsContent>
       </Tabs>
       <ConfirmDialog

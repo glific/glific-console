@@ -156,17 +156,164 @@ describe("AssistantPage", () => {
     expect(screen.getByText("Answer about food.")).toBeVisible();
   });
 
-  it("still opens when the models don't load, says why, and blocks saving", async () => {
+  it("still opens when the models don't load, and keeps the draft when they do", async () => {
     worker.use(
-      glificApi.query("AssistantModels", () => HttpResponse.json({ errors: [{ message: "Kaapi is not active" }] })),
+      glificApi.query("AssistantModels", () => HttpResponse.json({ errors: [{ message: "Kaapi is not active" }] }), {
+        once: true,
+      }),
     );
     renderRoute("/assistants/add");
-    const alert = await screen.findByRole("alert");
+    const alert = await screen.findByRole("alert", undefined, { timeout: 5000 });
     expect(alert.textContent).toContain("Couldn't load the AI models");
-    expect(alert.textContent).toContain("Kaapi is not active");
+    expect(alert.textContent).toContain("The models didn't load");
+    expect(alert.textContent).not.toContain("Kaapi");
     expect(screen.getByRole("heading", { level: 1, name: /Untitled assistant/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Save version" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save version" })).toBeNull();
     await expectNoA11yViolations();
+
+    await userEvent.click(screen.getByRole("button", { name: "Write instructions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit instructions" });
+    await userEvent.fill(await within(dialog).findByRole("textbox", { name: "Instructions" }), "Answer about food.");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("button", { name: "Save version" })).toBeDisabled();
+
+    await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("gpt-4o · temperature 1")).toBeVisible();
+    expect(screen.getByText("Answer about food.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save version" })).toBeEnabled();
+  });
+
+  it("doesn't offer to save a new assistant before anything is written", async () => {
+    renderRoute("/assistants/add");
+    expect(await screen.findByText("New assistant", undefined, { timeout: 5000 })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Save version" })).toBeNull();
+  });
+
+  it("saves once on a double click", async () => {
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await editInstructions("Answer in one short sentence.");
+    await userEvent.dblClick(screen.getByRole("button", { name: "Save version" }));
+    await expect.poll(() => versionPicker().textContent).toContain("Version 2.2");
+    await userEvent.click(versionPicker());
+    expect(await screen.findAllByRole("option", { name: /Version 2\.\d/ })).toHaveLength(3);
+    expect(screen.queryByRole("option", { name: /Version 2.3/ })).toBeNull();
+  });
+
+  it("goes live once on a double click", async () => {
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await userEvent.click(versionPicker());
+    await userEvent.click(await screen.findByRole("option", { name: /Version 2.1/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Go live" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Put it live as version 3.0?" });
+    await userEvent.dblClick(within(dialog).getByRole("button", { name: "Go live" }));
+    expect(await screen.findByText("Live · v3.0")).toBeVisible();
+    await userEvent.click(versionPicker());
+    expect(screen.queryByRole("option", { name: /Version 4.0/ })).toBeNull();
+  });
+
+  it("takes a temperature to two decimals, as the current app saves them", async () => {
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit instructions" });
+    await userEvent.fill(await within(dialog).findByRole("spinbutton", { name: "Temperature" }), "0.75");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+    expect(await screen.findByText("gpt-4o · temperature 0.75")).toBeVisible();
+  });
+
+  it("can't switch a copied draft back to the locked version's own model", async () => {
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await userEvent.click(versionPicker());
+    await userEvent.click(await screen.findByRole("option", { name: /Version 1.0/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Copy into a new draft" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit instructions" });
+    await userEvent.click(await within(dialog).findByRole("combobox", { name: "Model" }));
+    expect(await screen.findByRole("option", { name: /gpt-4o/ })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("keeps the generator's answers when the dialogs close, and starts afresh after a failure", async () => {
+    worker.use(
+      glificApi.query("PromptGeneration", () =>
+        HttpResponse.json({
+          data: {
+            promptGeneration: {
+              promptGeneration: { id: "pg-1", status: "failed", generatedPrompt: null, errorMessage: null },
+              errors: null,
+            },
+          },
+        }),
+      ),
+    );
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    const openGenerator = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+      await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
+      return screen.findByRole("dialog", { name: /Generate instructions with AI/ });
+    };
+    let generator = await openGenerator();
+    await userEvent.fill(within(generator).getAllByRole("textbox")[0] as HTMLElement, "Didi, by SNEHA");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
+    generator = await openGenerator();
+    expect((within(generator).getAllByRole("textbox")[0] as HTMLTextAreaElement).value).toBe("Didi, by SNEHA");
+
+    for (const box of within(generator).getAllByRole("textbox")) await userEvent.fill(box, "An answer");
+    await userEvent.click(within(generator).getByRole("button", { name: "Generate" }));
+    expect(
+      await within(generator).findByText("Couldn't generate the instructions. Try again.", undefined, {
+        timeout: 5000,
+      }),
+    ).toBeVisible();
+    // The footer's Close, not the dialog's X.
+    await userEvent.click(within(generator).getAllByRole("button", { name: "Close" })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
+    generator = await screen.findByRole("dialog", { name: /Generate instructions with AI/ });
+    expect(within(generator).getByRole("button", { name: "Generate" })).toBeVisible();
+  });
+
+  it("says why a save failed, and keeps the edits", async () => {
+    worker.use(
+      glificApi.mutation("UpdateAssistant", () =>
+        HttpResponse.json({ data: { updateAssistant: { errors: [{ message: "Instructions are too long" }] } } }),
+      ),
+    );
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await editInstructions("Something else.");
+    await userEvent.click(screen.getByRole("button", { name: "Save version" }));
+    expect(await screen.findByText("Instructions are too long")).toBeVisible();
+    expect(screen.getByText("Unsaved changes")).toBeVisible();
+  });
+
+  it("shows the fallback, not the server's words, when a request fails outright", async () => {
+    worker.use(
+      glificApi.mutation("UpdateAssistant", () => HttpResponse.json({ errors: [{ message: "Kaapi timeout 504" }] })),
+    );
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await editInstructions("Something else.");
+    await userEvent.click(screen.getByRole("button", { name: "Save version" }));
+    expect(await screen.findByText("Couldn't save the version")).toBeVisible();
+    expect(screen.queryByText(/Kaapi timeout/)).toBeNull();
+  });
+
+  it("says why a rename failed", async () => {
+    worker.use(
+      glificApi.mutation("UpdateAssistant", () =>
+        HttpResponse.json({ data: { updateAssistant: { errors: [{ message: "Name has already been taken" }] } } }),
+      ),
+    );
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("button", { name: "Rename" }));
+    await userEvent.fill(screen.getByRole("textbox", { name: "Assistant name" }), "Taken");
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByText("Name has already been taken")).toBeVisible();
   });
 
   it("says when the assistant doesn't exist", async () => {

@@ -13,9 +13,11 @@ interface AssistantMenuProps {
   assistant: AssistantSummary;
   onClone: (assistant: AssistantSummary) => void;
   onDelete: (assistant: AssistantSummary) => void;
+  /** One copy is followed at a time, so Make a copy waits for the one being made. */
+  copying: boolean;
 }
 
-export function AssistantMenu({ assistant, onClone, onDelete }: AssistantMenuProps) {
+export function AssistantMenu({ assistant, onClone, onDelete, copying }: AssistantMenuProps) {
   const { t } = useTranslation();
   return (
     <DropdownMenu>
@@ -29,7 +31,7 @@ export function AssistantMenu({ assistant, onClone, onDelete }: AssistantMenuPro
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => onClone(assistant)}>
+        <DropdownMenuItem disabled={copying} onSelect={() => onClone(assistant)}>
           <CopyPlusIcon aria-hidden="true" />
           {t("assistants.clone.action")}
         </DropdownMenuItem>

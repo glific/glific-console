@@ -12,6 +12,9 @@ interface ModelSettingsProps {
   onChange: (config: ModelConfig) => void;
 }
 
+// The current app's slider steps by 0.01, so saved versions hold values like 0.75.
+const TEMPERATURE_STEP = 0.01;
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Only the settings the chosen model takes: reasoning effort, temperature, or neither. */
@@ -59,7 +62,7 @@ export function ModelSettings({ model, config, onChange }: ModelSettingsProps) {
               aria-label={t("assistants.instructions.temperature")}
               min={min}
               max={max}
-              step={0.1}
+              step={TEMPERATURE_STEP}
               value={[current ?? min]}
               onValueChange={([value]) => value != null && onChange({ ...config, temperature: String(value) })}
               className="flex-1"
@@ -70,7 +73,7 @@ export function ModelSettings({ model, config, onChange }: ModelSettingsProps) {
               inputMode="decimal"
               min={min}
               max={max}
-              step={0.1}
+              step={TEMPERATURE_STEP}
               value={config.temperature}
               onChange={(event) => {
                 const raw = event.target.value;

@@ -67,7 +67,12 @@ export function AssistantsPage() {
         <ul aria-label={t("assistants.list.label")} className="grid gap-stack md:grid-cols-2">
           {items.map((assistant) => (
             <li key={assistant.id}>
-              <AssistantCard assistant={assistant} onClone={setCloning} onDelete={setDeleting} />
+              <AssistantCard
+                assistant={assistant}
+                onClone={setCloning}
+                onDelete={setDeleting}
+                copying={cloneProgress.cloning}
+              />
             </li>
           ))}
         </ul>

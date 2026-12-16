@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/sonner";
 import { errorMessage } from "@/graphql/payload";
@@ -23,8 +24,12 @@ export function useSaveVersion({ assistant, selected, models, editor, name, onCr
   const { t } = useTranslation();
   const create = useCreateAssistant();
   const update = useUpdateAssistant(assistant?.id ?? "");
+  // A second click can land before `isPending` disables the button; this stops it making a second version.
+  const running = useRef(false);
 
   const run = async () => {
+    if (running.current) return;
+    running.current = true;
     const input = saveInput(editor.state, models);
     try {
       if (!assistant) {
@@ -37,13 +42,16 @@ export function useSaveVersion({ assistant, selected, models, editor, name, onCr
       await update.mutateAsync({
         ...input,
         name: assistant.name,
-        knowledgeBaseVersionId: selected?.knowledgeBase?.versionId ?? null,
+        // Left out when there's none, as in the current app: an explicit null could unlink the knowledge base.
+        ...(selected?.knowledgeBase?.versionId ? { knowledgeBaseVersionId: selected.knowledgeBase.versionId } : {}),
       });
       editor.markSaved();
       onSaved();
       toast.success(t("assistants.save.done"));
     } catch (error) {
       toast.error(errorMessage(error, t("assistants.save.failed")));
+    } finally {
+      running.current = false;
     }
   };
 

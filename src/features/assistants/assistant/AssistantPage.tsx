@@ -19,7 +19,8 @@ export function AssistantPage() {
 
   // The models come from Kaapi and fail on their own (an organisation without it, Kaapi down); the assistant can
   // still be looked at without them, as in the current app.
-  if (!isNew && (assistant.isError || versions.isError)) {
+  // A failed background refetch keeps the cached data: only a first load that failed replaces the page.
+  if (!isNew && ((assistant.isError && !assistant.data) || (versions.isError && !versions.data))) {
     return (
       <ErrorState
         title={t("assistants.detail.error")}
@@ -30,7 +31,10 @@ export function AssistantPage() {
       />
     );
   }
-  if (models.isPending || (!isNew && (assistant.isPending || versions.isPending))) {
+  // Retrying models that never loaded puts them back to pending; only their first load waits here, so a retry
+  // doesn't unmount the page and lose what's been written.
+  const modelsLoadingFirstTime = models.isPending && models.errorUpdatedAt === 0;
+  if (modelsLoadingFirstTime || (!isNew && (assistant.isPending || versions.isPending))) {
     return (
       <div className="flex justify-center p-section">
         <Spinner label={t("common.loading")} />

@@ -42,6 +42,16 @@ export function useAssistantEditor(source: EditorSource, lock: VersionLock | nul
       setCopied(false);
     },
     markSaved: () => setLoaded((current) => ({ ...current, state: draft })),
+    /**
+     * The default model, once the models arrive for a new assistant: it fills in where no model is set yet,
+     * keeping everything written meanwhile, and doesn't count as a change.
+     */
+    fillDefaultConfig: (config: ModelConfig) => {
+      setLoaded((current) =>
+        current.state.config.model ? current : { ...current, state: { ...current.state, config } },
+      );
+      setDraft((current) => (current.config.model ? current : { ...current, config }));
+    },
   };
 }
 

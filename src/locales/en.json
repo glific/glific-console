@@ -600,7 +600,7 @@
       "discard": {
         "action": "Discard",
         "title": "Discard unsaved changes?",
-        "description": "The instructions, model, files and guardrails go back to the version you started from. This can't be undone.",
+        "description": "The instructions and model go back to the version you started from. This can't be undone.",
         "confirm": "Discard changes"
       },
       "switch": {

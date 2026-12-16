@@ -1,7 +1,7 @@
 import type { AssistantVersionsQuery } from "@/graphql/generated/graphql";
 import { asNumber, field, parseJson } from "./json";
 
-type VersionPayload = NonNullable<NonNullable<AssistantVersionsQuery["assistantVersions"]>[number]>;
+export type VersionPayload = NonNullable<NonNullable<AssistantVersionsQuery["assistantVersions"]>[number]>;
 
 export type VersionStatus = "ready" | "in_progress" | "failed";
 
@@ -63,6 +63,33 @@ export function toVersion(payload: VersionPayload): AssistantVersion {
           ),
         }
       : null,
+  };
+}
+
+/**
+ * A version pushed over the socket, merged into the one already known: socket payloads can leave fields out, and a
+ * missing prompt or knowledge base mustn't blank what's on screen (or be saved as empty). `deprecatedAt` is taken
+ * as sent, since clearing it is how a retired version comes back.
+ */
+export function mergeVersion(cached: AssistantVersion, payload: VersionPayload): AssistantVersion {
+  const next = toVersion({ ...payload, id: payload.id ?? cached.id });
+  const settingsSent = payload.settings != null;
+  return {
+    id: cached.id,
+    major: payload.majorVersion ?? cached.major,
+    minor: payload.minorVersion ?? cached.minor,
+    label: payload.versionLabel || (payload.majorVersion != null ? next.label : cached.label),
+    model: payload.model ?? cached.model,
+    prompt: payload.prompt ?? cached.prompt,
+    temperature: settingsSent ? next.temperature : cached.temperature,
+    effort: settingsSent ? next.effort : cached.effort,
+    inputGuardrails: payload.inputGuardrails ?? cached.inputGuardrails,
+    outputGuardrails: payload.outputGuardrails ?? cached.outputGuardrails,
+    status: payload.status ? next.status : cached.status,
+    isLive: payload.isLive ?? cached.isLive,
+    deprecatedAt: next.deprecatedAt,
+    savedAt: next.savedAt ?? cached.savedAt,
+    knowledgeBase: payload.vectorStore ? next.knowledgeBase : cached.knowledgeBase,
   };
 }
 

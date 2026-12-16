@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useRef } from "react";
 import { request } from "@/graphql/client";
 import { graphql } from "@/graphql/document";
 import type {
@@ -48,7 +49,7 @@ const TIMEOUT_MS = 20_000;
 export class PromptGenerationError extends Error {
   override name = "PromptGenerationError";
   constructor(
-    readonly reason: "failed" | "timeout",
+    readonly reason: "failed" | "timeout" | "cancelled",
     message?: string | null,
   ) {
     super(message ?? reason);
@@ -71,8 +72,13 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The backend writes the prompt in the background: ask, then check every 2 seconds for up to 20. */
 export function usePromptGenerator() {
-  return useMutation({
+  // Closing the dialog stops the checking, rather than polling on for 20 seconds nobody waits for.
+  const controller = useRef<AbortController | null>(null);
+  const generator = useMutation({
     mutationFn: async (input: PromptGeneratorInput) => {
+      controller.current?.abort();
+      const run = new AbortController();
+      controller.current = run;
       const started = assertNoInputErrors((await request(generatePromptMutation, { input })).generatePrompt);
       const first = outcome(started.promptGeneration);
       if (first) return first;
@@ -80,6 +86,7 @@ export function usePromptGenerator() {
       const deadline = Date.now() + TIMEOUT_MS;
       while (Date.now() < deadline) {
         await wait(POLL_MS);
+        if (run.signal.aborted) throw new PromptGenerationError("cancelled");
         const polled = assertNoInputErrors((await request(promptGenerationQuery, { id })).promptGeneration);
         const prompt = outcome(polled.promptGeneration);
         if (prompt) return prompt;
@@ -87,4 +94,11 @@ export function usePromptGenerator() {
       throw new PromptGenerationError("timeout");
     },
   });
+  return {
+    ...generator,
+    stop: () => {
+      controller.current?.abort();
+      generator.reset();
+    },
+  };
 }

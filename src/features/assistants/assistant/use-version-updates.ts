@@ -7,7 +7,7 @@ import type {
 } from "@/graphql/generated/graphql";
 import { subscribe } from "@/graphql/subscriptions";
 import { assistantKeys } from "../api";
-import { type AssistantVersion, toVersion } from "../versions";
+import { type AssistantVersion, mergeVersion } from "../versions";
 
 const versionUpdated = graphql<
   AssistantConfigVersionUpdatedSubscription,
@@ -62,11 +62,10 @@ export function useVersionUpdates(assistantId: string | undefined) {
             void queryClient.invalidateQueries({ queryKey: key });
             return;
           }
-          const updated = toVersion(payload);
           queryClient.setQueryData<AssistantVersion[]>(key, (versions) =>
             versions?.map((version) => {
-              if (version.id === updated.id) return updated;
-              return updated.isLive ? { ...version, isLive: false } : version;
+              if (version.id === payload.id) return mergeVersion(version, payload);
+              return payload.isLive ? { ...version, isLive: false } : version;
             }),
           );
         },

@@ -16,11 +16,13 @@ import { type AssistantModel, MODEL_CATEGORIES } from "../models";
 interface ModelSelectProps {
   models: readonly AssistantModel[];
   value: string;
+  /** A model that can't be picked here beyond the deprecated ones: the locked version's own. */
+  unavailable?: string | null;
   onChange: (name: string) => void;
 }
 
 /** Grouped Recommended, All models, Deprecated; deprecated ones can't be picked. */
-export function ModelSelect({ models, value, onChange }: ModelSelectProps) {
+export function ModelSelect({ models, value, unavailable = null, onChange }: ModelSelectProps) {
   const { t } = useTranslation();
   const id = useId();
   const groups = MODEL_CATEGORIES.map((category) => ({
@@ -40,7 +42,11 @@ export function ModelSelect({ models, value, onChange }: ModelSelectProps) {
             <SelectGroup key={group.category}>
               <SelectLabel>{t(`assistants.instructions.modelGroups.${group.category}`)}</SelectLabel>
               {group.models.map((model) => (
-                <SelectItem key={model.name} value={model.name} disabled={model.category === "deprecated"}>
+                <SelectItem
+                  key={model.name}
+                  value={model.name}
+                  disabled={model.category === "deprecated" || model.name === unavailable}
+                >
                   <span className="flex items-center gap-1.5">
                     {model.name}
                     {model.badge ? (

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/Spinner";
 import {
@@ -40,6 +40,12 @@ export function ConfirmDialog({
   children,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
+  // A double click can confirm twice before `pending` arrives; the second is ignored until the action has finished
+  // or the dialog has closed.
+  const confirmed = useRef(false);
+  useEffect(() => {
+    if (!pending || !open) confirmed.current = false;
+  }, [pending, open]);
   return (
     <AlertDialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <AlertDialogContent>
@@ -56,6 +62,8 @@ export function ConfirmDialog({
             aria-busy={pending}
             onClick={(event) => {
               event.preventDefault();
+              if (confirmed.current) return;
+              confirmed.current = true;
               onConfirm();
             }}
           >

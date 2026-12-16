@@ -33,9 +33,21 @@ function asCategory(category: string | null | undefined): ModelCategory {
   return category === "to_be_deprecated" ? "deprecated" : "all";
 }
 
+const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : undefined);
+
+/** Kaapi's config is free-form JSON, so each field is checked rather than trusted. */
 function paramSpec(config: unknown, param: "temperature" | "effort"): ModelParamSpec | undefined {
   const spec = isRecord(config) ? config[param] : undefined;
-  return isRecord(spec) ? (spec as ModelParamSpec) : undefined;
+  if (!isRecord(spec)) return undefined;
+  const options = Array.isArray(spec.options) ? spec.options.filter((o): o is string => typeof o === "string") : [];
+  const fallback = spec.default;
+  return {
+    ...(typeof spec.description === "string" ? { description: spec.description } : {}),
+    ...(number(spec.min) != null ? { min: number(spec.min) } : {}),
+    ...(number(spec.max) != null ? { max: number(spec.max) } : {}),
+    ...(typeof fallback === "string" || number(fallback) != null ? { default: fallback as string | number } : {}),
+    ...(options.length ? { options } : {}),
+  };
 }
 
 type KaapiModel = NonNullable<NonNullable<AssistantModelsQuery["kaapiModels"]>[number]>;

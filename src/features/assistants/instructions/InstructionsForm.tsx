@@ -12,6 +12,13 @@ import { type AssistantModel, configForModel, findModel, type ModelConfig } from
 import { ModelSelect } from "./ModelSelect";
 import { ModelSettings } from "./ModelSettings";
 import { PromptGeneratorDialog } from "./PromptGeneratorDialog";
+import type { PromptAnswers } from "./prompt-questions";
+
+/** The prompt generator's answers, kept by the page so they outlive the dialogs. */
+export interface GeneratorAnswers {
+  answers: PromptAnswers;
+  onAnswersChange: (answers: PromptAnswers) => void;
+}
 
 export interface InstructionsValue {
   prompt: string;
@@ -22,11 +29,16 @@ export interface InstructionsValue {
 export function InstructionsForm({
   value,
   models,
+  unavailableModel,
+  generator,
   onCancel,
   onDone,
 }: {
   value: InstructionsValue;
   models: readonly AssistantModel[];
+  /** The model of the locked version this draft was copied from, which it can't go back to. */
+  unavailableModel: string | null;
+  generator: GeneratorAnswers;
   onCancel: () => void;
   onDone: (value: InstructionsValue) => void;
 }) {
@@ -80,7 +92,7 @@ export function InstructionsForm({
               className="min-h-48"
             />
           </Field>
-          <ModelSelect models={models} value={config.model} onChange={pickModel} />
+          <ModelSelect models={models} value={config.model} unavailable={unavailableModel} onChange={pickModel} />
           {model ? <ModelSettings model={model} config={config} onChange={setConfig} /> : null}
         </FieldGroup>
         <DialogFooter>
@@ -93,6 +105,8 @@ export function InstructionsForm({
       <PromptGeneratorDialog
         open={generating}
         onOpenChange={setGenerating}
+        answers={generator.answers}
+        onAnswersChange={generator.onAnswersChange}
         onUse={(generated) => {
           setPrompt(generated);
           setGenerating(false);

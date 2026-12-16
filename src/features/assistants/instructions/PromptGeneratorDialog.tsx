@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/ErrorState";
 import { Spinner } from "@/components/Spinner";
@@ -21,12 +20,20 @@ interface PromptGeneratorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUse: (prompt: string) => void;
+  /** Held by the page, so the answers outlive this dialog and the Instructions dialog around it. */
+  answers: PromptAnswers;
+  onAnswersChange: (answers: PromptAnswers) => void;
 }
 
 /** Nine questions in, a prompt out. The answers are kept while it's closed, so a retry doesn't start over. */
-export function PromptGeneratorDialog({ open, onOpenChange, onUse }: PromptGeneratorDialogProps) {
+export function PromptGeneratorDialog({
+  open,
+  onOpenChange,
+  onUse,
+  answers,
+  onAnswersChange,
+}: PromptGeneratorDialogProps) {
   const { t } = useTranslation();
-  const [answers, setAnswers] = useState(emptyAnswers);
   const generator = usePromptGenerator();
 
   const failure =
@@ -36,14 +43,13 @@ export function PromptGeneratorDialog({ open, onOpenChange, onUse }: PromptGener
         ? generator.error.message
         : t("assistants.generator.failed");
 
+  const close = () => {
+    onOpenChange(false);
+    generator.stop();
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        if (!next && !generator.isPending) generator.reset();
-      }}
-    >
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="max-h-11/12 overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-inline">
@@ -61,7 +67,7 @@ export function PromptGeneratorDialog({ open, onOpenChange, onUse }: PromptGener
           <>
             <ErrorState title={failure} />
             <DialogFooter>
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
+              <Button variant="outline" onClick={close}>
                 {t("common.close")}
               </Button>
               <Button onClick={() => generator.reset()}>{t("common.retry")}</Button>
@@ -80,8 +86,8 @@ export function PromptGeneratorDialog({ open, onOpenChange, onUse }: PromptGener
         ) : (
           <PromptQuestions
             answers={answers}
-            onChange={setAnswers}
-            onClear={() => setAnswers(emptyAnswers())}
+            onChange={onAnswersChange}
+            onClear={() => onAnswersChange(emptyAnswers())}
             onSubmit={(complete: PromptAnswers) => generator.mutate(complete)}
           />
         )}
