@@ -58,6 +58,28 @@ Glific AI with the question.
 **Find a contact**: `/contacts` → the list loads with a count → search by name → the list narrows → search for
 something that doesn't exist → "No matching contacts" → clear the search → page through with Next and Previous.
 
+## AI assistants (managers)
+
+**Find and manage assistants**: `/assistants` → each card shows the live version and its health → search by name
+or ID → the list narrows → Show more loads the next page → Copy the assistant ID → "Copied" → Actions › Make a copy
+› confirm → "Making a copy" and the copy appears when ready → Actions › Delete › confirm → "Assistant deleted".
+
+**Edit and save a version**: open an assistant → Instructions › Edit → change the text and the model settings →
+Done → "Unsaved changes" with Discard and Save version → Discard › confirm → back to the version you started from →
+edit again → Save version (double-click sends one save) → "Saved as a new version", the new version is selected
+once it's ready.
+
+**Generate instructions**: Instructions › Edit › Generate with AI → answer the questions → close both dialogs →
+reopen → the answers are still there → Generate → the instructions fill in, or a failure says so and Close starts
+afresh.
+
+**Versions and going live**: pick an older version from Version → with unsaved changes, "Switch version?" asks
+first → Go live › confirm → "It's live in your flows". A version on a deprecated model is view only: its banner
+offers Copy into a new draft, which loads it on the replacement model ready to save.
+
+**New assistant**: New AI assistant → `/assistants/add` with the default model filled in → write instructions →
+Save version → "Assistant created" and the address becomes `/assistants/<id>`.
+
 ## Design system (Glific admins)
 
 **Browse components**: `/design-system` → every section renders → open each dialog, menu and picker demo and close

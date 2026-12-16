@@ -18,6 +18,9 @@ export interface ExploreRoute {
 export const exploreRoutes: ExploreRoute[] = [
   { path: "/", scope: "page" },
   { path: "/contacts" },
+  { path: "/assistants" },
+  { path: "/assistants/1" },
+  { path: "/assistants/add" },
   { path: "/design-system", maxControls: 150 },
   // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
   { path: "/library/templates" },

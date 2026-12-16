@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -263,7 +263,8 @@ describe("AssistantPage", () => {
     renderRoute("/assistants/1");
     await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     const openGenerator = async () => {
-      // Waits for Edit: right after Escape, the closing dialog still hides the page from the accessibility tree.
+      // Closing dialogs hide the page from the accessibility tree until their exit animation ends.
+      await waitFor(() => expect(screen.queryAllByRole("dialog")).toHaveLength(0), { timeout: 5000 });
       await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
       await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
       return screen.findByRole("dialog", { name: /Generate instructions with AI/ });

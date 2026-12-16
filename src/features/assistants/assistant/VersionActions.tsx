@@ -41,8 +41,8 @@ export function VersionActions({
   if (editor.isDirty) {
     return (
       <>
-        {editor.isDirty ? <Badge variant="warning">{t("assistants.unsaved.badge")}</Badge> : null}
-        {editor.isDirty && assistantId ? (
+        <Badge variant="warning">{t("assistants.unsaved.badge")}</Badge>
+        {assistantId ? (
           <Button variant="outline" disabled={saving} onClick={() => setDiscarding(true)}>
             {t("assistants.unsaved.discard.action")}
           </Button>
