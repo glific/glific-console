@@ -84,25 +84,29 @@ export function createRoutes(): RouteObject[] {
                         {
                           index: true,
                           lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages")).InteractiveMessagesPage,
+                            Component: (await import("@/features/interactive-messages/list/InteractiveMessagesPage"))
+                              .InteractiveMessagesPage,
                           }),
                         },
                         {
                           path: "add",
                           lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages")).MessageFormPage,
+                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
+                              .MessageFormPage,
                           }),
                         },
                         {
                           path: ":messageId",
                           lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages")).InteractiveMessagePage,
+                            Component: (await import("@/features/interactive-messages/message/InteractiveMessagePage"))
+                              .InteractiveMessagePage,
                           }),
                         },
                         {
                           path: ":messageId/edit",
                           lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages")).MessageFormPage,
+                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
+                              .MessageFormPage,
                           }),
                         },
                       ],

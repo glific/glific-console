@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
-import { useInteractiveMessage, useMessageLanguages } from "../api";
+import { useInteractiveMessage, useMessageLanguages, useMessageTags } from "../api";
 import { formFromMessage, newForm } from "./form-state";
 import { MessageEditor } from "./MessageEditor";
 
@@ -14,6 +14,9 @@ export function MessageFormPage() {
   const [params] = useSearchParams();
   const message = useInteractiveMessage(messageId);
   const languages = useMessageLanguages();
+  // `?tag=<label>`: a new message from a list filtered by tag starts with that tag, as in the current app.
+  const tagLabel = messageId ? null : params.get("tag");
+  const tags = useMessageTags();
 
   if ((messageId && message.isError) || languages.isError) {
     return (
@@ -26,7 +29,7 @@ export function MessageFormPage() {
       />
     );
   }
-  if ((messageId && message.isPending) || languages.isPending) {
+  if ((messageId && message.isPending) || languages.isPending || (tagLabel && tags.isPending)) {
     return (
       <div className="flex justify-center p-section">
         <Spinner />
@@ -37,6 +40,7 @@ export function MessageFormPage() {
     return (
       <ErrorState
         title={t("interactiveMessages.message.notFound")}
+        description={t("interactiveMessages.message.notFoundDescription")}
         action={
           <Button variant="outline" asChild>
             <Link to="/interactive-message">{t("interactiveMessages.message.back")}</Link>
@@ -58,7 +62,11 @@ export function MessageFormPage() {
     <MessageEditor
       key={existing?.id ?? "new"}
       messageId={existing?.id ?? null}
-      initial={existing ? formFromMessage(existing) : newForm(baseLanguageId)}
+      initial={
+        existing
+          ? formFromMessage(existing)
+          : { ...newForm(baseLanguageId), tagId: tags.data?.find((tag) => tag.label === tagLabel)?.id ?? null }
+      }
       baseLanguageId={baseLanguageId}
       languages={ordered}
       startLanguageId={startLanguageId}

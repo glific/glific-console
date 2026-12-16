@@ -23,7 +23,7 @@ export function InteractiveMessagePage() {
   const message = useInteractiveMessage(messageId);
   const languages = useMessageLanguages();
   const duplicate = useDuplicate();
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, setDeleting] = useState<HTMLElement | null>(null);
   const [languageId, setLanguageId] = useState<string | null>(null);
 
   if (message.isError || languages.isError) {
@@ -48,6 +48,7 @@ export function InteractiveMessagePage() {
     return (
       <ErrorState
         title={t("interactiveMessages.message.notFound")}
+        description={t("interactiveMessages.message.notFoundDescription")}
         action={
           <Button variant="outline" asChild>
             <Link to="/interactive-message">{t("interactiveMessages.message.back")}</Link>
@@ -70,7 +71,7 @@ export function InteractiveMessagePage() {
         title={current.label}
         actions={
           <>
-            <Button variant="outline" onClick={() => setDeleting(true)}>
+            <Button variant="outline" onClick={(event) => setDeleting(event.currentTarget)}>
               <Trash2Icon aria-hidden="true" />
               {t("interactiveMessages.delete.action")}
             </Button>
@@ -114,7 +115,8 @@ export function InteractiveMessagePage() {
       </div>
       <DeleteMessageDialog
         message={deleting ? current : null}
-        onClose={() => setDeleting(false)}
+        returnFocus={deleting}
+        onClose={() => setDeleting(null)}
         onDeleted={() => navigate("/interactive-message", { replace: true })}
       />
     </div>

@@ -36,6 +36,26 @@ describe("InteractiveMessagePage", () => {
     await expect.poll(() => router.state.location.search).toBe("?language=2");
   });
 
+  it("deletes the message from its page and goes back to the list", async () => {
+    const { router } = renderRoute("/interactive-message/1");
+    await screen.findByRole("heading", { level: 1, name: "Consent" }, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete “Consent”?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message");
+    expect(await screen.findByText("Deleted “Consent”")).toBeVisible();
+  });
+
+  it("gives focus back to Delete when its dialog closes", async () => {
+    renderRoute("/interactive-message/1");
+    await screen.findByRole("heading", { level: 1, name: "Consent" }, { timeout: 5000 });
+    const remove = screen.getByRole("button", { name: "Delete" });
+    await userEvent.click(remove);
+    await screen.findByRole("alertdialog");
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(remove);
+  });
+
   it("says when the message doesn't exist", async () => {
     renderRoute("/interactive-message/999");
     expect(

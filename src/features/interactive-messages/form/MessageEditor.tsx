@@ -12,7 +12,17 @@ import { errorMessage } from "@/graphql/payload";
 import { checkMediaUrl, type Language, useSaveMessage } from "../api";
 import { PhonePreview } from "../PhonePreview";
 import { AttachmentFields } from "./AttachmentFields";
-import { alignText, contentOf, emptyText, LIMITS, type MessageForm, toInput, writtenLanguages } from "./form-state";
+import {
+  alignText,
+  bodyOptional,
+  contentOf,
+  emptyText,
+  LIMITS,
+  type MessageForm,
+  toInput,
+  translatedTitleSent,
+  writtenLanguages,
+} from "./form-state";
 import { LanguageTabs } from "./LanguageTabs";
 import { ListFields } from "./ListFields";
 import { MessageField } from "./MessageField";
@@ -65,7 +75,8 @@ export function MessageEditor({
 
   // Leaving waits for the render after saving, so the unsaved-changes guard sees the form as saved.
   useEffect(() => {
-    if (savedId && !dirty) navigate(`/interactive-message/${savedId}`);
+    // Replaces the form in history, so Back after saving doesn't reopen a blank New form.
+    if (savedId && !dirty) navigate(`/interactive-message/${savedId}`, { replace: true });
   }, [savedId, dirty, navigate]);
 
   const setText = (next: typeof text) =>
@@ -75,7 +86,7 @@ export function MessageEditor({
     const found = validate(form, baseLanguageId, t);
     setShowErrors(true);
     if (Object.keys(found).length > 0) {
-      const at = languageWithError(found);
+      const at = languageWithError(found, baseLanguageId);
       if (at) setLanguageId(at);
       toast.error(t("interactiveMessages.form.fixErrors"));
       return;
@@ -85,7 +96,10 @@ export function MessageEditor({
       const check = await checkMediaUrl(form.media.url, form.media.kind).catch(() => ({ valid: true, message: null }));
       setChecking(false);
       if (!check.valid) {
+        // The attachment is on the default language's tab; show it there, and say why nothing saved.
+        setLanguageId(baseLanguageId);
         setMediaError(check.message ?? t("interactiveMessages.errors.mediaInvalid"));
+        toast.error(t("interactiveMessages.form.fixErrors"));
         return;
       }
     }
@@ -152,16 +166,18 @@ export function MessageEditor({
             written={new Set(writtenLanguages(form, baseLanguageId))}
             withErrors={withErrors}
           />
-          <MessageField
-            label={t("interactiveMessages.form.title")}
-            hint={isBase ? t("interactiveMessages.form.titleHint") : undefined}
-            value={text.title}
-            onChange={(value) => setText({ ...text, title: value })}
-            limit={LIMITS.title}
-            required
-            reference={reference?.title}
-            error={shownErrors[`${prefix}.title`]}
-          />
+          {isBase || translatedTitleSent(form) ? (
+            <MessageField
+              label={t("interactiveMessages.form.title")}
+              hint={isBase ? t("interactiveMessages.form.titleHint") : undefined}
+              value={text.title}
+              onChange={(value) => setText({ ...text, title: value })}
+              limit={LIMITS.title}
+              required
+              reference={reference?.title}
+              error={shownErrors[`${prefix}.title`]}
+            />
+          ) : null}
           {form.type !== "LOCATION_REQUEST_MESSAGE" && !(form.type === "QUICK_REPLY" && form.media) ? (
             <Field orientation="horizontal">
               <Checkbox
@@ -178,7 +194,7 @@ export function MessageEditor({
             label={t("interactiveMessages.form.body")}
             value={text.body}
             onChange={(value) => setText({ ...text, body: value })}
-            required
+            required={!bodyOptional(form)}
             multiline
             reference={reference?.body}
             error={shownErrors[`${prefix}.body`]}

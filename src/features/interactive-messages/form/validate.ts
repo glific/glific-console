@@ -1,5 +1,14 @@
 import type { TFunction } from "i18next";
-import { alignText, emptyText, type LanguageText, LIMITS, type MessageForm, writtenLanguages } from "./form-state";
+import {
+  alignText,
+  bodyOptional,
+  emptyText,
+  type LanguageText,
+  LIMITS,
+  type MessageForm,
+  translatedTitleSent,
+  writtenLanguages,
+} from "./form-state";
 
 /** Errors keyed by field: `<languageId>.title`, `<languageId>.buttons.1`, `<languageId>.sections.0.options.2.title`, `media`. */
 export type FormErrors = Record<string, string>;
@@ -22,9 +31,11 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
     // Other languages are checked in the default's shape, as they're saved.
     const text: LanguageText = languageId === baseLanguageId || !shape ? own : alignText(own, shape);
     const at = (field: string) => `${languageId}.${field}`;
-    if (!text.title.trim()) set(at("title"), t("interactiveMessages.errors.titleRequired"));
-    max(at("title"), text.title, LIMITS.title);
-    if (!text.body.trim()) set(at("body"), t("interactiveMessages.errors.bodyRequired"));
+    if (languageId === baseLanguageId || translatedTitleSent(form)) {
+      if (!text.title.trim()) set(at("title"), t("interactiveMessages.errors.titleRequired"));
+      max(at("title"), text.title, LIMITS.title);
+    }
+    if (!text.body.trim() && !bodyOptional(form)) set(at("body"), t("interactiveMessages.errors.bodyRequired"));
 
     if (form.type === "QUICK_REPLY") {
       max(at("footer"), text.footer, LIMITS.footer);
@@ -64,8 +75,12 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
   return errors;
 }
 
-/** The first language with an error, so saving can switch to it and show what's wrong. */
-export const languageWithError = (errors: FormErrors) =>
-  Object.keys(errors)
-    .find((key) => key !== "media")
-    ?.split(".")[0];
+/**
+ * The first language with an error, so saving can switch to it and show what's wrong. The attachment is shown on the
+ * default language's tab only, so its error leads there.
+ */
+export const languageWithError = (errors: FormErrors, baseLanguageId: string) => {
+  const first = Object.keys(errors)[0];
+  if (!first) return undefined;
+  return first === "media" ? baseLanguageId : first.split(".")[0];
+};

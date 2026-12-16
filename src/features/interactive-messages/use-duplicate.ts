@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "@/components/ui/sonner";
@@ -8,12 +9,12 @@ import { type InteractiveMessage, useDuplicateMessage } from "./api";
 export function useDuplicate() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const duplicate = useDuplicateMessage();
-  return {
-    isPending: duplicate.isPending,
-    run: (message: InteractiveMessage) => {
+  const { mutate, isPending } = useDuplicateMessage();
+  // Stable, so tables and cards that take it don't rebuild their rows on every render.
+  const run = useCallback(
+    (message: InteractiveMessage) => {
       const label = t("interactiveMessages.duplicate.name", { name: message.label });
-      duplicate.mutate(
+      mutate(
         { message, label },
         {
           onSuccess: (id) => {
@@ -24,5 +25,7 @@ export function useDuplicate() {
         },
       );
     },
-  };
+    [mutate, navigate, t],
+  );
+  return { isPending, run };
 }

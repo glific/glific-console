@@ -552,7 +552,8 @@
         "title": "No results found",
         "description": "Try a shorter word, or clear the filters."
       },
-      "clearFilters": "Clear search and filters"
+      "clearFilters": "Clear search and filters",
+      "allTags": "All tags"
     },
     "message": {
       "error": "Couldn't load the interactive message",
@@ -562,7 +563,8 @@
       "tag": "Tag",
       "previewIn": "Preview in",
       "notWrittenFallback": "Not written in {{language}} yet: contacts get the default language.",
-      "write": "Write it"
+      "write": "Write it",
+      "notFoundDescription": "It may have been deleted, or the link is wrong."
     },
     "preview": {
       "business": "Your organisation",

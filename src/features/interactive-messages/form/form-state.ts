@@ -140,6 +140,16 @@ export function contentOf(form: MessageForm, text: LanguageText): MessageContent
   }
 }
 
+/**
+ * Whether a translation's title is sent: only lists and reply buttons without an attachment carry a title in the
+ * message. Otherwise only the default language's title is kept, as the message's name.
+ */
+export const translatedTitleSent = (form: MessageForm) =>
+  form.type === "LIST" || (form.type === "QUICK_REPLY" && !form.media);
+
+/** As in the current app, reply buttons with a document attached may have no text. */
+export const bodyOptional = (form: MessageForm) => form.type === "QUICK_REPLY" && form.media?.kind === "document";
+
 /** The backend's input: the default language's content, and every written language under `translations`. */
 export function toInput(form: MessageForm, baseLanguageId: string): InteractiveTemplateInput {
   const shape = form.texts[baseLanguageId] ?? emptyText();

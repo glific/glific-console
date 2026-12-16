@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
 import type { InteractiveMessage, Language } from "../api";
 import { LanguagePills } from "../LanguagePills";
-import { MessageMenu } from "../MessageMenu";
+import { MessageMenu, type OnDelete } from "../MessageMenu";
 import { MessagePreview } from "../MessagePreview";
 import { TypeLabel } from "../TypeLabel";
 
@@ -10,7 +10,7 @@ interface MessageCardProps {
   message: InteractiveMessage;
   languages: readonly Language[];
   onDuplicate: (message: InteractiveMessage) => void;
-  onDelete: (message: InteractiveMessage) => void;
+  onDelete: OnDelete;
 }
 
 /** A gallery card: the message as the contact sees it, then its name, type and languages. */

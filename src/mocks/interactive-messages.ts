@@ -103,14 +103,15 @@ interface Input {
 
 export const interactiveMessageHandlers = [
   api.query("InteractiveMessages", ({ variables }) => {
-    const filter = (variables.filter ?? {}) as { term?: string; type?: string };
+    const filter = (variables.filter ?? {}) as { term?: string; type?: string; tagIds?: number[] };
     const opts = (variables.opts ?? {}) as { limit?: number; offset?: number };
     const term = filter.term?.toLowerCase() ?? "";
     const found = messages
       .filter(
         (m) =>
           (!term || `${m.label} ${m.tag?.label ?? ""}`.toLowerCase().includes(term)) &&
-          (!filter.type || m.type === filter.type),
+          (!filter.type || m.type === filter.type) &&
+          (!filter.tagIds?.length || (m.tag !== null && filter.tagIds.includes(Number(m.tag.id)))),
       )
       .sort((a, b) => a.label.localeCompare(b.label));
     const offset = opts.offset ?? 0;

@@ -1,6 +1,7 @@
 import { LayoutGridIcon, ListIcon, MessageSquareIcon, SearchXIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { DataTablePagination } from "@/components/data-table";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -10,7 +11,14 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
-import { type InteractiveMessage, PAGE_SIZE, useInteractiveMessages, useMessageLanguages } from "../api";
+import {
+  type InteractiveMessage,
+  type Language,
+  PAGE_SIZE,
+  useInteractiveMessages,
+  useMessageLanguages,
+  useMessageTags,
+} from "../api";
 import { MESSAGE_TYPES, type MessageType } from "../content";
 import { DeleteMessageDialog } from "../DeleteMessageDialog";
 import { useDuplicate } from "../use-duplicate";
@@ -18,30 +26,48 @@ import { GallerySkeleton } from "./GallerySkeleton";
 import { MessageCard } from "./MessageCard";
 import { MessagesTable } from "./MessagesTable";
 import { NewMessageLink } from "./NewMessageLink";
+import { TagFilter } from "./TagFilter";
 
 type View = "list" | "gallery";
 const ALL_TYPES = "all";
+// One empty list, so the table's columns don't change identity on each render while the languages load.
+const NO_LANGUAGES: Language[] = [];
 
 export function InteractiveMessagesPage() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [type, setType] = useState<MessageType | null>(null);
+  // In the address, so the current app's `?tag=<label>` links keep working.
+  const [params, setParams] = useSearchParams();
+  const tag = params.get("tag") || null;
+  const tags = useMessageTags();
+  const tagId = tag ? (tags.data?.find((item) => item.label === tag)?.id ?? null) : null;
+  const setTag = (label: string | null) => {
+    setParams(label ? { tag: label } : {}, { replace: true });
+    setPageIndex(0);
+  };
   const [pageIndex, setPageIndex] = useState(0);
   const [view, setView] = useState<View>("list");
-  const [deleting, setDeleting] = useState<InteractiveMessage | null>(null);
+  const [deleting, setDeleting] = useState<{ message: InteractiveMessage; from: HTMLElement | null } | null>(null);
+  // Stable, so the table's rows (and the menu button focus goes back to) aren't rebuilt on every render.
+  const askDelete = useCallback(
+    (message: InteractiveMessage, from: HTMLElement | null) => setDeleting({ message, from }),
+    [],
+  );
   const term = useDebouncedValue(search.trim());
-  const messages = useInteractiveMessages({ term, type, pageIndex });
-  const languages = useMessageLanguages().data?.languages ?? [];
+  // A tag in the address waits for the tags, so the list isn't shown unfiltered first.
+  const messages = useInteractiveMessages({ term, type, tagId, pageIndex }, !tag || tags.isFetched);
+  const languages = useMessageLanguages().data?.languages ?? NO_LANGUAGES;
   const duplicate = useDuplicate();
 
   const items = messages.data?.items ?? [];
   const total = messages.data?.total ?? 0;
-  const filtered = Boolean(term || type);
+  const filtered = Boolean(term || type || tag);
   const pageCount = Math.ceil(total / PAGE_SIZE);
   const clearFilters = () => {
     setSearch("");
     setType(null);
-    setPageIndex(0);
+    setTag(null);
   };
 
   let body: ReactNode;
@@ -53,7 +79,7 @@ export function InteractiveMessagesPage() {
         icon={<MessageSquareIcon />}
         title={t("interactiveMessages.list.empty.title")}
         description={t("interactiveMessages.list.empty.description")}
-        action={<NewMessageLink />}
+        action={<NewMessageLink tag={tag} />}
       />
     );
   } else if (!messages.isPending && items.length === 0) {
@@ -77,7 +103,7 @@ export function InteractiveMessagesPage() {
         <ul aria-label={t("interactiveMessages.title")} className="grid gap-stack sm:grid-cols-2 xl:grid-cols-3">
           {items.map((message) => (
             <li key={message.id}>
-              <MessageCard message={message} languages={languages} onDuplicate={duplicate.run} onDelete={setDeleting} />
+              <MessageCard message={message} languages={languages} onDuplicate={duplicate.run} onDelete={askDelete} />
             </li>
           ))}
         </ul>
@@ -102,7 +128,7 @@ export function InteractiveMessagesPage() {
         total={total}
         onPageChange={setPageIndex}
         onDuplicate={duplicate.run}
-        onDelete={setDeleting}
+        onDelete={askDelete}
       />
     );
   }
@@ -112,7 +138,7 @@ export function InteractiveMessagesPage() {
       <PageHeader
         title={t("interactiveMessages.title")}
         description={t("interactiveMessages.description")}
-        actions={<NewMessageLink />}
+        actions={<NewMessageLink tag={tag} />}
       />
       <div className="flex flex-col gap-stack">
         <div className="flex flex-wrap items-center gap-inline">
@@ -144,6 +170,7 @@ export function InteractiveMessagesPage() {
               ))}
             </SelectContent>
           </Select>
+          <TagFilter value={tag} onChange={setTag} />
           {!messages.isError && total > 0 ? (
             <span className="text-body-sm text-muted-foreground" aria-live="polite">
               {t("interactiveMessages.list.count", { count: total })}
@@ -168,7 +195,11 @@ export function InteractiveMessagesPage() {
         </div>
         {body}
       </div>
-      <DeleteMessageDialog message={deleting} onClose={() => setDeleting(null)} />
+      <DeleteMessageDialog
+        message={deleting?.message ?? null}
+        returnFocus={deleting?.from ?? null}
+        onClose={() => setDeleting(null)}
+      />
     </div>
   );
 }

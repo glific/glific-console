@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import type { InteractiveMessage, Language } from "../api";
 import { LanguagePills } from "../LanguagePills";
-import { MessageMenu } from "../MessageMenu";
+import { MessageMenu, type OnDelete } from "../MessageMenu";
 import { TypeLabel } from "../TypeLabel";
 
 interface MessagesTableProps {
@@ -15,7 +15,7 @@ interface MessagesTableProps {
   total: number;
   onPageChange: (pageIndex: number) => void;
   onDuplicate: (message: InteractiveMessage) => void;
-  onDelete: (message: InteractiveMessage) => void;
+  onDelete: OnDelete;
 }
 
 export function MessagesTable({

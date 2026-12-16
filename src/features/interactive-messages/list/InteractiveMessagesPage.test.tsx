@@ -79,6 +79,37 @@ describe("InteractiveMessagesPage", () => {
     expect(await screen.findByText("Duplicated as “Consent copy”, with its translations")).toBeVisible();
   });
 
+  it("filters by tag, keeps it in the address, and starts a new message with it", async () => {
+    const { router } = renderRoute("/interactive-message");
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
+    await userEvent.click(screen.getByRole("combobox", { name: "Tag" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Onboarding" }));
+    await expect.poll(() => screen.queryByRole("link", { name: "Topics" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Consent" })).toBeVisible();
+    expect(router.state.location.search).toBe("?tag=Onboarding");
+    expect(screen.getByRole("link", { name: "New interactive message" })).toHaveAttribute(
+      "href",
+      "/interactive-message/add?tag=Onboarding",
+    );
+  });
+
+  it("opens the current app's ?tag= links filtered", async () => {
+    renderRoute("/interactive-message?tag=Onboarding");
+    expect(await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Topics" })).toBeNull();
+  });
+
+  it("gives focus back to the row's menu when the delete dialog closes", async () => {
+    renderRoute("/interactive-message");
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
+    const actions = screen.getByRole("button", { name: "Actions for Consent" });
+    await userEvent.click(actions);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await screen.findByRole("alertdialog");
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(actions);
+  });
+
   it("shows the empty state and the load error", async () => {
     worker.use(
       glificApi.query("InteractiveMessages", () =>

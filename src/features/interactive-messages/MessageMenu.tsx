@@ -1,4 +1,5 @@
 import { CopyPlusIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import {
@@ -11,19 +12,24 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import type { InteractiveMessage } from "./api";
 
+/** Asked to delete a message; `from` is what to give focus back to when the dialog closes. */
+export type OnDelete = (message: InteractiveMessage, from: HTMLElement | null) => void;
+
 interface MessageMenuProps {
   message: InteractiveMessage;
   onDuplicate: (message: InteractiveMessage) => void;
-  onDelete: (message: InteractiveMessage) => void;
+  onDelete: OnDelete;
   className?: string;
 }
 
 export function MessageMenu({ message, onDuplicate, onDelete, className }: MessageMenuProps) {
   const { t } = useTranslation();
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <IconButton
+          ref={trigger}
           icon={EllipsisIcon}
           label={t("interactiveMessages.actions", { name: message.label })}
           tooltip={false}
@@ -45,7 +51,7 @@ export function MessageMenu({ message, onDuplicate, onDelete, className }: Messa
           {t("interactiveMessages.duplicate.action")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(message)}>
+        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(message, trigger.current)}>
           <Trash2Icon aria-hidden="true" />
           {t("interactiveMessages.delete.action")}
         </DropdownMenuItem>

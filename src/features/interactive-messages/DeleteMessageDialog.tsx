@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/Spinner";
 import {
@@ -18,15 +19,31 @@ interface DeleteMessageDialogProps {
   message: InteractiveMessage | null;
   onClose: () => void;
   onDeleted?: () => void;
+  /**
+   * What opened the dialog. It's opened from state, not a trigger, so Radix can't give focus back on its own; a menu
+   * button or the page's Delete button gets it, or the page decides when the message (and its row) is gone.
+   */
+  returnFocus?: HTMLElement | null;
 }
 
 /** Stays open while deleting, and on a failure, so the reason can be read. */
-export function DeleteMessageDialog({ message, onClose, onDeleted }: DeleteMessageDialogProps) {
+export function DeleteMessageDialog({ message, onClose, onDeleted, returnFocus = null }: DeleteMessageDialogProps) {
   const { t } = useTranslation();
   const remove = useDeleteMessage();
+  // Kept here: closing clears the page's state before Radix asks where focus goes.
+  const openedFrom = useRef<HTMLElement | null>(null);
+  if (returnFocus) openedFrom.current = returnFocus;
   return (
     <AlertDialog open={message !== null} onOpenChange={(open) => !open && !remove.isPending && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          const target = openedFrom.current;
+          openedFrom.current = null;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{t("interactiveMessages.delete.title", { name: message?.label })}</AlertDialogTitle>
           <AlertDialogDescription>{t("interactiveMessages.delete.description")}</AlertDialogDescription>

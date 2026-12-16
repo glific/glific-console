@@ -147,6 +147,7 @@ export const PAGE_SIZE = 25;
 export interface MessagesParams {
   term: string;
   type: MessageType | null;
+  tagId: string | null;
   pageIndex: number;
 }
 
@@ -201,11 +202,16 @@ function toMessage(payload: MessagePayload): InteractiveMessage {
 }
 
 /** Ordered by name, as in the current app; search matches the name and the tag. */
-export function useInteractiveMessages(params: MessagesParams) {
+export function useInteractiveMessages(params: MessagesParams, enabled = true) {
   return useQuery({
     queryKey: messageKeys.list(params),
+    enabled,
     queryFn: async () => {
-      const filter = { ...(params.term ? { term: params.term } : {}), ...(params.type ? { type: params.type } : {}) };
+      const filter = {
+        ...(params.term ? { term: params.term } : {}),
+        ...(params.type ? { type: params.type } : {}),
+        ...(params.tagId ? { tagIds: [Number(params.tagId)] } : {}),
+      };
       const data = await request(messagesQuery, {
         filter,
         opts: { limit: PAGE_SIZE, offset: params.pageIndex * PAGE_SIZE, order: "ASC", orderWith: "label" },
@@ -259,7 +265,12 @@ export function useDeleteMessage() {
     mutationFn: async (id: string) => {
       assertNoInputErrors((await request(deleteMutation, { id })).deleteInteractiveTemplate);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: messageKeys.all }),
+    // Not awaited, and the deleted message's own page isn't refetched: that would swap the page to "not found" and
+    // unmount the dialog before its success (the toast and the way back to the list) could run.
+    onSuccess: (_, id) => {
+      void queryClient.invalidateQueries({ queryKey: messageKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: messageKeys.detail(id), refetchType: "none" });
+    },
   });
 }
 
