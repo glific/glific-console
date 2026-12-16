@@ -12,8 +12,11 @@ const column = () => screen.getByRole("navigation", { name: "Library" });
 describe("Library", () => {
   it("lists every Library page, and opens the first", async () => {
     const { router } = renderRoute("/library");
-    await expect.poll(() => router.state.location.pathname).toBe("/library/interactive-messages");
-    const links = await within(await screen.findByRole("navigation", { name: "Library" })).findAllByRole("link");
+    // The first page's code loads on the redirect, which can take over a second on a cold run.
+    await expect.poll(() => router.state.location.pathname, { timeout: 5000 }).toBe("/library/interactive-messages");
+    const links = await within(
+      await screen.findByRole("navigation", { name: "Library" }, { timeout: 5000 }),
+    ).findAllByRole("link");
     // WhatsApp forms is on in the mock organisation; polls and certificates need their features.
     expect(links.map((link) => link.textContent)).toEqual([
       "Interactive messages",
