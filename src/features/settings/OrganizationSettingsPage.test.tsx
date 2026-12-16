@@ -8,7 +8,8 @@ import { expectNoA11yViolations } from "@/test/axe";
 import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
 
-const nameField = () => screen.findByRole("textbox", { name: "Organisation name" });
+// The page is a lazy route, and the first test to open it waits for the chunk too (slow with coverage in CI).
+const nameField = () => screen.findByRole("textbox", { name: "Organisation name" }, { timeout: 5000 });
 
 function captureUpdate() {
   const calls: { id: string; input: Record<string, unknown> }[] = [];
@@ -118,7 +119,9 @@ describe("Settings: Organisation", () => {
     renderRoute("/settings/organization");
     await userEvent.fill(await nameField(), "Protsahan");
     await userEvent.dblClick(screen.getByRole("button", { name: "Save" }));
-    await screen.findAllByText("Settings saved");
+    await expect.poll(() => calls.length).toBe(1);
+    // A toast from an earlier test can still be on screen, so wait for this save to finish instead.
+    await expect.poll(() => screen.queryByRole("status", { name: "Saving" })).toBeNull();
     expect(calls).toHaveLength(1);
   });
 
