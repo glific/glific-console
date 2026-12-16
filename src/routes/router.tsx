@@ -73,6 +73,29 @@ export function createRoutes(): RouteObject[] {
               ],
             },
             {
+              path: "library",
+              element: (
+                <RequireAccess allow={managers}>
+                  <Outlet />
+                </RequireAccess>
+              ),
+              children: [
+                {
+                  lazy: async () => ({ Component: (await import("@/features/library")).LibraryLayout }),
+                  children: [
+                    {
+                      index: true,
+                      lazy: async () => ({ Component: (await import("@/features/library")).LibraryIndex }),
+                    },
+                    {
+                      path: "*",
+                      lazy: async () => ({ Component: (await import("@/features/library")).ComingSoonPage }),
+                    },
+                  ],
+                },
+              ],
+            },
+            {
               path: "design-system",
               element: (
                 <RequireGlificAdmin>
