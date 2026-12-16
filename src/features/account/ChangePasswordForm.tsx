@@ -41,9 +41,14 @@ export function ChangePasswordForm({ phone }: { phone: string }) {
       toast.success(t("account.password.saved"));
       close();
     } catch (error) {
-      if (!(error instanceof PasswordCodeError)) toast.error(t("account.password.error"));
-      else if (error.message === "incorrect_code") form.setError("otp", { message: t("account.password.invalidCode") });
-      else toast.error(t("account.password.tooManyAttempts"));
+      if (error instanceof PasswordCodeError && error.message === "incorrect_code") {
+        form.setError("otp", { message: t("account.password.invalidCode") });
+        return;
+      }
+      // Any other refusal is the backend's attempt limit, as in the current app.
+      toast.error(
+        t(error instanceof PasswordCodeError ? "account.password.tooManyAttempts" : "account.password.error"),
+      );
     }
   });
 

@@ -15,12 +15,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/PasswordInput";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
-import { Textarea } from "@/components/ui/textarea";
 import { CredentialSaveError, useSaveCredential } from "./api";
+import { ProviderFieldControl } from "./ProviderFieldControl";
 import {
   displayValue,
   gupshupCredentialFields,
@@ -32,11 +29,11 @@ import {
   providerSchema,
 } from "./provider-fields";
 
-export interface StoredCredential {
-  id: string | null;
-  isActive: boolean;
-  keys: unknown;
-  secrets: unknown;
+interface StoredCredential {
+  id?: string | null;
+  isActive?: boolean | null;
+  keys?: unknown;
+  secrets?: unknown;
 }
 
 interface ProviderFormProps {
@@ -45,8 +42,6 @@ interface ProviderFormProps {
   fields: ProviderField[];
   credential: StoredCredential | null;
 }
-
-const MASKED = /key|token|password|secret/i;
 
 export function ProviderForm({ shortcode, name, fields: declared, credential }: ProviderFormProps) {
   const { t } = useTranslation();
@@ -70,7 +65,7 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
         }),
       ),
     }),
-    [fields, stored, credential, isGupshup],
+    [fields, stored, credential?.isActive, isGupshup],
   );
   const schema = useMemo(() => providerSchema(t, fields, isGupshup), [t, fields, isGupshup]);
   const form = useZodForm(schema, defaults);
@@ -110,47 +105,6 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
     await persist(values);
   });
 
-  function renderControl(
-    field: ProviderField,
-    props: { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined },
-    value: string,
-    onChange: (value: string) => void,
-    onBlur: () => void,
-  ) {
-    if (field.options) {
-      return (
-        <Select value={value} onValueChange={onChange} disabled={field.viewOnly}>
-          <SelectTrigger {...props} onBlur={onBlur} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {field.options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      );
-    }
-    const common = { ...props, value, onBlur, readOnly: field.viewOnly };
-    if (field.name === "service_account") {
-      return <Textarea {...common} onChange={(event) => onChange(event.target.value)} rows={6} spellCheck={false} />;
-    }
-    const placeholder = isGupshup ? t("settings.providers.placeholder", { label: field.label }) : undefined;
-    if (field.part === "secrets" && MASKED.test(field.name)) {
-      return (
-        <PasswordInput
-          {...common}
-          placeholder={placeholder}
-          autoComplete="off"
-          onChange={(event) => onChange(event.target.value)}
-        />
-      );
-    }
-    return <Input {...common} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />;
-  }
-
   const visible = fields.filter((field) => !field.hidden);
 
   return (
@@ -188,9 +142,16 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
             control={form.control}
             name={`values.${field.name}`}
             label={field.name === "service_account" ? t("settings.providers.serviceAccount") : field.label}
-            render={({ field: control, ...aria }) =>
-              renderControl(field, aria, control.value ?? "", control.onChange, control.onBlur)
-            }
+            render={({ field: control, ...aria }) => (
+              <ProviderFieldControl
+                {...aria}
+                field={field}
+                value={control.value ?? ""}
+                onChange={control.onChange}
+                onBlur={control.onBlur}
+                placeholder={isGupshup ? t("settings.providers.placeholder", { label: field.label }) : undefined}
+              />
+            )}
           />
         ))}
       </FormSection>

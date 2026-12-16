@@ -35,10 +35,11 @@ describe("Glific AI", () => {
   it("asks from the panel and shows the answer that comes back over the socket", async () => {
     const backend = answerOverSocket();
     renderRoute("/contacts");
-    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }));
-    const panel = await screen.findByRole("complementary", { name: "Glific AI" });
+    // The first test to open a lazy page waits for its chunk too (slow when the whole suite runs at once).
+    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }, { timeout: 5000 }));
+    const panel = await screen.findByRole("complementary", { name: "Glific AI" }, { timeout: 5000 });
     await userEvent.fill(
-      await within(panel).findByRole("textbox", { name: "Ask Glific AI" }),
+      await within(panel).findByRole("textbox", { name: "Ask Glific AI" }, { timeout: 5000 }),
       "How do I add a contact?",
     );
     await userEvent.keyboard("{Enter}");

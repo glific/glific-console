@@ -54,11 +54,7 @@ export function ProviderSettingsPage() {
       shortcode={shortcode}
       name={provider.data.name ?? shortcode}
       fields={fields}
-      credential={
-        stored
-          ? { id: stored.id ?? null, isActive: Boolean(stored.isActive), keys: stored.keys, secrets: stored.secrets }
-          : null
-      }
+      credential={stored}
     />
   );
 }
