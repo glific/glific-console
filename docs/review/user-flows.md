@@ -53,16 +53,23 @@ something that doesn't exist → "No matching contacts" → clear the search →
 ## Settings (admins)
 
 **Edit the organisation**: account menu › Settings → land on `/settings/organization` with the Organisation tab
-selected and the saved values filled in → change the organisation name → Save → see "Settings saved" → reload →
-the new name is still there.
+selected and the saved values filled in → Save is disabled until something changes → change the organisation
+name → double-click Save → one "Settings saved" and one request → reload → the new name is still there.
 
-**Check the form**: clear the organisation name, remove English from Supported languages while it's the default →
-Save → see "Organisation name is required." and "Default language needs to be an active language." → nothing is
+**Languages**: the default language's chip in Supported languages has no remove button, and its option can't be
+unticked → add Marathi → make it the default → English now has a remove button and Marathi doesn't → remove a
+chip with the keyboard (Tab to its remove button, Enter) → focus moves to the next chip or to Add.
+
+**Check the form**: clear the organisation name → Save → see "Organisation name is required." → nothing is
 saved. Tick "Email me when the balance runs low" → the two threshold fields appear → leave one empty and type `-1`
 in the other → Save → see "… is required." and "Threshold value should not be negative!".
 
-**Leave with unsaved changes**: edit a field → click another rail item → "Leave without saving?" opens →
-Keep editing keeps the edit; Leave opens the other page.
+**Leave with unsaved changes**: edit a field → click Contacts in the rail → "Leave without saving?" opens →
+Keep editing keeps the edit; Leave opens Contacts. (Rail items for pages not rebuilt yet open the current app, so
+the browser's own "Leave site?" prompt shows for those instead.)
+
+**Read-only fields**: the phone number (unless Glific has allowed a change) and the WhatsApp tier look read-only
+and can't be typed into; the copy button still copies the number.
 
 **Other tabs**: Flows, Billing and each integration under Integrations open in the current app.
 

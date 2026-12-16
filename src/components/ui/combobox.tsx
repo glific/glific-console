@@ -41,7 +41,7 @@ interface ComboboxBaseProps {
   onSearchChange?: (search: string) => void
   loading?: boolean
   selectedOptions?: ComboboxOption[]
-  /** Multiple mode: values shown without a remove button and that can't be unticked. */
+  /** Multiple mode: while selected, these show without a remove button and can't be unticked. */
   lockedValues?: string[]
 }
 
@@ -71,6 +71,7 @@ function groupOptions(options: ComboboxOption[]) {
 function Combobox(props: ComboboxProps) {
   const { t } = useTranslation()
   const [open, setOpen] = React.useState(false)
+  const fieldRef = React.useRef<HTMLDivElement>(null)
   const {
     options,
     placeholder,
@@ -95,9 +96,12 @@ function Combobox(props: ComboboxProps) {
       selectedOptions?.find((o) => o.value === value)
     )?.label ?? value
 
+  const isLocked = (value: string) =>
+    lockedValues.includes(value) && selected.includes(value)
+
   function toggle(value: string) {
     if (props.multiple) {
-      if (lockedValues.includes(value)) return
+      if (isLocked(value)) return
       props.onValueChange(
         props.value.includes(value)
           ? props.value.filter((v) => v !== value)
@@ -107,6 +111,23 @@ function Combobox(props: ComboboxProps) {
       props.onValueChange(props.value === value ? null : value)
       setOpen(false)
     }
+  }
+
+  // The removed chip's button unmounts with it; without this, focus falls back to <body>.
+  function removeChip(value: string) {
+    const removable = selected.filter((v) => !isLocked(v))
+    const next = removable[removable.indexOf(value) + 1]
+    toggle(value)
+    requestAnimationFrame(() => {
+      const field = fieldRef.current
+      const target =
+        (next &&
+          field?.querySelector<HTMLElement>(
+            `[data-slot="combobox-remove"][data-value="${CSS.escape(next)}"]`,
+          )) ||
+        field?.querySelector<HTMLElement>('[role="combobox"]')
+      target?.focus()
+    })
   }
 
   const triggerProps = {
@@ -135,6 +156,7 @@ function Combobox(props: ComboboxProps) {
       {props.multiple ? (
         <PopoverAnchor asChild>
           <div
+            ref={fieldRef}
             data-slot="combobox-field"
             className={cn(
               "flex min-h-8 w-full flex-wrap items-center gap-1.5 rounded-lg border border-input px-2 py-1.5 transition-colors has-aria-expanded:border-ring has-aria-expanded:ring-3 has-aria-expanded:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-disabled:opacity-50",
@@ -144,12 +166,14 @@ function Combobox(props: ComboboxProps) {
             {selected.map((value) => (
               <Badge key={value} variant="neutral" className="h-6 text-sm">
                 {labelOf(value)}
-                {lockedValues.includes(value) ? null : (
+                {isLocked(value) ? null : (
                   <button
                     type="button"
+                    data-slot="combobox-remove"
+                    data-value={value}
                     aria-label={t("combobox.remove", { label: labelOf(value) })}
                     disabled={disabled}
-                    onClick={() => toggle(value)}
+                    onClick={() => removeChip(value)}
                     className="-mr-1 inline-flex rounded-full p-0.5 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <XIcon aria-hidden="true" className="size-3" />
@@ -237,7 +261,7 @@ function Combobox(props: ComboboxProps) {
                     value={`${option.label} ${option.value}`}
                     disabled={
                       option.disabled ||
-                      (props.multiple && lockedValues.includes(option.value))
+                      (props.multiple && isLocked(option.value))
                     }
                     onSelect={() => toggle(option.value)}
                     data-checked={selected.includes(option.value)}

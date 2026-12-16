@@ -40,6 +40,8 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
   const sendWarningMail = useWatch({ control: form.control, name: "sendWarningMail" });
   const defaultLanguageId = useWatch({ control: form.control, name: "defaultLanguageId" });
   const activeLanguages = languages.filter((language) => activeLanguageIds.includes(language.value));
+  // handleSubmit validates before save() runs, so update.isPending alone leaves Save enabled for a second click.
+  const saving = form.formState.isSubmitting || update.isPending;
 
   async function save(values: OrganizationValues) {
     try {
@@ -52,8 +54,13 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
           signaturePhrase: values.signaturePhrase,
           setting: {
             sendWarningMail: values.sendWarningMail,
-            lowBalanceThreshold: values.lowBalanceThreshold,
-            criticalBalanceThreshold: values.criticalBalanceThreshold,
+            // Hidden while warning emails are off: leaving them out keeps the stored thresholds.
+            ...(values.sendWarningMail
+              ? {
+                  lowBalanceThreshold: values.lowBalanceThreshold,
+                  criticalBalanceThreshold: values.criticalBalanceThreshold,
+                }
+              : {}),
           },
           // The backend refuses a new number unless Glific has allowed it, and then only once.
           ...(allowPhoneUpdate ? { phone: values.phone } : {}),
@@ -85,7 +92,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-section">
-      <UnsavedChangesGuard when={form.formState.isDirty && !update.isPending} />
+      <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
       <FormSection title={t("settings.tabs.organization")}>
         <FormField
           control={form.control}
@@ -197,7 +204,8 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
       </FormSection>
       <FormActions
         onCancel={() => form.reset(defaults)}
-        saving={update.isPending}
+        variant="inline"
+        saving={saving}
         saveDisabled={!form.formState.isDirty}
       />
 

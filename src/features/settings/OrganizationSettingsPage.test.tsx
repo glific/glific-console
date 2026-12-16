@@ -104,6 +104,24 @@ describe("Settings: Organisation", () => {
     expect(await screen.findByText("Settings saved")).toBeVisible();
   });
 
+  it("leaves the thresholds out while warning emails are off, so the stored ones are kept", async () => {
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Protsahan");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]?.input.setting).toEqual({ sendWarningMail: false });
+  });
+
+  it("saves once on a double click", async () => {
+    const calls = captureUpdate();
+    renderRoute("/settings/organization");
+    await userEvent.fill(await nameField(), "Protsahan");
+    await userEvent.dblClick(screen.getByRole("button", { name: "Save" }));
+    await screen.findAllByText("Settings saved");
+    expect(calls).toHaveLength(1);
+  });
+
   it("checks required fields and keeps the default language among the supported ones", async () => {
     const calls = captureUpdate();
     renderRoute("/settings/organization");

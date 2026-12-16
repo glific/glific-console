@@ -87,6 +87,30 @@ describe("Combobox", () => {
     await expectNoA11yViolations(container)
   })
 
+  it("locks a value only while it's selected", async () => {
+    renderWithProviders(<Multi locked={["mr"]} initial={["en"]} />)
+    await userEvent.click(screen.getByRole("combobox", { name: "Languages" }))
+    const marathi = await screen.findByRole("option", { name: "Marathi" })
+    expect(marathi).not.toHaveAttribute("data-disabled", "true")
+    await userEvent.click(marathi)
+    await userEvent.keyboard("{Escape}")
+    expect(screen.getByText("Marathi")).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Remove Marathi" })).toBeNull()
+  })
+
+  it("keeps focus in the field when a chip is removed from the keyboard", async () => {
+    renderWithProviders(<Multi initial={["en", "hi"]} />)
+    screen.getByRole("button", { name: "Remove English" }).focus()
+    await userEvent.keyboard("{Enter}")
+    await expect
+      .element(screen.getByRole("button", { name: "Remove Hindi" }))
+      .toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    await expect
+      .element(screen.getByRole("combobox", { name: "Languages" }))
+      .toHaveFocus()
+  })
+
   it("marks the chosen option with a radio in single mode", async () => {
     renderWithProviders(<Single onChange={() => undefined} />)
     await userEvent.click(screen.getByRole("combobox", { name: "Language" }))
