@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "@/graphql/client";
+import { GraphQLRequestError, request } from "@/graphql/client";
 import { graphql } from "@/graphql/document";
 import type {
   AssistantInput,
@@ -226,6 +226,9 @@ export function useAssistantModels() {
     queryKey: assistantKeys.models(),
     queryFn: async () => parseModels((await request(assistantModelsQuery)).kaapiModels),
     staleTime: 10 * 60_000,
+    // An organisation without Kaapi gets a GraphQL error, not a blip: retrying only keeps a new assistant waiting.
+    retry: (failureCount, error) =>
+      failureCount < 2 && !(error instanceof GraphQLRequestError && (error.status ?? 0) < 500),
   });
 }
 
