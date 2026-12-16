@@ -251,7 +251,8 @@ describe("AssistantPage", () => {
     renderRoute("/assistants/1");
     await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     const openGenerator = async () => {
-      await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+      // Waits for Edit: right after Escape, the closing dialog still hides the page from the accessibility tree.
+      await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
       await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
       return screen.findByRole("dialog", { name: /Generate instructions with AI/ });
     };
