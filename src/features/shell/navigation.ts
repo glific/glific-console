@@ -174,7 +174,7 @@ export const railGroups: readonly (readonly NavSection[])[] = [
       label: "nav.ai",
       icon: BotIcon,
       pages: [
-        { id: "assistants", label: "nav.pages.assistants", allow: managers, currentAppPath: "/assistants" },
+        { id: "assistants", label: "nav.pages.assistants", allow: managers, to: "/assistants" },
         { id: "aiEvaluations", label: "nav.pages.aiEvaluations", allow: managers, currentAppPath: "/ai-evaluations" },
       ],
     },
