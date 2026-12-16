@@ -503,5 +503,12 @@
       "sheets": "How do I use Google Sheets in my flow?",
       "broadcast": "How do I broadcast my flow to the contacts?"
     }
+  },
+  "library": {
+    "comingSoon": {
+      "title": "{{page}} is coming soon",
+      "description": "It's being rebuilt here. Until then, it opens in the current app.",
+      "openCurrentApp": "Open in the current app"
+    }
   }
 }
