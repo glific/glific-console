@@ -1,6 +1,7 @@
 import { HttpResponse } from "msw";
 import { createGraphQLSubscriptionHandler } from "msw/graphql";
 import { glificApi } from "./api";
+import { assistantHandlers } from "./assistants";
 import { authHandlers } from "./auth";
 import { contacts } from "./data";
 import { settingsHandlers } from "./settings";
@@ -43,6 +44,7 @@ export const handlers = [
   glificSocket("WalletBalanceUpdated", () => {}),
   glificSocket("AskGlificResponse", () => {}),
   ...authHandlers,
+  ...assistantHandlers,
   // Glific admin in mock mode, so the internal /design-system page is reachable while developing.
   glificApi.query("CurrentUser", () =>
     HttpResponse.json({
@@ -78,9 +80,11 @@ export const handlers = [
     HttpResponse.json({
       data: {
         organizationServices: {
+          aiGuardrailEnabled: true,
           askGlificEnabled: true,
           glificAiEnabled: false,
           certificateEnabled: false,
+          promptGeneratorEnabled: true,
           rolesAndPermission: false,
           ticketingEnabled: false,
           whatsappFormsEnabled: true,

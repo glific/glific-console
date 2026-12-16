@@ -81,6 +81,24 @@ export function createRoutes(): RouteObject[] {
               }),
             },
             {
+              path: "assistants",
+              element: (
+                <RequireAccess allow={managers}>
+                  <Outlet />
+                </RequireAccess>
+              ),
+              children: [
+                {
+                  index: true,
+                  lazy: async () => ({ Component: (await import("@/features/assistants/list")).AssistantsPage }),
+                },
+                {
+                  path: ":assistantId",
+                  lazy: async () => ({ Component: (await import("@/features/assistants/assistant")).AssistantPage }),
+                },
+              ],
+            },
+            {
               path: "library",
               element: (
                 <RequireAccess allow={managers}>
