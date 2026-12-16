@@ -17,6 +17,18 @@ async function editInstructions(text: string) {
   await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
 }
 
+/** Records the knowledge base each save sends. */
+function captureKnowledgeBase() {
+  const sent: unknown[] = [];
+  worker.use(
+    glificApi.mutation("UpdateAssistant", ({ variables }) => {
+      sent.push((variables.input as { knowledgeBaseVersionId?: unknown }).knowledgeBaseVersionId);
+      return HttpResponse.json({ data: { updateAssistant: { errors: null } } });
+    }),
+  );
+  return sent;
+}
+
 describe("AssistantPage", () => {
   beforeEach(() => resetAssistantMocks());
 
@@ -275,6 +287,51 @@ describe("AssistantPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
     generator = await screen.findByRole("dialog", { name: /Generate instructions with AI/ });
     expect(within(generator).getByRole("button", { name: "Generate" })).toBeVisible();
+  });
+
+  it("sends the selected version's knowledge base when saving", async () => {
+    const sent = captureKnowledgeBase();
+    renderRoute("/assistants/1");
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
+    await editInstructions("With the handbook.");
+    await userEvent.click(screen.getByRole("button", { name: "Save version" }));
+    await expect.poll(() => sent).toEqual(["kbv-1"]);
+  });
+
+  it("sends null for the knowledge base when the selected version has none, as the current app does", async () => {
+    const sent = captureKnowledgeBase();
+    worker.use(
+      glificApi.query("AssistantVersions", () =>
+        HttpResponse.json({
+          data: {
+            assistantVersions: [
+              {
+                id: "31",
+                majorVersion: 1,
+                minorVersion: 0,
+                versionLabel: "1.0",
+                model: "gpt-4o",
+                prompt: "No files.",
+                settings: "{}",
+                inputGuardrails: "[]",
+                outputGuardrails: "[]",
+                status: "ready",
+                isLive: true,
+                deprecatedAt: null,
+                insertedAt: "2026-11-20T10:00:00Z",
+                updatedAt: "2026-11-20T10:00:00Z",
+                vectorStore: null,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    renderRoute("/assistants/1");
+    await screen.findByText("No files.", undefined, { timeout: 5000 });
+    await editInstructions("Still no files.");
+    await userEvent.click(screen.getByRole("button", { name: "Save version" }));
+    await expect.poll(() => sent).toEqual([null]);
   });
 
   it("says why a save failed, and keeps the edits", async () => {

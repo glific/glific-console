@@ -42,8 +42,8 @@ export function useSaveVersion({ assistant, selected, models, editor, name, onCr
       await update.mutateAsync({
         ...input,
         name: assistant.name,
-        // Left out when there's none, as in the current app: an explicit null could unlink the knowledge base.
-        ...(selected?.knowledgeBase?.versionId ? { knowledgeBaseVersionId: selected.knowledgeBase.versionId } : {}),
+        // Sent whenever a version is selected, null when it has none, as in the current app; left out otherwise.
+        ...(selected ? { knowledgeBaseVersionId: selected.knowledgeBase?.versionId ?? null } : {}),
       });
       editor.markSaved();
       onSaved();
