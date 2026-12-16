@@ -121,8 +121,7 @@ export const railGroups: readonly (readonly NavSection[])[] = [
           label: "nav.pages.interactiveMessages",
           allow: managers,
           icon: ListChecksIcon,
-          to: "/library/interactive-messages",
-          comingSoon: { currentAppPath: "/interactive-message" },
+          to: "/interactive-message",
         },
         {
           id: "templates",

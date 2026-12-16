@@ -99,7 +99,7 @@ export function createRoutes(): RouteObject[] {
               ],
             },
             {
-              path: "library",
+              // The Library's pages share its column; interactive messages keep the current app's addresses.
               element: (
                 <RequireAccess allow={managers}>
                   <Outlet />
@@ -107,21 +107,53 @@ export function createRoutes(): RouteObject[] {
               ),
               children: [
                 {
-                  lazy: async () => ({
-                    Component: (await import("@/features/library")).LibraryLayout,
-                  }),
+                  lazy: async () => ({ Component: (await import("@/features/library")).LibraryLayout }),
                   children: [
                     {
-                      index: true,
-                      lazy: async () => ({
-                        Component: (await import("@/features/library")).LibraryIndex,
-                      }),
+                      path: "library",
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({ Component: (await import("@/features/library")).LibraryIndex }),
+                        },
+                        {
+                          path: "*",
+                          lazy: async () => ({ Component: (await import("@/features/library")).ComingSoonPage }),
+                        },
+                      ],
                     },
                     {
-                      path: "*",
-                      lazy: async () => ({
-                        Component: (await import("@/features/library")).ComingSoonPage,
-                      }),
+                      path: "interactive-message",
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/list/InteractiveMessagesPage"))
+                              .InteractiveMessagesPage,
+                          }),
+                        },
+                        {
+                          path: "add",
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
+                              .MessageFormPage,
+                          }),
+                        },
+                        {
+                          path: ":messageId",
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/message/InteractiveMessagePage"))
+                              .InteractiveMessagePage,
+                          }),
+                        },
+                        {
+                          path: ":messageId/edit",
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
+                              .MessageFormPage,
+                          }),
+                        },
+                      ],
                     },
                   ],
                 },

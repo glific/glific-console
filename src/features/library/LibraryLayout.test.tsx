@@ -13,7 +13,7 @@ describe("Library", () => {
   it("lists every Library page, and opens the first", async () => {
     const { router } = renderRoute("/library");
     // The first page's code loads on the redirect, which can take over a second on a cold run.
-    await expect.poll(() => router.state.location.pathname, { timeout: 5000 }).toBe("/library/interactive-messages");
+    await expect.poll(() => router.state.location.pathname, { timeout: 5000 }).toBe("/interactive-message");
     const links = await within(
       await screen.findByRole("navigation", { name: "Library" }, { timeout: 5000 }),
     ).findAllByRole("link");
