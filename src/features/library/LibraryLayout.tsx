@@ -14,7 +14,6 @@ export function LibraryLayout() {
         <SectionNav
           label={t("nav.library")}
           variant="column"
-          className="[&_ul]:w-full"
           items={pages.map((page) => ({
             id: page.id,
             label: t(page.label),

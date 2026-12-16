@@ -14,7 +14,7 @@ const listVariants = cva("flex", {
   variants: {
     variant: {
       tabs: "gap-1 overflow-x-auto border-b",
-      column: "w-60 flex-col gap-0.5",
+      column: "w-full flex-col gap-0.5",
     },
   },
 });
