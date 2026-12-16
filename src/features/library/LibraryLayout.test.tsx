@@ -42,6 +42,13 @@ describe("Library", () => {
     );
   });
 
+  it("opens a Library page from an address with a trailing slash", async () => {
+    renderRoute("/library/templates/");
+    expect(
+      await screen.findByRole("heading", { name: "HSM templates is coming soon" }, { timeout: 5000 }),
+    ).toBeVisible();
+  });
+
   it("shows pages behind an organisation feature only when it's on", async () => {
     worker.use(
       glificApi.query("OrganizationServices", () =>
