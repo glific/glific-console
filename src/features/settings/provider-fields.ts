@@ -41,7 +41,8 @@ function toField(name: string, config: unknown, part: ProviderField["part"]): Om
     defaultValue: spec.default ?? "",
     // Uploads aren't supported here yet; showing the stored link read-only keeps it from being overwritten.
     viewOnly: spec.view_only === true || spec.type === "upload",
-    hidden: spec.hide === true,
+    // The design shows admins only what they can set; view-only values are still kept when saving.
+    hidden: spec.hide === true || spec.view_only === true,
     required: spec.is_required === true,
     options: options
       ? options.flatMap((option) => {
@@ -54,9 +55,11 @@ function toField(name: string, config: unknown, part: ProviderField["part"]): Om
   };
 }
 
-const position = (config: unknown) => {
+const position = (name: string, config: unknown) => {
   const value = parseJsonObject(config).position;
-  return typeof value === "number" ? value : Number.POSITIVE_INFINITY;
+  if (typeof value === "number") return value;
+  // The key is what admins come to paste, so the design puts it first.
+  return name === "service_account" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY;
 };
 
 /** Every field the provider declares, in display order. Hidden ones are kept so saving doesn't drop their values. */
@@ -79,7 +82,7 @@ export function providerFields(shortcode: string, keys: unknown, secrets: unknow
   // jsonb returns keys sorted by length, so a provider that cares about order declares `position`. The sort is
   // stable, so the rest keep their order.
   return all
-    .sort((a, b) => position(a.config) - position(b.config))
+    .sort((a, b) => position(a.field.name, a.config) - position(b.field.name, b.config))
     .map((entry, index) => ({ ...entry.field, key: `f${index}` }));
 }
 

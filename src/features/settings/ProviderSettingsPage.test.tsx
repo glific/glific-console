@@ -39,7 +39,10 @@ describe("Settings: integrations", () => {
     renderRoute("/settings/google_cloud_storage");
     expect(await heading("Google Cloud Storage")).toMatchTextContent(/Connected/);
     expect(screen.getByRole("checkbox", { name: "Active" })).toBeChecked();
-    expect(screen.getByRole("textbox", { name: "Bucket" })).toHaveValue("glific-media");
+    expect(screen.getAllByRole("textbox").map((field) => (field as HTMLInputElement).labels?.[0]?.textContent)).toEqual(
+      ["Service account key (JSON)", "Bucket name"],
+    );
+    expect(screen.getByRole("textbox", { name: "Bucket name" })).toHaveValue("glific-media");
     expect(screen.getByRole("textbox", { name: "Service account key (JSON)" })).toHaveValue(
       '{"type": "service_account"}',
     );
@@ -50,7 +53,7 @@ describe("Settings: integrations", () => {
     const calls = captureSaves();
     renderRoute("/settings/google_cloud_storage");
     await heading("Google Cloud Storage");
-    await userEvent.fill(screen.getByRole("textbox", { name: "Bucket" }), "new-bucket");
+    await userEvent.fill(screen.getByRole("textbox", { name: "Bucket name" }), "new-bucket");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await expect.poll(() => calls.length).toBe(1);
     expect(calls[0]?.kind).toBe("update");
@@ -85,10 +88,33 @@ describe("Settings: integrations", () => {
     });
   });
 
-  it("keeps view-only BigQuery values out of reach", async () => {
+  it("shows BigQuery's key alone, and keeps its view-only URL when saving", async () => {
+    worker.use(
+      glificApi.query("ProviderCredential", () =>
+        HttpResponse.json({
+          data: {
+            credential: {
+              credential: {
+                id: "2",
+                isActive: true,
+                keys: JSON.stringify({ url: "https://bq.test" }),
+                secrets: JSON.stringify({ service_account: "{}" }),
+              },
+            },
+          },
+        }),
+      ),
+    );
+    const calls = captureSaves();
     renderRoute("/settings/bigquery");
     await heading("BigQuery");
-    expect(screen.getByRole("textbox", { name: "BigQuery Url" })).toHaveAttribute("readonly");
+    expect(screen.queryByRole("textbox", { name: "BigQuery Url" })).toBeNull();
+    const fields = screen.getAllByRole("textbox").map((field) => field.getAttribute("id"));
+    expect(fields).toHaveLength(1);
+    await userEvent.fill(screen.getByRole("textbox", { name: "Service account key (JSON)" }), '{"b": 2}');
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(() => calls.length).toBe(1);
+    expect(parsed(calls[0]).keys).toEqual({ url: "https://bq.test" });
   });
 
   it("asks Gupshup to confirm, shows no Active box, and keeps the fields it doesn't show", async () => {
@@ -221,7 +247,7 @@ describe("Settings: integrations", () => {
     );
     renderRoute("/settings/google_cloud_storage");
     await heading("Google Cloud Storage");
-    await userEvent.fill(screen.getByRole("textbox", { name: "Bucket" }), "bad");
+    await userEvent.fill(screen.getByRole("textbox", { name: "Bucket name" }), "bad");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Invalid bucket")).toBeVisible();
   });

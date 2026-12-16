@@ -101,12 +101,13 @@ the browser's own "Leave site?" prompt shows for those instead.)
 **Read-only fields**: the phone number (unless Glific has allowed a change) and the WhatsApp tier look read-only
 and can't be typed into; the copy button still copies the number.
 
-**Integrations**: Settings › Google Cloud Storage → "Connected" next to the title, Active ticked, the bucket and
-the service account key (JSON) filled in → change the bucket → Save → "Settings saved". Google Sheet (no
-credential yet) → tick Active → Save → "… is required." → paste a key → Save → it's saved and shows Connected.
-BigQuery's URL is read-only. Gupshup has no Active box and shows only App name, API key (masked) and App ID → Save
-→ "Confirm your credentials" lists the values → Continue saves; once all three are set the fields are read-only
-and the button says "Credentials locked". Maytapi asks "Are you sure you want to change these credentials?" first.
+**Integrations**: Settings › Google Cloud Storage → the title with "Connected" on the right, Active ticked, the
+service account key (JSON) first and the bucket name below → change the bucket name → Save → "Settings saved".
+BigQuery and Google Sheet show only the service account key. Google Sheet (no credential yet) → tick Active → Save →
+"Service account key (JSON) is required." → paste a key → Save. Gupshup has no Active box and shows only App name,
+API key (masked) and App ID → Save → "Confirm your credentials" lists the values → Continue saves; once all three
+are set the fields are read-only and the button says "Credentials locked". Maytapi asks "Are you sure you want to
+change these credentials?" first.
 
 **Other tabs**: Flows, Billing and Web channel open in the current app.
 

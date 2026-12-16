@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormActions, FormField, FormSection, UnsavedChangesGuard, useZodForm } from "@/components/form";
+import { StatusDot } from "@/components/StatusDot";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,8 +56,13 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
     () =>
       declared.map((field) => ({
         ...field,
-        // The backend calls it "Goth Credentials"; the design names what to paste.
-        label: field.name === "service_account" ? t("settings.providers.serviceAccount") : field.label,
+        // The backend's labels ("Goth Credentials", "Bucket") don't say what to enter; the design's do.
+        label:
+          field.name === "service_account"
+            ? t("settings.providers.serviceAccount")
+            : field.name === "bucket"
+              ? t("settings.providers.bucket")
+              : field.label,
         viewOnly: field.viewOnly || (locked && !field.hidden),
       })),
     [declared, locked, t],
@@ -121,8 +127,14 @@ export function ProviderForm({ shortcode, name, fields: declared, credential }: 
       <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
       <FormSection
         title={
-          <span className="flex flex-wrap items-center gap-inline">
-            {name} {credential?.isActive ? <Badge variant="success">{t("settings.providers.connected")}</Badge> : null}
+          <span className="flex flex-wrap items-center justify-between gap-inline">
+            {name}{" "}
+            {credential?.isActive ? (
+              <Badge variant="success">
+                <StatusDot tone="success" />
+                {t("settings.providers.connected")}
+              </Badge>
+            ) : null}
           </span>
         }
       >

@@ -53,7 +53,8 @@ export function ProviderFieldControl({
     readOnly: field.viewOnly,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
-  if (field.name === "service_account") return <Textarea {...props} rows={6} spellCheck={false} />;
+  if (field.name === "service_account")
+    return <Textarea {...props} rows={6} spellCheck={false} className="font-mono text-body-sm" />;
   if (field.part === "secrets" && MASKED_SECRET.test(field.name)) {
     return <PasswordInput {...props} autoComplete="off" />;
   }

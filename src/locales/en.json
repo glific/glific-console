@@ -797,6 +797,7 @@
       "active": "Active",
       "connected": "Connected",
       "serviceAccount": "Service account key (JSON)",
+      "bucket": "Bucket name",
       "required": "{{label}} is required.",
       "placeholder": "Enter {{label}} here",
       "locked": "Credentials locked",
