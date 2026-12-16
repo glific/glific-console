@@ -1,5 +1,5 @@
 import { LayoutGridIcon, ListIcon, MessageSquareIcon, SearchXIcon } from "lucide-react";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { DataTablePagination } from "@/components/data-table";
@@ -54,6 +54,7 @@ export function InteractiveMessagesPage() {
     (message: InteractiveMessage, from: HTMLElement | null) => setDeleting({ message, from }),
     [],
   );
+  const searchBox = useRef<HTMLInputElement>(null);
   const term = useDebouncedValue(search.trim());
   // A tag in the address waits for the tags, so the list isn't shown unfiltered first.
   const messages = useInteractiveMessages({ term, type, tagId, pageIndex }, !tag || tags.isFetched);
@@ -64,6 +65,15 @@ export function InteractiveMessagesPage() {
   const total = messages.data?.total ?? 0;
   const filtered = Boolean(term || type || tag);
   const pageCount = Math.ceil(total / PAGE_SIZE);
+  // The next row's menu (or the previous one's), which stays when the deleted row goes; the search box if none.
+  const focusAfterDelete = (message: InteractiveMessage) => {
+    const index = items.findIndex((item) => item.id === message.id);
+    const neighbour = items[index + 1] ?? items[index - 1];
+    const label =
+      neighbour && neighbour.id !== message.id ? t("interactiveMessages.actions", { name: neighbour.label }) : null;
+    const menu = label ? document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(label)}"]`) : null;
+    return menu ?? searchBox.current;
+  };
   const clearFilters = () => {
     setSearch("");
     setType(null);
@@ -143,6 +153,7 @@ export function InteractiveMessagesPage() {
       <div className="flex flex-col gap-stack">
         <div className="flex flex-wrap items-center gap-inline">
           <SearchInput
+            ref={searchBox}
             value={search}
             onValueChange={(value) => {
               setSearch(value);
@@ -198,6 +209,7 @@ export function InteractiveMessagesPage() {
       <DeleteMessageDialog
         message={deleting?.message ?? null}
         returnFocus={deleting?.from ?? null}
+        focusAfterDelete={focusAfterDelete}
         onClose={() => setDeleting(null)}
       />
     </div>

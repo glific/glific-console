@@ -70,6 +70,26 @@ describe("InteractiveMessagesPage", () => {
     expect(router.state.location.pathname).toBe("/interactive-message");
   });
 
+  it("moves focus to the next row's menu after a delete, or to the search box when none is left", async () => {
+    renderRoute("/interactive-message");
+    await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });
+    const menus = screen.getAllByRole("button", { name: /^Actions for / });
+    const [first, next] = menus.map((menu) => menu.getAttribute("aria-label"));
+    await userEvent.click(menus[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await expect.poll(() => screen.queryByRole("button", { name: first ?? "" })).toBeNull();
+    await expect.poll(() => document.activeElement?.getAttribute("aria-label"), { timeout: 3000 }).toBe(next);
+
+    const search = screen.getByRole("searchbox");
+    await userEvent.fill(search, "Topics");
+    await expect.poll(() => screen.getAllByRole("button", { name: /^Actions for / })).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Topics" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await expect.poll(() => document.activeElement, { timeout: 3000 }).toBe(search);
+  });
+
   it("duplicates a message and opens the copy to change", async () => {
     const { router } = renderRoute("/interactive-message");
     await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 });

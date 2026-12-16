@@ -21,9 +21,11 @@ interface DeleteMessageDialogProps {
   onDeleted?: () => void;
   /**
    * What opened the dialog. It's opened from state, not a trigger, so Radix can't give focus back on its own; a menu
-   * button or the page's Delete button gets it, or the page decides when the message (and its row) is gone.
+   * button or the page's Delete button gets it.
    */
   returnFocus?: HTMLElement | null;
+  /** Where focus goes once the message is deleted, since what opened the dialog may go with it. */
+  focusAfterDelete?: (message: InteractiveMessage) => HTMLElement | null;
 }
 
 /** The element itself, or, if its list re-rendered meanwhile, the one that replaced it (same label). */
@@ -34,7 +36,13 @@ function reconnect(element: HTMLElement | null): HTMLElement | null {
 }
 
 /** Stays open while deleting, and on a failure, so the reason can be read. */
-export function DeleteMessageDialog({ message, onClose, onDeleted, returnFocus = null }: DeleteMessageDialogProps) {
+export function DeleteMessageDialog({
+  message,
+  onClose,
+  onDeleted,
+  returnFocus = null,
+  focusAfterDelete,
+}: DeleteMessageDialogProps) {
   const { t } = useTranslation();
   const remove = useDeleteMessage();
   // Kept here: closing clears the page's state before Radix asks where focus goes.
@@ -66,6 +74,7 @@ export function DeleteMessageDialog({ message, onClose, onDeleted, returnFocus =
               remove.mutate(message.id, {
                 onSuccess: () => {
                   toast.success(t("interactiveMessages.delete.done", { name: message.label }));
+                  openedFrom.current = focusAfterDelete?.(message) ?? null;
                   onClose();
                   onDeleted?.();
                 },
