@@ -350,6 +350,11 @@ export type InteractiveMessagesQueryVariables = Exact<{
 
 export type InteractiveMessagesQuery = { countInteractiveTemplates: number | null, interactiveTemplates: Array<{ id: string | null, label: string | null, type: InteractiveMessageTypeEnum | null, interactiveContent: unknown, translations: unknown, language: { id: string | null } | null } | null> | null };
 
+export type InteractiveMessageOrderQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InteractiveMessageOrderQuery = { interactiveTemplates: Array<{ id: string | null } | null> | null };
+
 export type InteractiveMessageQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -360,7 +365,7 @@ export type InteractiveMessageQuery = { interactiveTemplate: { interactiveTempla
 export type InteractiveLanguagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type InteractiveLanguagesQuery = { currentUser: { user: { organization: { defaultLanguage: { id: string | null } | null, activeLanguages: Array<{ id: string | null, label: string | null, locale: string | null } | null> | null } | null } | null } | null };
+export type InteractiveLanguagesQuery = { currentUser: { user: { organization: { defaultLanguage: { id: string | null } | null, activeLanguages: Array<{ id: string | null, label: string | null, labelLocale: string | null, locale: string | null } | null> | null } | null } | null } | null };
 
 export type DeleteInteractiveMessageMutationVariables = Exact<{
   id: string | number;

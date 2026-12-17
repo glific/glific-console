@@ -36,6 +36,7 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
       max(at("title"), text.title, LIMITS.title);
     }
     if (!text.body.trim() && !bodyOptional(form)) set(at("body"), t("interactiveMessages.errors.bodyRequired"));
+    max(at("body"), text.body, LIMITS.body);
 
     if (form.type === "QUICK_REPLY") {
       max(at("footer"), text.footer, LIMITS.footer);

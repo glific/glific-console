@@ -4,7 +4,6 @@ const pages = [
   { path: "/", heading: /Good|Early|Fresh|Happy|Almost|Working late/ },
   { path: "/contacts", heading: "Contacts" },
   { path: "/interactive-message", heading: "Interactive messages" },
-  { path: "/interactive-message/add", heading: "New interactive message" },
   { path: "/assistants", heading: "AI assistants" },
   { path: "/assistants/add", heading: /Untitled assistant/ },
   { path: "/settings/organization", heading: "Settings" },
@@ -23,6 +22,13 @@ for (const { path, heading } of pages) {
     await checkA11y();
   });
 }
+
+test("the new interactive message dialog has no axe violations", async ({ page, checkA11y }) => {
+  await page.goto("/interactive-message/add");
+  await expect(page.getByRole("dialog", { name: "New interactive message" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toBeFocused();
+  await checkA11y();
+});
 
 test.describe("signed-out pages", () => {
   test.use({ signedInAs: null });

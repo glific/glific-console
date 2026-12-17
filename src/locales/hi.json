@@ -287,7 +287,8 @@
     "businessAccount": "बिज़नेस अकाउंट",
     "listButton": "विकल्प देखें",
     "sendLocation": "लोकेशन भेजें",
-    "templateFooter": "टेम्पलेट"
+    "templateFooter": "टेम्पलेट",
+    "typeMessage": "संदेश लिखें"
   },
   "ai": {
     "name": "Glific AI",
@@ -792,13 +793,23 @@
       "options": "विकल्प",
       "tag": "टैग",
       "previewIn": "इस भाषा में पूर्वावलोकन",
-      "notWrittenFallback": "अभी {{language}} में नहीं लिखा: संपर्कों को डिफ़ॉल्ट भाषा में मिलेगा।",
+      "notWrittenFallback": "जब तक {{language}} में नहीं लिखा जाता, उस भाषा वाले संपर्कों को डिफ़ॉल्ट भाषा मिलेगी।",
       "write": "लिखें",
-      "notFoundDescription": "शायद इसे हटा दिया गया है, या लिंक गलत है।"
+      "notFoundDescription": "शायद इसे हटा दिया गया है, या लिंक गलत है।",
+      "position": "{{total}} में से {{position}}",
+      "previous": "पिछला संदेश",
+      "next": "अगला संदेश",
+      "more": "और विकल्प",
+      "notWritten": "नहीं लिखा"
     },
     "preview": {
       "business": "आपका संगठन",
-      "showListOpen": "सूची खुली दिखाएं"
+      "showListOpen": "सूची खुली दिखाएं",
+      "header": "हेडर",
+      "body": "मुख्य संदेश",
+      "footer": "फ़ुटर",
+      "button": "बटन",
+      "caption": "संपर्क को क्या दिखेगा"
     },
     "delete": {
       "action": "हटाएं",
@@ -816,24 +827,23 @@
     },
     "form": {
       "newTitle": "नया इंटरैक्टिव संदेश",
-      "editTitle": "{{name}} संपादित करें",
+      "editTitle": "“{{name}}” संपादित करें",
       "type": "संदेश का प्रकार",
       "typeHints": {
-        "QUICK_REPLY": "टैप करने के लिए अधिकतम 3 बटन",
-        "LIST": "एक बटन जो अधिकतम 10 विकल्प खोलता है",
-        "LOCATION_REQUEST_MESSAGE": "संपर्क से उनकी लोकेशन साझा करने को कहता है"
+        "QUICK_REPLY": "टैप करने के लिए 3 तक बटन",
+        "LIST": "एक बटन से 10 तक विकल्प खुलते हैं",
+        "LOCATION_REQUEST_MESSAGE": "उनसे लोकेशन साझा करने को कहता है"
       },
       "languages": "भाषा",
       "hasErrors": "इसमें त्रुटियाँ हैं",
       "title": "शीर्षक",
-      "titleHint": "लाइब्रेरी में इसका नाम, और भेजे जाने पर इसका शीर्षक।",
-      "sendWithTitle": "संदेश में शीर्षक दिखाएं",
-      "body": "संदेश",
+      "sendWithTitle": "इसे संदेश के ऊपर शीर्षक के रूप में भी दिखाएं",
+      "body": "संदेश का पाठ",
       "optional": " (वैकल्पिक)",
       "count": "{{length}}/{{limit}}",
-      "buttons": "बटन",
+      "buttons": "रिप्लाई बटन",
       "button": "बटन {{number}}",
-      "addButton": "बटन जोड़ें",
+      "addButton": "रिप्लाई बटन जोड़ें",
       "removeButton": "बटन {{number}} हटाएं",
       "footer": "फ़ुटर",
       "listButton": "सूची बटन",
@@ -847,24 +857,50 @@
       "addOption": "विकल्प जोड़ें",
       "removeOption": "विकल्प {{number}} हटाएं",
       "attachment": "अटैचमेंट",
-      "noAttachment": "कोई अटैचमेंट नहीं",
       "attachmentKinds": {
-        "image": "इमेज लिंक",
-        "video": "वीडियो लिंक",
-        "document": "दस्तावेज़ लिंक"
+        "image": "इमेज",
+        "video": "वीडियो",
+        "document": "दस्तावेज़"
       },
-      "attachmentUrl": "अटैचमेंट लिंक",
+      "attachmentUrl": "अटैचमेंट URL",
       "dynamic": "लिंक में संपर्क वेरिएबल हैं",
       "dynamicHint": "वेरिएबल वाला लिंक पहले से जांचा नहीं जा सकता: सुनिश्चित करें कि यह हर संपर्क के लिए खुले।",
       "tag": "टैग",
-      "noTag": "कोई टैग नहीं",
-      "tagHint": "आपके इंटरैक्टिव संदेशों को समूहित करता है, और खोज इसी से उन्हें ढूंढती है।",
+      "tagHint": "टैग से आप बाद में संदेश ढूंढ और फ़िल्टर कर सकते हैं।",
       "save": "सहेजें",
       "checkingLink": "लिंक जांचा जा रहा है…",
       "fixErrors": "सहेजने के लिए चिह्नित फ़ील्ड ठीक करें",
       "created": "इंटरैक्टिव संदेश बनाया गया",
       "updated": "इंटरैक्टिव संदेश सहेजा गया",
-      "saveFailed": "संदेश सहेजा नहीं जा सका"
+      "saveFailed": "संदेश सहेजा नहीं जा सका",
+      "requiredNote": "सहेजने के लिए ज़रूरी। वैकल्पिक चिह्नित सब कुछ छोड़ा जा सकता है।",
+      "name": "नाम",
+      "namePlaceholder": "जैसे, ज़िला चुनें",
+      "nameHint": "लाइब्रेरी में इसका नाम, और संदेश के ऊपर दिखाने पर इसका शीर्षक।",
+      "translatingHint": "{{language}} वाला ही संदेश: इसके बटन और पंक्तियाँ वहीं तय होती हैं। यहाँ सिर्फ़ शब्द बदलते हैं।",
+      "messageSection": "संदेश",
+      "bodyPlaceholder": "संदेश {{language}} में लिखें।",
+      "notWrittenYet": "अभी नहीं लिखा",
+      "formatting": {
+        "label": "फ़ॉर्मेटिंग",
+        "bold": "बोल्ड",
+        "italic": "इटैलिक",
+        "strikethrough": "स्ट्राइकथ्रू"
+      },
+      "buttonsHint": " · {{max}} में से {{count}} · हर एक में {{limit}} अक्षर तक",
+      "optionalSection": "वैकल्पिक",
+      "add": {
+        "footer": "फ़ुटर जोड़ें",
+        "attachment": "अटैचमेंट जोड़ें",
+        "tag": "टैग जोड़ें"
+      },
+      "removeShort": "हटाएं",
+      "remove": "{{part}} हटाएं",
+      "footerPlaceholder": "संदेश के नीचे एक छोटी पंक्ति",
+      "attachmentType": "अटैचमेंट का प्रकार",
+      "pickType": "प्रकार चुनें",
+      "publicLink": "लिंक सार्वजनिक होना चाहिए।",
+      "pickTag": "टैग चुनें"
     },
     "errors": {
       "required": "आवश्यक",
@@ -876,7 +912,8 @@
       "noEmoji": "विकल्प शीर्षक में इमोजी की अनुमति नहीं है",
       "mediaUrl": "अटैचमेंट का लिंक जोड़ें",
       "mediaInvalid": "यह लिंक उस प्रकार की फ़ाइल के रूप में नहीं खुलता"
-    }
+    },
+    "about": "इंटरैक्टिव संदेशों के बारे में"
   },
   "settings": {
     "title": "सेटिंग्स",

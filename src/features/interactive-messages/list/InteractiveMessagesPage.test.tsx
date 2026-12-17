@@ -25,8 +25,8 @@ describe("InteractiveMessagesPage", () => {
     expect(within(row("Topics")).getByText("List · 3 options")).toBeVisible();
     expect(within(row("Consent")).getByText("Reply buttons")).toBeVisible();
     // The pills fill in once the organisation's languages load, which can be after the list.
-    expect(await within(row("Topics")).findByTitle("Not written in Hindi yet")).toBeVisible();
-    expect(within(row("Consent")).getByTitle("Hindi")).toBeVisible();
+    expect(await within(row("Topics")).findByTitle("Not written in हिंदी yet")).toBeVisible();
+    expect(within(row("Consent")).getByTitle("हिंदी")).toBeVisible();
     await expectNoA11yViolations();
   });
 

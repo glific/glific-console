@@ -54,19 +54,23 @@ Page not found. The same address with a trailing slash opens the same page.
 not written in a language is marked) → search by name or tag → filter by type, and by tag (the address gets
 `?tag=<label>`) → switch to the gallery and back → a search that finds nothing offers Clear search and filters.
 
-**Create one**: New interactive message → pick Reply buttons, List or Location request → write the title and the
-message, add buttons (up to 3) or a list's button, sections and options (up to 10) → the phone preview follows → Save
-→ lands on the message's page; Back doesn't reopen the form. An empty Save marks every missing field. A document
-attachment lets the message go without text. A bad attachment link is said, on the default language's tab.
+**Create one**: New interactive message → a dialog opens over the list, with the cursor in Name → pick Reply
+buttons, List or Location request → write the name and the message (B, I, S and emoji wrap or add at the cursor), add
+buttons (up to 3) or a list's button, sections and options (up to 10) → Optional › Add a footer, an attachment or a tag,
+and Remove takes one out again → the phone beside it follows, greyed until something is written → Save → the dialog
+closes on the message's page; Back doesn't reopen it. An empty Save marks every missing field. A document attachment
+lets the message go without text. A bad attachment link is said, on the default language's tab. Cancel, × or Escape
+closes it; with changes, you're asked first.
 
-**Translate one**: open a message › Edit, or Write it on a language it isn't written in → the default's text shows
-above each field; buttons and options can only be reworded → Save. A location request or a message with an
-attachment asks a translation for its text only.
+**Translate one**: open a message › Edit (a dialog over the message), or Write it on a language it isn't written in →
+languages show in their own script (हिंदी) as tabs → the default's text shows above each field; buttons and options can
+only be reworded → Save. A location request or a message with an attachment asks a translation for its text only.
 
-**Look at one**: open a message → its preview in each language, a list's options, and the list shown open.
+**Look at one**: open a message → its preview in a tall phone, in each language (one not written says so, with Write
+it), a list's options, and the list shown open → the up and down arrows step through the messages, "2 of 3".
 
-**Duplicate and delete**: row menu › Duplicate → the copy opens to change. Row menu or the message's page › Delete →
-asked first → gone, back on the list; Escape in the dialog gives focus back to what opened it.
+**Duplicate and delete**: row menu or the message's page › Duplicate → the copy opens to change. Row menu, or ⋯ on the
+message's page › Delete → asked first → gone, back on the list; Escape in the dialog gives focus back to what opened it.
 
 ## Home
 

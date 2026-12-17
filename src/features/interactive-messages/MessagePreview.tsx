@@ -1,6 +1,7 @@
 import { MessageMedia } from "@/components/chat/MessageMedia";
 import { ListMessage, LocationRequestMessage, QuickReplyMessage } from "@/components/whatsapp";
 import type { MessageContent } from "./content";
+import { PreviewPlaceholder } from "./PreviewPlaceholder";
 
 interface MessagePreviewProps {
   content: MessageContent;
@@ -10,8 +11,25 @@ interface MessagePreviewProps {
   listOpen?: boolean;
 }
 
+function isBlank(content: MessageContent): boolean {
+  if (content.body.trim()) return false;
+  switch (content.type) {
+    case "QUICK_REPLY":
+      return !content.header && !content.footer && !content.media && content.buttons.every((button) => !button);
+    case "LIST":
+      return (
+        !content.header &&
+        !content.listButton &&
+        content.sections.every((section) => !section.title && section.options.every((option) => !option.title))
+      );
+    case "LOCATION_REQUEST_MESSAGE":
+      return true;
+  }
+}
+
 /** The message as the contact sees it, in WhatsApp's bubbles. */
 export function MessagePreview({ content, showHeader, listOpen = false }: MessagePreviewProps) {
+  if (isBlank(content)) return <PreviewPlaceholder type={content.type} />;
   switch (content.type) {
     case "QUICK_REPLY":
       return (
