@@ -160,6 +160,12 @@ export function createRoutes(): RouteObject[] {
               ],
             },
             {
+              path: "myaccount",
+              lazy: async () => ({
+                Component: (await import("@/features/account")).MyAccountPage,
+              }),
+            },
+            {
               path: "settings",
               element: (
                 <RequireAccess allow={admins}>
@@ -180,6 +186,12 @@ export function createRoutes(): RouteObject[] {
                       path: "organization",
                       lazy: async () => ({
                         Component: (await import("@/features/settings")).OrganizationSettingsPage,
+                      }),
+                    },
+                    {
+                      path: ":shortcode",
+                      lazy: async () => ({
+                        Component: (await import("@/features/settings")).ProviderSettingsPage,
                       }),
                     },
                   ],

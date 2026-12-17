@@ -17,7 +17,8 @@ async function fillAndSubmit(phone: string, password: string) {
 describe("LoginPage", () => {
   it("guards app routes and returns to the requested page after signing in", async () => {
     const { router } = renderRoute("/contacts", { signedIn: false });
-    expect(await screen.findByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
+    // The first test to open a lazy page waits for its chunk too (slow when the whole suite runs at once).
+    expect(await screen.findByRole("heading", { level: 1, name: "Log in" }, { timeout: 5000 })).toBeVisible();
     await expectNoA11yViolations();
     await fillAndSubmit("+91 98765 43210", "password");
     await expect.poll(() => router.state.location.pathname).toBe("/contacts");

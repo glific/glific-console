@@ -45,6 +45,19 @@ function renderForm(onSave = vi.fn()) {
 }
 
 describe("forms", () => {
+  it("shows the aside beside the section title, outside its heading", async () => {
+    renderWithProviders(
+      <FormSection title="Google Cloud Storage" aside={<span>Connected</span>}>
+        <p>Fields</p>
+      </FormSection>,
+    );
+    expect(screen.getByRole("region", { name: "Google Cloud Storage" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Google Cloud Storage" })).not.toContainElement(
+      screen.getByText("Connected"),
+    );
+    await expectNoA11yViolations();
+  });
+
   it("shows a field's error once it is left, links it to the input, and submits parsed values", async () => {
     const { onSave, container } = renderForm();
     const name = screen.getByLabelText("Name");

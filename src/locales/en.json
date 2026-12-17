@@ -929,6 +929,63 @@
         "lowBalanceThreshold": "Low balance threshold is required.",
         "criticalBalanceThreshold": "Critical balance threshold is required."
       }
+    },
+    "providers": {
+      "active": "Active",
+      "connected": "Connected",
+      "serviceAccount": "Service account key (JSON)",
+      "bucket": "Bucket name",
+      "required": "{{label}} is required.",
+      "placeholder": "Enter {{label}} here",
+      "locked": "Credentials locked",
+      "notSet": "N/A",
+      "confirm": "Continue",
+      "loadError": "Couldn't load this integration",
+      "notFound": "This integration doesn't exist",
+      "notFoundHint": "Pick an integration from the list.",
+      "gupshupConfirm": {
+        "title": "Confirm your credentials",
+        "description": "Once submitted, these credentials cannot be changed. Are you sure you want to continue?"
+      },
+      "maytapiConfirm": {
+        "title": "Are you sure you want to change these credentials?",
+        "description": "All information related to this account will be deleted. All data has already been backed up in BigQuery."
+      },
+      "currentApp": {
+        "title": "{{name}} opens in the current app",
+        "description": "Its settings need a file upload, which isn't here yet.",
+        "open": "Open in the current app"
+      }
+    }
+  },
+  "account": {
+    "title": "My account",
+    "details": "Profile",
+    "name": "Name",
+    "phone": "Phone number",
+    "email": "Email",
+    "loadError": "Couldn't load your account",
+    "language": {
+      "title": "Glific's language",
+      "label": "Language",
+      "placeholder": "Available languages",
+      "required": "Pick a language."
+    },
+    "password": {
+      "title": "Password",
+      "hint": "To change your password, first get a code on WhatsApp.",
+      "sendCode": "Send a code to my WhatsApp",
+      "resend": "Send the code again",
+      "sending": "Sending",
+      "codeSent": "Code sent to your WhatsApp",
+      "sendError": "Couldn't send a code to {{phone}}.",
+      "code": "Code",
+      "codeHint": "Please confirm the OTP received at your WhatsApp number.",
+      "newPassword": "New password",
+      "saved": "Password updated successfully!",
+      "invalidCode": "Please enter a valid OTP",
+      "tooManyAttempts": "Too many attempts, please retry after sometime.",
+      "error": "Sorry! An error occurred!"
     }
   }
 }
