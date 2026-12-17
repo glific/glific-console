@@ -94,6 +94,8 @@ describe("Combobox", () => {
     expect(marathi).not.toHaveAttribute("data-disabled", "true")
     await userEvent.click(marathi)
     await userEvent.keyboard("{Escape}")
+    // The closing list keeps its "Marathi" option until its exit animation ends.
+    await expect.poll(() => screen.queryAllByText("Marathi")).toHaveLength(1)
     expect(screen.getByText("Marathi")).toBeVisible()
     expect(screen.queryByRole("button", { name: "Remove Marathi" })).toBeNull()
   })
