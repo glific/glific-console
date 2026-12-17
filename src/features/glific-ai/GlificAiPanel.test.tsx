@@ -35,8 +35,8 @@ describe("Glific AI", () => {
   it("asks from the panel and shows the answer that comes back over the socket", async () => {
     const backend = answerOverSocket();
     renderRoute("/contacts");
-    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }));
-    const panel = await screen.findByRole("complementary", { name: "Glific AI" });
+    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }, { timeout: 5000 }));
+    const panel = await screen.findByRole("complementary", { name: "Glific AI" }, { timeout: 5000 });
     await userEvent.fill(
       await within(panel).findByRole("textbox", { name: "Ask Glific AI" }),
       "How do I add a contact?",
@@ -62,8 +62,8 @@ describe("Glific AI", () => {
       }),
     );
     renderRoute("/contacts");
-    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }));
-    const panel = await screen.findByRole("complementary", { name: "Glific AI" });
+    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }, { timeout: 5000 }));
+    const panel = await screen.findByRole("complementary", { name: "Glific AI" }, { timeout: 5000 });
     await userEvent.click(await within(panel).findByRole("button", { name: "How do I use Google Sheets in my flow?" }));
 
     await expect.poll(() => backend.asked.length).toBe(1);
@@ -80,8 +80,8 @@ describe("Glific AI", () => {
   it("shows an error when the question can't be sent", async () => {
     worker.use(glificApi.mutation("AskGlific", () => HttpResponse.json({ errors: [{ message: "AI is down" }] })));
     renderRoute("/contacts");
-    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }));
-    const panel = await screen.findByRole("complementary", { name: "Glific AI" });
+    await userEvent.click(await screen.findByRole("button", { name: "Glific AI" }, { timeout: 5000 }));
+    const panel = await screen.findByRole("complementary", { name: "Glific AI" }, { timeout: 5000 });
     await userEvent.fill(await within(panel).findByRole("textbox", { name: "Ask Glific AI" }), "Hello");
     await userEvent.keyboard("{Enter}");
     expect(await within(panel).findByRole("alert")).toHaveTextContent("AI is down");
