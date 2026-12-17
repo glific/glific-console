@@ -741,6 +741,143 @@
       "openCurrentApp": "Open in the current app"
     }
   },
+  "interactiveMessages": {
+    "title": "Interactive messages",
+    "description": "Reply buttons, lists and location requests, so contacts can answer in a flow with a tap.",
+    "new": "New interactive message",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "actions": "Actions for {{name}}",
+    "languages": "Languages",
+    "missing": "not written yet",
+    "notWritten": "Not written in {{language}} yet",
+    "listWithOptions_one": "List · {{count}} option",
+    "listWithOptions_other": "List · {{count}} options",
+    "types": {
+      "QUICK_REPLY": "Reply buttons",
+      "LIST": "List",
+      "LOCATION_REQUEST_MESSAGE": "Location request"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "message": "Message",
+      "languages": "Languages",
+      "actions": "Actions"
+    },
+    "list": {
+      "search": "Search names and tags",
+      "allTypes": "All types",
+      "count_one": "{{count}} message",
+      "count_other": "{{count}} messages",
+      "view": "View",
+      "asList": "List",
+      "asGallery": "Gallery",
+      "error": "Couldn't load interactive messages",
+      "empty": {
+        "title": "No interactive messages yet",
+        "description": "Send reply buttons, a list, or a location request inside a conversation, so people can answer with a tap."
+      },
+      "noResults": {
+        "title": "No results found",
+        "description": "Try a shorter word, or clear the filters."
+      },
+      "clearFilters": "Clear search and filters",
+      "allTags": "All tags"
+    },
+    "message": {
+      "error": "Couldn't load the interactive message",
+      "notFound": "Interactive message not found",
+      "back": "Back to interactive messages",
+      "options": "Options",
+      "tag": "Tag",
+      "previewIn": "Preview in",
+      "notWrittenFallback": "Not written in {{language}} yet: contacts get the default language.",
+      "write": "Write it",
+      "notFoundDescription": "It may have been deleted, or the link is wrong."
+    },
+    "preview": {
+      "business": "Your organisation",
+      "showListOpen": "Show the list open"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete “{{name}}”?",
+      "description": "Flows that use it stop at that step until you pick another message there. This can't be undone.",
+      "confirm": "Delete",
+      "done": "Deleted “{{name}}”",
+      "failed": "Couldn't delete the message"
+    },
+    "duplicate": {
+      "action": "Duplicate",
+      "name": "{{name}} copy",
+      "done": "Duplicated as “{{name}}”, with its translations",
+      "failed": "Couldn't duplicate the message"
+    },
+    "form": {
+      "newTitle": "New interactive message",
+      "editTitle": "Edit {{name}}",
+      "type": "Message type",
+      "typeHints": {
+        "QUICK_REPLY": "Up to 3 buttons to tap",
+        "LIST": "A button that opens up to 10 options",
+        "LOCATION_REQUEST_MESSAGE": "Asks the contact to share where they are"
+      },
+      "languages": "Language",
+      "hasErrors": "has errors",
+      "title": "Title",
+      "titleHint": "Its name in the Library, and its title when it's sent with one.",
+      "sendWithTitle": "Show the title in the message",
+      "body": "Message",
+      "optional": " (optional)",
+      "count": "{{length}}/{{limit}}",
+      "buttons": "Buttons",
+      "button": "Button {{number}}",
+      "addButton": "Add a button",
+      "removeButton": "Remove button {{number}}",
+      "footer": "Footer",
+      "listButton": "List button",
+      "listButtonHint": "The button contacts tap to open the list.",
+      "section": "Section {{number}}",
+      "sectionTitle": "Section title",
+      "removeSection": "Remove section {{number}}",
+      "addSection": "Add a section",
+      "option": "Option {{number}}",
+      "optionDescription": "Description",
+      "addOption": "Add an option",
+      "removeOption": "Remove option {{number}}",
+      "attachment": "Attachment",
+      "noAttachment": "No attachment",
+      "attachmentKinds": {
+        "image": "Image link",
+        "video": "Video link",
+        "document": "Document link"
+      },
+      "attachmentUrl": "Attachment link",
+      "dynamic": "The link uses contact variables",
+      "dynamicHint": "A link with variables can't be checked in advance: make sure it opens for every contact.",
+      "tag": "Tag",
+      "noTag": "No tag",
+      "tagHint": "Groups your interactive messages, and search finds them by it.",
+      "save": "Save",
+      "checkingLink": "Checking the link…",
+      "fixErrors": "Fix the marked fields to save",
+      "created": "Interactive message created",
+      "updated": "Interactive message saved",
+      "saveFailed": "Couldn't save the message"
+    },
+    "errors": {
+      "required": "Required",
+      "titleRequired": "Title is required",
+      "bodyRequired": "Message content is required",
+      "max": "At most {{max}} characters",
+      "uniqueButton": "Each button needs a different label",
+      "uniqueOption": "Each option needs a different title",
+      "noEmoji": "Emojis aren't allowed in option titles",
+      "mediaUrl": "Add the attachment's link",
+      "mediaInvalid": "This link doesn't open as that kind of file"
+    }
+  },
   "settings": {
     "title": "Settings",
     "saved": "Settings saved",

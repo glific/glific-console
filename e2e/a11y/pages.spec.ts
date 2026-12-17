@@ -3,6 +3,8 @@ import { expect, test } from "../fixtures";
 const pages = [
   { path: "/", heading: /Good|Early|Fresh|Happy|Almost|Working late/ },
   { path: "/contacts", heading: "Contacts" },
+  { path: "/interactive-message", heading: "Interactive messages" },
+  { path: "/interactive-message/add", heading: "New interactive message" },
   { path: "/assistants", heading: "AI assistants" },
   { path: "/assistants/add", heading: /Untitled assistant/ },
   { path: "/settings/organization", heading: "Settings" },

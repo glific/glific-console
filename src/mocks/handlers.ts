@@ -4,6 +4,7 @@ import { glificApi } from "./api";
 import { assistantHandlers } from "./assistants";
 import { authHandlers } from "./auth";
 import { contacts } from "./data";
+import { interactiveMessageHandlers } from "./interactive-messages";
 import { settingsHandlers } from "./settings";
 
 export { glificApi };
@@ -44,6 +45,7 @@ export const handlers = [
   glificSocket("WalletBalanceUpdated", () => {}),
   glificSocket("AskGlificResponse", () => {}),
   ...authHandlers,
+  ...interactiveMessageHandlers,
   ...assistantHandlers,
   // Glific admin in mock mode, so the internal /design-system page is reachable while developing.
   glificApi.query("CurrentUser", () =>
