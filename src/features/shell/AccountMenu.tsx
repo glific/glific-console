@@ -16,7 +16,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/c
 import { useCurrentUser } from "@/features/auth/current-user";
 import { LanguageMenu } from "@/features/language";
 import { useOrganization } from "@/features/organization/organization";
-import { myAccountUrl, type ResolvedSection } from "./navigation";
+import type { ResolvedSection } from "./navigation";
 
 interface AccountMenuProps {
   settings: ResolvedSection | null;
@@ -56,10 +56,10 @@ export function AccountMenu({ settings, glificAdmin }: AccountMenuProps) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <a href={myAccountUrl()}>
+                <Link to="/myaccount">
                   <UserCogIcon aria-hidden="true" />
                   {t("shell.account.myAccount")}
-                </a>
+                </Link>
               </DropdownMenuItem>
               {settings ? (
                 <DropdownMenuItem asChild>

@@ -77,11 +77,8 @@ describe("Settings: Organisation", () => {
           .queryAllByRole("link")
           .map((link) => link.textContent),
       )
-      .toEqual(["BigQuery", "Google Cloud Storage", "Gupshup"]);
-    expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute(
-      "href",
-      `${location.origin}/settings/gupshup`,
-    );
+      .toEqual(["BigQuery", "Google Cloud Storage", "Google Sheet", "Gupshup", "Maytapi"]);
+    expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute("href", "/settings/gupshup");
   });
 
   it("saves the same fields as the current app", async () => {

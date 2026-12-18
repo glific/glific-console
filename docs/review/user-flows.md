@@ -125,9 +125,27 @@ the browser's own "Leave site?" prompt shows for those instead.)
 **Read-only fields**: the phone number (unless Glific has allowed a change) and the WhatsApp tier look read-only
 and can't be typed into; the copy button still copies the number.
 
-**Other tabs**: Flows, Billing and each integration under Integrations open in the current app.
+**Integrations**: Settings › Google Cloud Storage → the title with "Connected" on the right, Active ticked, the
+service account key (JSON) first and the bucket name below → change the bucket name → Save → "Settings saved".
+BigQuery and Google Sheet show only the service account key. Google Sheet (no credential yet) → tick Active → Save →
+"Service account key (JSON) is required." → paste a key → Save. Gupshup has no Active box and shows only App name,
+API key (masked) and App ID → Save → "Confirm your credentials" lists the values → Continue saves; once all three
+are set the fields are read-only and the button says "Credentials locked". Maytapi asks "Are you sure you want to
+change these credentials?" first.
+
+**Other tabs**: Flows, Billing and Web channel open in the current app.
 
 **Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
+
+## My account
+
+**Account details**: account menu › My account → `/myaccount` shows the name, phone number and email, read-only.
+
+**Interface language**: pick हिंदी under "Glific's language" → Save → the UI changes language → switch back.
+
+**Change the password**: Send a code to my WhatsApp → the Code and New password fields appear → a short password
+→ Save → the password rules show → a wrong code → "Please enter a valid OTP" on the Code field → the right code
+and a strong password → Save → "Password updated successfully!" and the form closes. Cancel closes it too.
 
 ## Design system (Glific admins)
 
