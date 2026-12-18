@@ -12,7 +12,7 @@ page, then reload.
 localStorage.setItem(
   "glific.workspaces",
   JSON.stringify({
-    user: { name: "Asha Verma", email: "asha@protsahan.org", phone: "+91 98765 43210" },
+    user: { name: "Reviewer" },
     list: [
       {
         id: "w-protsahan",
