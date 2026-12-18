@@ -33,7 +33,7 @@ export function AttachmentFields({ media, dynamic, error, onChange }: Attachment
             value={media?.kind ?? ""}
             onValueChange={(value) => onChange({ kind: value as MediaKind, url: media?.url ?? "" }, dynamic)}
           >
-            <SelectTrigger id={kindId} aria-required className="w-full">
+            <SelectTrigger id={kindId} aria-required aria-invalid={Boolean(error) && !media} className="w-full">
               <SelectValue placeholder={t("interactiveMessages.form.pickType")} />
             </SelectTrigger>
             <SelectContent>

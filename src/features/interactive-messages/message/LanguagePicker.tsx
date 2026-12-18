@@ -37,7 +37,10 @@ export function LanguagePicker({ message, languages, value, onChange, onWrite }:
             >
               <span
                 aria-hidden="true"
-                className={cn("size-1.5 rounded-full", written ? "bg-current" : "border border-dashed border-current")}
+                className={cn(
+                  "size-1.5 rounded-full border border-current",
+                  language.id === value ? "bg-current" : !written && "border-dashed",
+                )}
               />
               {language.label}
               {written ? null : <span>· {t("interactiveMessages.message.notWritten")}</span>}

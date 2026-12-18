@@ -869,7 +869,6 @@
       "tagHint": "Tags help you find and filter messages later.",
       "save": "Save",
       "checkingLink": "Checking the link…",
-      "fixErrors": "Fix the marked fields to save",
       "created": "Interactive message created",
       "updated": "Interactive message saved",
       "saveFailed": "Couldn't save the message",
@@ -900,13 +899,23 @@
       "attachmentType": "Attachment type",
       "pickType": "Pick a type",
       "publicLink": "The link must be public.",
-      "pickTag": "Pick a tag"
+      "pickTag": "Pick a tag",
+      "gaps": "Still needs {{gaps}}. Each is marked below.",
+      "gap": {
+        "name": "a name",
+        "title": "a title in each language",
+        "body": "the message",
+        "buttons": "text for each reply button (20 characters at most)",
+        "list": "the list button's text, each section title and each option (24 characters at most)",
+        "attachment": "the attachment type and link",
+        "footer": "a shorter footer"
+      }
     },
     "errors": {
       "required": "Required",
-      "nameRequired": "Name is required",
+      "nameRequired": "Give it a name, so you can find it in the Library.",
       "titleRequired": "Title is required",
-      "bodyRequired": "Message content is required",
+      "bodyRequired": "Write the message people will see.",
       "max": "At most {{max}} characters",
       "uniqueButton": "Each button needs a different label",
       "uniqueOption": "Each option needs a different title",

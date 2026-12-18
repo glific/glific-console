@@ -85,6 +85,27 @@ export function validate(
   return errors;
 }
 
+export const GAPS = ["name", "title", "body", "buttons", "list", "attachment", "footer"] as const;
+export type Gap = (typeof GAPS)[number];
+
+/** What's still missing, in the form's order, for the summary at its top. */
+export function gapsOf(errors: FormErrors, baseLanguageId: string): Gap[] {
+  const found = new Set<Gap>();
+  for (const key of Object.keys(errors)) {
+    if (key === "media") {
+      found.add("attachment");
+      continue;
+    }
+    const [languageId, field] = key.split(".");
+    if (field === "title") found.add(languageId === baseLanguageId ? "name" : "title");
+    else if (field === "body") found.add("body");
+    else if (field === "buttons") found.add("buttons");
+    else if (field === "listButton" || field === "sections") found.add("list");
+    else if (field === "footer") found.add("footer");
+  }
+  return GAPS.filter((gap) => found.has(gap));
+}
+
 /**
  * The first language with an error, so saving can switch to it and show what's wrong. The attachment is shown on the
  * default language's tab only, so its error leads there.

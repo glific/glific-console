@@ -45,12 +45,17 @@ describe("MessageFormDialog", () => {
     await openForm("New interactive message");
     await userEvent.fill(field("Button 1"), "This label is far too long");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Name is required")).toBeVisible();
-    expect(screen.getByText("Message content is required")).toBeVisible();
+    expect(await screen.findByText("Give it a name, so you can find it in the Library.")).toBeVisible();
+    expect(screen.getByText(/^Still needs/)).toHaveTextContent(
+      "Still needs a name, the message, text for each reply button (20 characters at most). Each is marked below.",
+    );
+    // Focus goes to the first gap, not left on Save.
+    await expect.poll(() => document.activeElement).toBe(field("Name"));
+    expect(screen.getByText("Write the message people will see.")).toBeVisible();
     expect(screen.getByText("At most 20 characters")).toBeVisible();
     expect(screen.getByText("26/20")).toBeVisible();
     await userEvent.fill(field("Name"), "Now named");
-    await expect.poll(() => screen.queryByText("Name is required")).toBeNull();
+    await expect.poll(() => screen.queryByText("Give it a name, so you can find it in the Library.")).toBeNull();
   });
 
   it("formats the selected words the WhatsApp way", async () => {
@@ -125,7 +130,7 @@ describe("MessageFormDialog", () => {
     await userEvent.fill(field("Title"), "विषय");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     // Hindi is now started, so the rest of it is required.
-    expect((await screen.findAllByText("Fix the marked fields to save"))[0]).toBeVisible();
+    expect(await screen.findByText(/^Still needs/)).toBeVisible();
     expect(screen.getAllByText("Required").length).toBeGreaterThan(0);
   });
 
@@ -140,7 +145,7 @@ describe("MessageFormDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("This media URL is invalid")).toBeVisible();
     expect(screen.getByRole("tab", { name: /English/ })).toHaveAttribute("aria-selected", "true");
-    expect((await screen.findAllByText("Fix the marked fields to save"))[0]).toBeVisible();
+    expect(await screen.findByText(/^Still needs/)).toBeVisible();
   });
 
   it("asks a translation for a title only where it's sent", async () => {

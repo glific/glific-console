@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { UnsavedChangesGuard } from "@/components/form/UnsavedChangesGuard";
 import { Spinner } from "@/components/Spinner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -33,9 +34,10 @@ import { QuickReplyFields } from "./QuickReplyFields";
 import { ReferenceLanguage } from "./reference-language";
 import { TagField } from "./TagField";
 import { TypeChooser } from "./TypeChooser";
-import { type FormErrors, languageWithError, validate } from "./validate";
+import { type FormErrors, gapsOf, languageWithError, validate } from "./validate";
 
 const NAME_FIELD = "interactive-message-name";
+const GAPS_SUMMARY = "interactive-message-gaps";
 
 interface MessageEditorProps {
   /** Null for a new message. */
@@ -69,6 +71,8 @@ export function MessageEditor({
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  // Bumped by a Save that found gaps, to take focus to the first one once its tab shows.
+  const [gapsFound, setGapsFound] = useState(0);
   // The Optional section's parts start open when there's something in them.
   const [parts, setParts] = useState(() => ({
     footer: Object.values(initial.texts).some((text) => text.footer),
@@ -101,6 +105,13 @@ export function MessageEditor({
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  useEffect(() => {
+    if (gapsFound === 0) return;
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    const first = dialog?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? document.getElementById(GAPS_SUMMARY);
+    first?.focus();
+  }, [gapsFound]);
+
   // Leaving waits for the render after saving, so the unsaved-changes guard sees the form as saved.
   useEffect(() => {
     // Replaces the form in history, so Back after saving doesn't reopen a blank New form.
@@ -116,7 +127,7 @@ export function MessageEditor({
     if (Object.keys(found).length > 0) {
       const at = languageWithError(found, baseLanguageId);
       if (at) setLanguageId(at);
-      toast.error(t("interactiveMessages.form.fixErrors"));
+      setGapsFound((count) => count + 1);
       return;
     }
     if (form.type === "QUICK_REPLY" && form.media && !form.dynamicMedia) {
@@ -127,7 +138,7 @@ export function MessageEditor({
         // The attachment is on the default language's tab; show it there, and say why nothing saved.
         setLanguageId(baseLanguageId);
         setMediaError(check.message ?? t("interactiveMessages.errors.mediaInvalid"));
-        toast.error(t("interactiveMessages.form.fixErrors"));
+        setGapsFound((count) => count + 1);
         return;
       }
     }
@@ -143,6 +154,7 @@ export function MessageEditor({
   };
 
   const busy = checking || save.isPending;
+  const gaps = gapsOf(shownErrors, baseLanguageId);
   const withErrors = new Set(
     Object.keys(shownErrors).flatMap((key) => (key === "media" ? [] : [key.split(".")[0] ?? ""])),
   );
@@ -192,6 +204,15 @@ export function MessageEditor({
             <div className="flex flex-wrap items-start gap-section px-6 py-5">
               <ReferenceLanguage.Provider value={languageName(baseLanguageId)}>
                 <div className="flex max-w-2xl min-w-72 flex-1 flex-col gap-section">
+                  {gaps.length > 0 ? (
+                    <Alert id={GAPS_SUMMARY} tabIndex={-1} variant="destructive" className="scroll-mt-6">
+                      <AlertDescription>
+                        {t("interactiveMessages.form.gaps", {
+                          gaps: gaps.map((gap) => t(`interactiveMessages.form.gap.${gap}`)).join(", "),
+                        })}
+                      </AlertDescription>
+                    </Alert>
+                  ) : null}
                   <p className="text-body-sm text-muted-foreground">
                     <span aria-hidden="true" className="text-destructive">
                       *{" "}

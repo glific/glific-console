@@ -7,7 +7,7 @@ export function PreviewPlaceholder({ type }: { type: MessageType }) {
   const action =
     type === "LOCATION_REQUEST_MESSAGE" ? t("whatsapp.sendLocation") : t("interactiveMessages.preview.button");
   return (
-    <div aria-hidden="true" className="flex w-full max-w-64 flex-col gap-1 self-start text-muted-foreground">
+    <div aria-hidden="true" className="flex w-full max-w-64 flex-col gap-1 self-start text-muted-foreground/60">
       <div className="flex flex-col gap-1 rounded-xl rounded-tl-sm bg-chat-inbound px-2.5 pt-2 pb-1.5 text-body-sm shadow-xs">
         {type === "LOCATION_REQUEST_MESSAGE" ? null : <span>{t("interactiveMessages.preview.header")}</span>}
         <span>{t("interactiveMessages.preview.body")}</span>
