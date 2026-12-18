@@ -14,7 +14,8 @@ const pages = [
 for (const { path, heading } of pages) {
   test(`${path} has no axe violations`, async ({ page, checkA11y }) => {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    // The first load of each page waits on the real backend, which is slow while CI is cold.
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible({ timeout: 15_000 });
     if (path === "/contacts") await expect(page.getByRole("table")).toBeVisible();
     if (path === "/settings/organization") {
       await expect(page.getByRole("textbox", { name: "Organisation name" })).not.toHaveValue("");
@@ -25,7 +26,7 @@ for (const { path, heading } of pages) {
 
 test("the new interactive message dialog has no axe violations", async ({ page, checkA11y }) => {
   await page.goto("/interactive-message/add");
-  await expect(page.getByRole("dialog", { name: "New interactive message" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "New interactive message" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("textbox", { name: /^Name/ })).toBeFocused();
   await checkA11y();
 });
