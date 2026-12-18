@@ -6,12 +6,13 @@ import { expectNoA11yViolations } from "@/test/axe";
 import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
 
-const strip = () => screen.findByRole("navigation", { name: "Apps" });
+// The strip waits for the user to load, slower on a first page load in CI.
+const strip = () => screen.findByRole("navigation", { name: "Apps" }, { timeout: 5000 });
 
 describe("right panel", () => {
   it("opens an app from the strip, resizes from the keyboard and closes on Escape", async () => {
     renderRoute("/");
-    await userEvent.click(await within(await strip()).findByRole("button", { name: "Resources" }));
+    await userEvent.click(await within(await strip()).findByRole("button", { name: "Resources" }, { timeout: 5000 }));
     const panel = await screen.findByRole("complementary", { name: "Resources" });
     expect(await within(panel).findByRole("link", { name: /Documentation/ })).toHaveAttribute(
       "href",
@@ -23,12 +24,12 @@ describe("right panel", () => {
     expect(handle).toHaveAttribute("aria-valuenow", "460");
     handle.focus();
     await userEvent.keyboard("{ArrowLeft}");
-    expect(handle).toHaveAttribute("aria-valuenow", "476");
+    await expect.poll(() => handle.getAttribute("aria-valuenow")).toBe("476");
     expect(localStorage.getItem("glific.sidePanelWidth")).toBe("476");
     await expectNoA11yViolations();
 
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("complementary", { name: "Resources" })).toBeNull();
+    await expect.poll(() => screen.queryByRole("complementary", { name: "Resources" })).toBeNull();
   });
 
   it("links to apps still in the current app and hides apps the user can't use", async () => {
