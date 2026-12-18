@@ -81,15 +81,23 @@ export function MessageEditor({
   const text = isBase ? shape : alignText(form.texts[languageId], shape);
   const reference = isBase ? null : shape;
   const shownErrors: FormErrors = {
-    ...(showErrors ? validate(form, baseLanguageId, t) : {}),
+    ...(showErrors ? validate(form, baseLanguageId, t, { attachmentAdded: parts.attachment }) : {}),
     ...(mediaError ? { media: mediaError } : {}),
   };
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
   const prefix = languageId;
 
-  // After the dialog has placed focus on its first control, so the person starts at the name.
+  // After the dialog has placed focus on its first control. Opened on a translation, start at that language's first
+  // field, so typing doesn't rename the message.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only where the form opens.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => document.getElementById(NAME_FIELD)?.focus());
+    const frame = requestAnimationFrame(() => {
+      const first =
+        startLanguageId === baseLanguageId
+          ? document.getElementById(NAME_FIELD)
+          : document.querySelector<HTMLElement>('[role="tabpanel"][data-state="active"] :is(input, textarea)');
+      first?.focus();
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -103,7 +111,7 @@ export function MessageEditor({
     setForm((current) => ({ ...current, texts: { ...current.texts, [languageId]: next } }));
 
   const submit = async () => {
-    const found = validate(form, baseLanguageId, t);
+    const found = validate(form, baseLanguageId, t, { attachmentAdded: parts.attachment });
     setShowErrors(true);
     if (Object.keys(found).length > 0) {
       const at = languageWithError(found, baseLanguageId);
@@ -280,85 +288,94 @@ export function MessageEditor({
                         />
                       ) : null}
                     </section>
-                    <section className="flex flex-col gap-section border-t pt-section">
-                      <h3 className="text-subheading">{t("interactiveMessages.form.optionalSection")}</h3>
-                      {quickReply && parts.footer ? (
-                        <OptionalPart
-                          title={t("interactiveMessages.form.footer")}
-                          onRemove={() => {
-                            setParts((current) => ({ ...current, footer: false }));
-                            setForm((current) => ({
-                              ...current,
-                              texts: Object.fromEntries(
-                                Object.entries(current.texts).map(([id, value]) => [id, { ...value, footer: "" }]),
-                              ),
-                            }));
-                          }}
-                        >
-                          <MessageField
-                            label={languageName(languageId)}
-                            placeholder={t("interactiveMessages.form.footerPlaceholder")}
-                            value={text.footer}
-                            onChange={(footer) => setText({ ...text, footer })}
-                            limit={LIMITS.footer}
-                            reference={reference?.footer}
-                            error={shownErrors[`${prefix}.footer`]}
-                          />
-                        </OptionalPart>
-                      ) : null}
-                      {quickReply && parts.attachment ? (
-                        <OptionalPart
-                          title={t("interactiveMessages.form.attachment")}
-                          onRemove={() => {
-                            setParts((current) => ({ ...current, attachment: false }));
-                            setMediaError(null);
-                            setForm((current) => ({ ...current, media: null, dynamicMedia: false }));
-                          }}
-                        >
-                          <AttachmentFields
-                            media={form.media}
-                            dynamic={form.dynamicMedia}
-                            error={shownErrors.media}
-                            onChange={(media, dynamicMedia) => {
+                    {isBase || (quickReply && parts.footer) ? (
+                      <section className="flex flex-col gap-section border-t pt-section">
+                        <h3 className="text-subheading">{t("interactiveMessages.form.optionalSection")}</h3>
+                        {quickReply && parts.footer ? (
+                          <OptionalPart
+                            title={t("interactiveMessages.form.footer")}
+                            onRemove={
+                              isBase
+                                ? () => {
+                                    setParts((current) => ({ ...current, footer: false }));
+                                    setForm((current) => ({
+                                      ...current,
+                                      texts: Object.fromEntries(
+                                        Object.entries(current.texts).map(([id, value]) => [
+                                          id,
+                                          { ...value, footer: "" },
+                                        ]),
+                                      ),
+                                    }));
+                                  }
+                                : undefined
+                            }
+                          >
+                            <MessageField
+                              label={languageName(languageId)}
+                              placeholder={t("interactiveMessages.form.footerPlaceholder")}
+                              value={text.footer}
+                              onChange={(footer) => setText({ ...text, footer })}
+                              limit={LIMITS.footer}
+                              reference={reference?.footer}
+                              error={shownErrors[`${prefix}.footer`]}
+                            />
+                          </OptionalPart>
+                        ) : null}
+                        {isBase && quickReply && parts.attachment ? (
+                          <OptionalPart
+                            title={t("interactiveMessages.form.attachment")}
+                            onRemove={() => {
+                              setParts((current) => ({ ...current, attachment: false }));
                               setMediaError(null);
-                              setForm((current) => ({ ...current, media, dynamicMedia }));
+                              setForm((current) => ({ ...current, media: null, dynamicMedia: false }));
                             }}
-                          />
-                        </OptionalPart>
-                      ) : null}
-                      {parts.tag ? (
-                        <OptionalPart
-                          title={t("interactiveMessages.form.tag")}
-                          onRemove={() => {
-                            setParts((current) => ({ ...current, tag: false }));
-                            setForm((current) => ({ ...current, tagId: null }));
-                          }}
-                        >
-                          <TagField
-                            value={form.tagId}
-                            onChange={(tagId) => setForm((current) => ({ ...current, tagId }))}
-                          />
-                        </OptionalPart>
-                      ) : null}
-                      {canAdd.footer || canAdd.attachment || canAdd.tag ? (
-                        <div className="flex flex-wrap gap-inline">
-                          {(["footer", "attachment", "tag"] as const)
-                            .filter((part) => canAdd[part])
-                            .map((part) => (
-                              <Button
-                                key={part}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setParts((current) => ({ ...current, [part]: true }))}
-                              >
-                                <PlusIcon aria-hidden="true" />
-                                {t(`interactiveMessages.form.add.${part}`)}
-                              </Button>
-                            ))}
-                        </div>
-                      ) : null}
-                    </section>
+                          >
+                            <AttachmentFields
+                              media={form.media}
+                              dynamic={form.dynamicMedia}
+                              error={shownErrors.media}
+                              onChange={(media, dynamicMedia) => {
+                                setMediaError(null);
+                                setForm((current) => ({ ...current, media, dynamicMedia }));
+                              }}
+                            />
+                          </OptionalPart>
+                        ) : null}
+                        {isBase && parts.tag ? (
+                          <OptionalPart
+                            title={t("interactiveMessages.form.tag")}
+                            onRemove={() => {
+                              setParts((current) => ({ ...current, tag: false }));
+                              setForm((current) => ({ ...current, tagId: null }));
+                            }}
+                          >
+                            <TagField
+                              value={form.tagId}
+                              onChange={(tagId) => setForm((current) => ({ ...current, tagId }))}
+                            />
+                          </OptionalPart>
+                        ) : null}
+                        {isBase && (canAdd.footer || canAdd.attachment || canAdd.tag) ? (
+                          <div className="flex flex-wrap gap-inline">
+                            {(["footer", "attachment", "tag"] as const)
+                              .filter((part) => canAdd[part])
+                              .map((part) => (
+                                <Button
+                                  key={part}
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setParts((current) => ({ ...current, [part]: true }))}
+                                >
+                                  <PlusIcon aria-hidden="true" />
+                                  {t(`interactiveMessages.form.add.${part}`)}
+                                </Button>
+                              ))}
+                          </div>
+                        ) : null}
+                      </section>
+                    ) : null}
                   </LanguageTabs>
                 </div>
               </ReferenceLanguage.Provider>

@@ -16,7 +16,12 @@ export type FormErrors = Record<string, string>;
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 /** The current app's rules, for every language that's saved. */
-export function validate(form: MessageForm, baseLanguageId: string, t: TFunction): FormErrors {
+export function validate(
+  form: MessageForm,
+  baseLanguageId: string,
+  t: TFunction,
+  { attachmentAdded = false }: { attachmentAdded?: boolean } = {},
+): FormErrors {
   const errors: FormErrors = {};
   const shape = form.texts[baseLanguageId];
   const set = (key: string, message: string) => {
@@ -32,7 +37,8 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
     const text: LanguageText = languageId === baseLanguageId || !shape ? own : alignText(own, shape);
     const at = (field: string) => `${languageId}.${field}`;
     if (languageId === baseLanguageId || translatedTitleSent(form)) {
-      if (!text.title.trim()) set(at("title"), t("interactiveMessages.errors.titleRequired"));
+      const required = languageId === baseLanguageId ? "nameRequired" : "titleRequired";
+      if (!text.title.trim()) set(at("title"), t(`interactiveMessages.errors.${required}`));
       max(at("title"), text.title, LIMITS.title);
     }
     if (!text.body.trim() && !bodyOptional(form)) set(at("body"), t("interactiveMessages.errors.bodyRequired"));
@@ -72,6 +78,9 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
 
   if (form.type === "QUICK_REPLY" && form.media && !form.media.url.trim()) {
     set("media", t("interactiveMessages.errors.mediaUrl"));
+  }
+  if (form.type === "QUICK_REPLY" && attachmentAdded && !form.media) {
+    set("media", t("interactiveMessages.errors.mediaMissing"));
   }
   return errors;
 }

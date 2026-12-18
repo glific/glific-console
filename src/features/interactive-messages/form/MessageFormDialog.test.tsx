@@ -45,12 +45,12 @@ describe("MessageFormDialog", () => {
     await openForm("New interactive message");
     await userEvent.fill(field("Button 1"), "This label is far too long");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Title is required")).toBeVisible();
+    expect(await screen.findByText("Name is required")).toBeVisible();
     expect(screen.getByText("Message content is required")).toBeVisible();
     expect(screen.getByText("At most 20 characters")).toBeVisible();
     expect(screen.getByText("26/20")).toBeVisible();
     await userEvent.fill(field("Name"), "Now named");
-    await expect.poll(() => screen.queryByText("Title is required")).toBeNull();
+    await expect.poll(() => screen.queryByText("Name is required")).toBeNull();
   });
 
   it("formats the selected words the WhatsApp way", async () => {
@@ -70,9 +70,29 @@ describe("MessageFormDialog", () => {
     await userEvent.click(within(optional()).getByRole("button", { name: "Add a footer" }));
     await userEvent.fill(field("English"), "Reply any time");
     expect(within(preview()).getByText("Reply any time")).toBeVisible();
+    // A translation only translates the footer; what the message is made of changes on the default tab.
+    await userEvent.click(screen.getByRole("tab", { name: /हिंदी/ }));
+    expect(field("हिंदी")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Remove the Footer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add an attachment" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add a tag" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: /English/ }));
     await userEvent.click(screen.getByRole("button", { name: "Remove the Footer" }));
     expect(within(preview()).queryByText("Reply any time")).toBeNull();
     expect(within(optional()).getByRole("button", { name: "Add a footer" })).toBeVisible();
+  });
+
+  it("doesn't save an added attachment left empty", async () => {
+    renderRoute("/interactive-message/add");
+    await openForm("New interactive message");
+    await userEvent.fill(field("Name"), "Follow up");
+    await userEvent.fill(field("Message text"), "Did the visit go well?");
+    await userEvent.fill(field("Button 1"), "Yes");
+    await userEvent.click(screen.getByRole("button", { name: "Add an attachment" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Pick a type and add a link, or remove the attachment")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Remove the Attachment" }));
+    await expect.poll(() => screen.queryByText("Pick a type and add a link, or remove the attachment")).toBeNull();
   });
 
   it("builds a list in sections, up to 10 options", async () => {
@@ -94,6 +114,8 @@ describe("MessageFormDialog", () => {
     renderRoute("/interactive-message/2/edit?language=2");
     expect(await openForm("Edit “Topics”")).toBeVisible();
     expect(screen.getByRole("tab", { name: /हिंदी/ })).toHaveAttribute("aria-selected", "true");
+    // Typing starts in the translation, not in the message's name.
+    await expect.poll(() => document.activeElement).toBe(field("Title"));
     // The default language's text, shown above the Hindi box to translate from.
     const body = field("Message text");
     const reference = document.getElementById(body.getAttribute("aria-describedby")?.split(" ")[0] ?? "");

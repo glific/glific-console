@@ -131,7 +131,7 @@ export function createRoutes(): RouteObject[] {
                               .InteractiveMessagesPage,
                           }),
                           children: [
-                            { index: true },
+                            { index: true, element: null },
                             {
                               path: "add",
                               lazy: async () => ({
@@ -148,7 +148,7 @@ export function createRoutes(): RouteObject[] {
                               .InteractiveMessagePage,
                           }),
                           children: [
-                            { index: true },
+                            { index: true, element: null },
                             {
                               path: "edit",
                               lazy: async () => ({

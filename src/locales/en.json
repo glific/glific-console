@@ -904,6 +904,7 @@
     },
     "errors": {
       "required": "Required",
+      "nameRequired": "Name is required",
       "titleRequired": "Title is required",
       "bodyRequired": "Message content is required",
       "max": "At most {{max}} characters",
@@ -911,6 +912,7 @@
       "uniqueOption": "Each option needs a different title",
       "noEmoji": "Emojis aren't allowed in option titles",
       "mediaUrl": "Add the attachment's link",
+      "mediaMissing": "Pick a type and add a link, or remove the attachment",
       "mediaInvalid": "This link doesn't open as that kind of file"
     },
     "about": "About interactive messages"
