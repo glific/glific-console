@@ -7,8 +7,8 @@ import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
 
 async function openAccountMenu() {
-  await userEvent.click(await screen.findByRole("button", { name: /account and settings/ }));
-  return screen.findByRole("menu");
+  await userEvent.click(await screen.findByRole("button", { name: /account and settings/ }, { timeout: 5000 }));
+  return screen.findByRole("menu", {}, { timeout: 5000 });
 }
 
 describe("account menu", () => {

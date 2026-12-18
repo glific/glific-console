@@ -1,11 +1,17 @@
-import { CopyPlusIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { ChevronRightIcon, CopyPlusIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Outlet, useNavigate, useParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
-import { PageHeader } from "@/components/PageHeader";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { useInteractiveMessage, useMessageLanguages } from "../api";
 import { DeleteMessageDialog } from "../DeleteMessageDialog";
 import { PhonePreview } from "../PhonePreview";
@@ -14,6 +20,7 @@ import { useDuplicate } from "../use-duplicate";
 import { LanguagePicker } from "./LanguagePicker";
 import { ListOptions } from "./ListOptions";
 import { MessageDetail } from "./MessageDetail";
+import { MessageStepper } from "./MessageStepper";
 
 /** A message as the contact sees it, in each language it's written in, with what it is and what to do with it. */
 export function InteractiveMessagePage() {
@@ -25,6 +32,7 @@ export function InteractiveMessagePage() {
   const duplicate = useDuplicate();
   const [deleting, setDeleting] = useState<HTMLElement | null>(null);
   const [languageId, setLanguageId] = useState<string | null>(null);
+  const more = useRef<HTMLButtonElement>(null);
 
   if (message.isError || languages.isError) {
     return (
@@ -64,30 +72,46 @@ export function InteractiveMessagePage() {
 
   return (
     <div className="flex flex-col gap-section">
-      <PageHeader
-        breadcrumbs={[
-          { label: t("interactiveMessages.title"), destination: { to: "/interactive-message", end: true } },
-        ]}
-        title={current.label}
-        actions={
-          <>
-            <Button variant="outline" onClick={(event) => setDeleting(event.currentTarget)}>
-              <Trash2Icon aria-hidden="true" />
-              {t("interactiveMessages.delete.action")}
-            </Button>
-            <Button variant="outline" disabled={duplicate.isPending} onClick={() => duplicate.run(current)}>
-              <CopyPlusIcon aria-hidden="true" />
-              {t("interactiveMessages.duplicate.action")}
-            </Button>
-            <Button asChild>
-              <Link to={`/interactive-message/${current.id}/edit`}>
-                <PencilIcon aria-hidden="true" />
-                {t("interactiveMessages.edit")}
-              </Link>
-            </Button>
-          </>
-        }
-      />
+      <header className="flex flex-wrap items-center justify-between gap-stack">
+        <div className="flex min-w-0 items-center gap-2">
+          <nav aria-label={t("breadcrumb.label")}>
+            <Link to="/interactive-message" className="text-title text-muted-foreground hover:text-foreground">
+              {t("interactiveMessages.title")}
+            </Link>
+          </nav>
+          <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          <h1 className="truncate text-title">{current.label}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-inline">
+          <MessageStepper messageId={current.id} />
+          <Button variant="secondary" disabled={duplicate.isPending} onClick={() => duplicate.run(current)}>
+            <CopyPlusIcon aria-hidden="true" />
+            {t("interactiveMessages.duplicate.action")}
+          </Button>
+          <Button asChild>
+            <Link to={`/interactive-message/${current.id}/edit`}>
+              <PencilIcon aria-hidden="true" />
+              {t("interactiveMessages.edit")}
+            </Link>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                ref={more}
+                icon={EllipsisIcon}
+                label={t("interactiveMessages.message.more")}
+                tooltip={false}
+              />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(more.current)}>
+                <Trash2Icon aria-hidden="true" />
+                {t("interactiveMessages.delete.action")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
       <div className="flex flex-wrap items-start gap-section">
         <dl className="flex min-w-72 max-w-xl flex-1 flex-col">
           <MessageDetail label={t("interactiveMessages.columns.type")}>
@@ -111,7 +135,11 @@ export function InteractiveMessagePage() {
             />
           </MessageDetail>
         </dl>
-        {content ? <PhonePreview content={content} showHeader={current.sendWithTitle} /> : null}
+        {content ? (
+          <div className="sticky top-0 mx-auto">
+            <PhonePreview content={content} showHeader={current.sendWithTitle} phoneClassName="h-160" />
+          </div>
+        ) : null}
       </div>
       <DeleteMessageDialog
         message={deleting ? current : null}
@@ -119,6 +147,7 @@ export function InteractiveMessagePage() {
         onClose={() => setDeleting(null)}
         onDeleted={() => navigate("/interactive-message", { replace: true })}
       />
+      <Outlet />
     </div>
   );
 }

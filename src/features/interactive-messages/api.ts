@@ -10,6 +10,8 @@ import type {
   DeleteInteractiveMessageMutationVariables,
   InteractiveLanguagesQuery,
   InteractiveLanguagesQueryVariables,
+  InteractiveMessageOrderQuery,
+  InteractiveMessageOrderQueryVariables,
   InteractiveMessageQuery,
   InteractiveMessageQueryVariables,
   InteractiveMessagesQuery,
@@ -38,6 +40,14 @@ const messagesQuery = graphql<InteractiveMessagesQuery, InteractiveMessagesQuery
       }
     }
     countInteractiveTemplates(filter: $filter)
+  }
+`);
+
+const messageOrderQuery = graphql<InteractiveMessageOrderQuery, InteractiveMessageOrderQueryVariables>(`
+  query InteractiveMessageOrder {
+    interactiveTemplates(filter: {}, opts: { order: ASC, orderWith: "label" }) {
+      id
+    }
   }
 `);
 
@@ -74,6 +84,7 @@ const languagesQuery = graphql<InteractiveLanguagesQuery, InteractiveLanguagesQu
           activeLanguages {
             id
             label
+            labelLocale
             locale
           }
         }
@@ -223,6 +234,15 @@ export function useInteractiveMessages(params: MessagesParams, enabled = true) {
   });
 }
 
+/** Every message's ID in the list's order, to step from one message's page to the next. */
+export function useMessageOrder() {
+  return useQuery({
+    queryKey: [...messageKeys.lists(), "order"] as const,
+    queryFn: async () =>
+      ((await request(messageOrderQuery)).interactiveTemplates ?? []).flatMap((m) => (m?.id ? [m.id] : [])),
+  });
+}
+
 export function useInteractiveMessage(id: string | undefined) {
   return useQuery({
     queryKey: messageKeys.detail(id ?? ""),
@@ -236,6 +256,7 @@ export function useInteractiveMessage(id: string | undefined) {
 
 export interface Language {
   id: string;
+  /** Its name in its own script (हिंदी), as people pick it; the English name when the backend has none. */
   label: string;
   locale: string;
 }
@@ -248,7 +269,7 @@ export function useMessageLanguages() {
       const organization = (await request(languagesQuery)).currentUser?.user?.organization;
       const defaultId = organization?.defaultLanguage?.id ?? null;
       const languages = (organization?.activeLanguages ?? []).flatMap((l) =>
-        l?.id ? [{ id: l.id, label: l.label ?? l.id, locale: l.locale ?? "" }] : [],
+        l?.id ? [{ id: l.id, label: l.labelLocale || l.label || l.id, locale: l.locale ?? "" }] : [],
       );
       return {
         defaultId,

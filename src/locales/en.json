@@ -287,7 +287,8 @@
     "businessAccount": "Business account",
     "listButton": "View options",
     "sendLocation": "Send location",
-    "templateFooter": "Template"
+    "templateFooter": "Template",
+    "typeMessage": "Type a message"
   },
   "ai": {
     "name": "Glific AI",
@@ -792,13 +793,23 @@
       "options": "Options",
       "tag": "Tag",
       "previewIn": "Preview in",
-      "notWrittenFallback": "Not written in {{language}} yet: contacts get the default language.",
+      "notWrittenFallback": "Contacts who use {{language}} get the default language until it's written.",
       "write": "Write it",
-      "notFoundDescription": "It may have been deleted, or the link is wrong."
+      "notFoundDescription": "It may have been deleted, or the link is wrong.",
+      "position": "{{position}} of {{total}}",
+      "previous": "Previous message",
+      "next": "Next message",
+      "more": "More actions",
+      "notWritten": "not written"
     },
     "preview": {
       "business": "Your organisation",
-      "showListOpen": "Show the list open"
+      "showListOpen": "Show the list opened",
+      "header": "Header",
+      "body": "Body text",
+      "footer": "Footer",
+      "button": "Button",
+      "caption": "What the contact sees"
     },
     "delete": {
       "action": "Delete",
@@ -816,24 +827,23 @@
     },
     "form": {
       "newTitle": "New interactive message",
-      "editTitle": "Edit {{name}}",
+      "editTitle": "Edit “{{name}}”",
       "type": "Message type",
       "typeHints": {
         "QUICK_REPLY": "Up to 3 buttons to tap",
-        "LIST": "A button that opens up to 10 options",
-        "LOCATION_REQUEST_MESSAGE": "Asks the contact to share where they are"
+        "LIST": "One button opens up to 10 options",
+        "LOCATION_REQUEST_MESSAGE": "Asks them to share a pin"
       },
       "languages": "Language",
       "hasErrors": "has errors",
       "title": "Title",
-      "titleHint": "Its name in the Library, and its title when it's sent with one.",
-      "sendWithTitle": "Show the title in the message",
-      "body": "Message",
+      "sendWithTitle": "Also show it as a title above the message",
+      "body": "Message text",
       "optional": " (optional)",
       "count": "{{length}}/{{limit}}",
-      "buttons": "Buttons",
+      "buttons": "Reply buttons",
       "button": "Button {{number}}",
-      "addButton": "Add a button",
+      "addButton": "Add a reply button",
       "removeButton": "Remove button {{number}}",
       "footer": "Footer",
       "listButton": "List button",
@@ -847,36 +857,74 @@
       "addOption": "Add an option",
       "removeOption": "Remove option {{number}}",
       "attachment": "Attachment",
-      "noAttachment": "No attachment",
       "attachmentKinds": {
-        "image": "Image link",
-        "video": "Video link",
-        "document": "Document link"
+        "image": "Image",
+        "video": "Video",
+        "document": "Document"
       },
-      "attachmentUrl": "Attachment link",
+      "attachmentUrl": "Attachment URL",
       "dynamic": "The link uses contact variables",
       "dynamicHint": "A link with variables can't be checked in advance: make sure it opens for every contact.",
       "tag": "Tag",
-      "noTag": "No tag",
-      "tagHint": "Groups your interactive messages, and search finds them by it.",
+      "tagHint": "Tags help you find and filter messages later.",
       "save": "Save",
       "checkingLink": "Checking the link…",
-      "fixErrors": "Fix the marked fields to save",
       "created": "Interactive message created",
       "updated": "Interactive message saved",
-      "saveFailed": "Couldn't save the message"
+      "saveFailed": "Couldn't save the message",
+      "requiredNote": "Needed to save. Everything marked Optional can be left out.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Pick a district",
+      "nameHint": "Names it in the Library, and is its title when it's shown above the message.",
+      "translatingHint": "The same message as {{language}}: its buttons and rows are set there. Here only the words change.",
+      "messageSection": "Message",
+      "bodyPlaceholder": "Write the message in {{language}}.",
+      "notWrittenYet": "Not written yet",
+      "formatting": {
+        "label": "Formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "strikethrough": "Strikethrough"
+      },
+      "buttonsHint": " · {{count}} of {{max}} · up to {{limit}} characters each",
+      "optionalSection": "Optional",
+      "add": {
+        "footer": "Add a footer",
+        "attachment": "Add an attachment",
+        "tag": "Add a tag"
+      },
+      "removeShort": "Remove",
+      "remove": "Remove the {{part}}",
+      "footerPlaceholder": "A short line under the message",
+      "attachmentType": "Attachment type",
+      "pickType": "Pick a type",
+      "publicLink": "The link must be public.",
+      "pickTag": "Pick a tag",
+      "gaps": "Still needs {{gaps}}. Each is marked below.",
+      "gap": {
+        "name": "a name",
+        "title": "a title in each language",
+        "body": "the message",
+        "buttons": "text for each reply button (20 characters at most)",
+        "list": "the list button's text, each section title and each option (24 characters at most)",
+        "attachment": "the attachment type and link",
+        "footer": "a shorter footer"
+      }
     },
     "errors": {
       "required": "Required",
+      "nameRequired": "Give it a name, so you can find it in the Library.",
       "titleRequired": "Title is required",
-      "bodyRequired": "Message content is required",
+      "bodyRequired": "Write the message people will see.",
       "max": "At most {{max}} characters",
       "uniqueButton": "Each button needs a different label",
       "uniqueOption": "Each option needs a different title",
       "noEmoji": "Emojis aren't allowed in option titles",
       "mediaUrl": "Add the attachment's link",
+      "mediaMissing": "Pick a type and add a link, or remove the attachment",
       "mediaInvalid": "This link doesn't open as that kind of file"
-    }
+    },
+    "about": "About interactive messages"
   },
   "settings": {
     "title": "Settings",

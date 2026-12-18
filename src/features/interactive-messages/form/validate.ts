@@ -16,7 +16,12 @@ export type FormErrors = Record<string, string>;
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 /** The current app's rules, for every language that's saved. */
-export function validate(form: MessageForm, baseLanguageId: string, t: TFunction): FormErrors {
+export function validate(
+  form: MessageForm,
+  baseLanguageId: string,
+  t: TFunction,
+  { attachmentAdded = false }: { attachmentAdded?: boolean } = {},
+): FormErrors {
   const errors: FormErrors = {};
   const shape = form.texts[baseLanguageId];
   const set = (key: string, message: string) => {
@@ -32,10 +37,12 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
     const text: LanguageText = languageId === baseLanguageId || !shape ? own : alignText(own, shape);
     const at = (field: string) => `${languageId}.${field}`;
     if (languageId === baseLanguageId || translatedTitleSent(form)) {
-      if (!text.title.trim()) set(at("title"), t("interactiveMessages.errors.titleRequired"));
+      const required = languageId === baseLanguageId ? "nameRequired" : "titleRequired";
+      if (!text.title.trim()) set(at("title"), t(`interactiveMessages.errors.${required}`));
       max(at("title"), text.title, LIMITS.title);
     }
     if (!text.body.trim() && !bodyOptional(form)) set(at("body"), t("interactiveMessages.errors.bodyRequired"));
+    max(at("body"), text.body, LIMITS.body);
 
     if (form.type === "QUICK_REPLY") {
       max(at("footer"), text.footer, LIMITS.footer);
@@ -72,7 +79,31 @@ export function validate(form: MessageForm, baseLanguageId: string, t: TFunction
   if (form.type === "QUICK_REPLY" && form.media && !form.media.url.trim()) {
     set("media", t("interactiveMessages.errors.mediaUrl"));
   }
+  if (form.type === "QUICK_REPLY" && attachmentAdded && !form.media) {
+    set("media", t("interactiveMessages.errors.mediaMissing"));
+  }
   return errors;
+}
+
+export const GAPS = ["name", "title", "body", "buttons", "list", "attachment", "footer"] as const;
+export type Gap = (typeof GAPS)[number];
+
+/** What's still missing, in the form's order, for the summary at its top. */
+export function gapsOf(errors: FormErrors, baseLanguageId: string): Gap[] {
+  const found = new Set<Gap>();
+  for (const key of Object.keys(errors)) {
+    if (key === "media") {
+      found.add("attachment");
+      continue;
+    }
+    const [languageId, field] = key.split(".");
+    if (field === "title") found.add(languageId === baseLanguageId ? "name" : "title");
+    else if (field === "body") found.add("body");
+    else if (field === "buttons") found.add("buttons");
+    else if (field === "listButton" || field === "sections") found.add("list");
+    else if (field === "footer") found.add("footer");
+  }
+  return GAPS.filter((gap) => found.has(gap));
 }
 
 /**
