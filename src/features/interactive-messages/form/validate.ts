@@ -37,13 +37,36 @@ export function gapsOf(form: MessageForm, baseLanguageId: string, t: TFunction, 
     else if (field === "title" && languageId === baseLanguageId) found.add(reason === "max" ? "shorterName" : "name");
     else if (field === "title") found.add(reason === "max" ? "shorterTitle" : "title");
     else if (field === "body") found.add(reason === "max" ? "shorterBody" : "body");
-    else if (field === "buttons") found.add(reason === "unique" ? "uniqueButtons" : "buttons");
-    else if (field === "listButton" || field === "sections") {
-      found.add(reason === "unique" ? "uniqueOptions" : reason === "emoji" ? "noEmoji" : "list");
-    } else if (field === "footer") found.add("footer");
+    else if (field === "buttons") {
+      found.add(reason === "unique" ? "uniqueButtons" : reason === "max" ? "shorterButtons" : "buttons");
+    } else if (field === "listButton") found.add(reason === "max" ? "shorterListButton" : "list");
+    else if (field === "sections") found.add(listGap(key, reason));
+    else if (field === "footer") found.add("footer");
   }
   return GAPS.filter((gap) => found.has(gap));
 }
+
+/** `<languageId>.sections.<s>.title` or `<languageId>.sections.<s>.options.<o>.(title|description)`. */
+function listGap(key: string, reason: Reason): Gap {
+  if (reason === "unique") return "uniqueOptions";
+  if (reason === "emoji") return "noEmoji";
+  if (reason !== "max") return "list";
+  if (key.endsWith(".description")) return "shorterDescriptions";
+  return key.includes(".options.") ? "shorterOptions" : "shorterSectionTitles";
+}
+
+/** The limit a gap's words name, kept in step with the fields' own. */
+export const GAP_LIMITS: Partial<Record<Gap, number>> = {
+  shorterName: LIMITS.title,
+  shorterTitle: LIMITS.title,
+  shorterBody: LIMITS.body,
+  shorterButtons: LIMITS.button,
+  shorterListButton: LIMITS.listButton,
+  shorterSectionTitles: LIMITS.sectionTitle,
+  shorterOptions: LIMITS.optionTitle,
+  shorterDescriptions: LIMITS.optionDescription,
+  footer: LIMITS.footer,
+};
 
 export const GAPS = [
   "name",
@@ -53,8 +76,13 @@ export const GAPS = [
   "body",
   "shorterBody",
   "buttons",
+  "shorterButtons",
   "uniqueButtons",
   "list",
+  "shorterListButton",
+  "shorterSectionTitles",
+  "shorterOptions",
+  "shorterDescriptions",
   "uniqueOptions",
   "noEmoji",
   "attachment",

@@ -34,7 +34,7 @@ import { QuickReplyFields } from "./QuickReplyFields";
 import { ReferenceLanguage } from "./reference-language";
 import { TagField } from "./TagField";
 import { TypeChooser } from "./TypeChooser";
-import { type FormErrors, gapsOf, languageWithError, validate } from "./validate";
+import { type FormErrors, GAP_LIMITS, gapsOf, languageWithError, validate } from "./validate";
 
 const NAME_FIELD = "interactive-message-name";
 const GAPS_SUMMARY = "interactive-message-gaps";
@@ -206,16 +206,13 @@ export function MessageEditor({
               <ReferenceLanguage.Provider value={languageName(baseLanguageId)}>
                 <div className="flex max-w-2xl min-w-72 flex-1 flex-col gap-section">
                   {gaps.length > 0 ? (
-                    <Alert
-                      id={GAPS_SUMMARY}
-                      tabIndex={-1}
-                      variant="destructive"
-                      className="scroll-mt-6 border-destructive/20 bg-destructive/10"
-                    >
+                    <Alert id={GAPS_SUMMARY} tabIndex={-1} variant="destructive" className="scroll-mt-6">
                       <CircleAlertIcon aria-hidden="true" />
                       <AlertDescription>
                         {t("interactiveMessages.form.gaps", {
-                          gaps: gaps.map((gap) => t(`interactiveMessages.form.gap.${gap}`)).join(", "),
+                          gaps: gaps
+                            .map((gap) => t(`interactiveMessages.form.gap.${gap}`, { max: GAP_LIMITS[gap] }))
+                            .join(", "),
                         })}
                       </AlertDescription>
                     </Alert>

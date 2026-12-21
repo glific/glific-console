@@ -47,7 +47,7 @@ describe("MessageFormDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Give it a name, so you can find it in the Library.")).toBeVisible();
     expect(screen.getByText(/^Still needs/)).toHaveTextContent(
-      "Still needs a name, the message, text for each reply button (20 characters at most). Each is marked below.",
+      "Still needs a name, the message, shorter reply buttons (20 characters at most). Each is marked below.",
     );
     // Focus goes to the first gap, not left on Save.
     await expect.poll(() => document.activeElement).toBe(field("Name"));
@@ -68,7 +68,23 @@ describe("MessageFormDialog", () => {
     await userEvent.fill(field("Button 2"), "Yes");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/^Still needs/)).toHaveTextContent(
-      "Still needs a shorter name, a different label for each reply button. Each is marked below.",
+      "Still needs a shorter name (60 characters at most), a different label for each reply button. Each is marked below.",
+    );
+  });
+
+  it("names the right limit for each part of a list that's too long", async () => {
+    renderRoute("/interactive-message/add");
+    await openForm("New interactive message");
+    await chooseType(/List/);
+    await userEvent.fill(field("Name"), "Topics");
+    await userEvent.fill(field("Message text"), "Pick one");
+    await userEvent.fill(field("List button"), "b".repeat(21));
+    await userEvent.fill(field("Section title"), "Health");
+    await userEvent.fill(field("Option 1"), "Nutrition");
+    await userEvent.fill(field("Description"), "d".repeat(73));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/^Still needs/)).toHaveTextContent(
+      "Still needs a shorter list button (20 characters at most), shorter option descriptions (72 characters at most). Each is marked below.",
     );
   });
 
