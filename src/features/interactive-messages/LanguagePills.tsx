@@ -17,7 +17,8 @@ export function LanguagePills({ message, languages }: LanguagePillsProps) {
         return (
           <li key={language.id}>
             <Badge
-              variant={written ? "neutral" : "warning"}
+              variant="outline"
+              className={written ? undefined : "border-dashed border-warning text-warning"}
               title={written ? language.label : t("interactiveMessages.notWritten", { language: language.label })}
             >
               {language.label}

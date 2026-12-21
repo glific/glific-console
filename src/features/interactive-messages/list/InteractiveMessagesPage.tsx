@@ -1,10 +1,11 @@
 import { LayoutGridIcon, ListIcon, MessageSquareIcon, SearchXIcon } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Outlet, useSearchParams } from "react-router";
 import { DataTablePagination } from "@/components/data-table";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { HelpTip } from "@/components/HelpTip";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
@@ -146,8 +147,12 @@ export function InteractiveMessagesPage() {
   return (
     <div className="flex flex-col gap-section">
       <PageHeader
-        title={t("interactiveMessages.title")}
-        description={t("interactiveMessages.description")}
+        title={
+          <span className="flex items-center gap-1">
+            {t("interactiveMessages.title")}
+            <HelpTip label={t("interactiveMessages.about")}>{t("interactiveMessages.description")}</HelpTip>
+          </span>
+        }
         actions={<NewMessageLink tag={tag} />}
       />
       <div className="flex flex-col gap-stack">
@@ -212,6 +217,7 @@ export function InteractiveMessagesPage() {
         focusAfterDelete={focusAfterDelete}
         onClose={() => setDeleting(null)}
       />
+      <Outlet />
     </div>
   );
 }

@@ -48,8 +48,13 @@ describe("DropdownMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "Delete" }).dataset.variant,
     ).toBe("destructive")
-    await userEvent.keyboard("{ArrowDown}{ArrowUp}")
-    expect(screen.getByRole("menuitem", { name: /Edit/ })).toHaveFocus()
+    const edit = screen.getByRole("menuitem", { name: /Edit/ })
+    // Radix moves focus into the menu a frame after it opens; arrows sent before that go nowhere.
+    await expect.poll(() => document.activeElement).toBe(edit)
+    await userEvent.keyboard("{ArrowDown}")
+    await expect.poll(() => document.activeElement).not.toBe(edit)
+    await userEvent.keyboard("{ArrowUp}")
+    await expect.poll(() => document.activeElement).toBe(edit)
     await userEvent.keyboard("{Enter}")
     expect(onEdit).toHaveBeenCalledOnce()
     expect(onDelete).not.toHaveBeenCalled()

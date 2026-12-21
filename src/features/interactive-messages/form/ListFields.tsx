@@ -54,6 +54,8 @@ export function ListFields({ text, reference, errors, prefix, onChange }: ListFi
             />
           ) : null}
           <MessageField
+            // Clear of the section's remove button in the corner.
+            className={!reference && text.sections.length > 1 ? "[&>div:first-child]:pr-9" : undefined}
             label={t("interactiveMessages.form.sectionTitle")}
             value={section.title}
             onChange={(title) => setSection(s, { ...section, title })}

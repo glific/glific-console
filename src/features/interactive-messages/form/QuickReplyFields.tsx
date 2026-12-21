@@ -5,6 +5,7 @@ import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { type LanguageText, LIMITS } from "./form-state";
 import { MessageField } from "./MessageField";
+import { RequiredMark } from "./RequiredMark";
 import type { FormErrors } from "./validate";
 
 interface QuickReplyFieldsProps {
@@ -21,53 +22,55 @@ export function QuickReplyFields({ text, reference, errors, prefix, onChange }: 
   const setButton = (index: number, value: string) =>
     onChange({ ...text, buttons: text.buttons.map((button, i) => (i === index ? value : button)) });
   return (
-    <>
-      <FieldSet>
-        <FieldLegend variant="label">{t("interactiveMessages.form.buttons")}</FieldLegend>
-        {text.buttons.map((button, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: buttons have no identity of their own
-          <div key={index} className="flex items-end gap-inline">
-            <MessageField
-              className="flex-1"
-              label={t("interactiveMessages.form.button", { number: index + 1 })}
-              value={button}
-              onChange={(value) => setButton(index, value)}
-              limit={LIMITS.button}
-              required
-              reference={reference?.buttons[index]}
-              error={errors[`${prefix}.buttons.${index}`]}
+    <FieldSet>
+      <FieldLegend variant="label">
+        {t("interactiveMessages.form.buttons")}
+        <RequiredMark inline />
+        <span className="font-normal text-muted-foreground">
+          {t("interactiveMessages.form.buttonsHint", {
+            count: text.buttons.length,
+            max: LIMITS.buttons,
+            limit: LIMITS.button,
+          })}
+        </span>
+      </FieldLegend>
+      {text.buttons.map((button, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: buttons have no identity of their own
+        <div key={index} className="flex items-end gap-inline">
+          <MessageField
+            className="flex-1"
+            label={t("interactiveMessages.form.button", { number: index + 1 })}
+            hideLabel={!reference}
+            placeholder={t("interactiveMessages.form.button", { number: index + 1 })}
+            value={button}
+            onChange={(value) => setButton(index, value)}
+            limit={LIMITS.button}
+            required
+            reference={reference?.buttons[index]}
+            error={errors[`${prefix}.buttons.${index}`]}
+          />
+          {!reference && text.buttons.length > 1 ? (
+            <IconButton
+              type="button"
+              icon={XIcon}
+              label={t("interactiveMessages.form.removeButton", { number: index + 1 })}
+              onClick={() => onChange({ ...text, buttons: text.buttons.filter((_, i) => i !== index) })}
             />
-            {!reference && text.buttons.length > 1 ? (
-              <IconButton
-                type="button"
-                icon={XIcon}
-                label={t("interactiveMessages.form.removeButton", { number: index + 1 })}
-                onClick={() => onChange({ ...text, buttons: text.buttons.filter((_, i) => i !== index) })}
-              />
-            ) : null}
-          </div>
-        ))}
-        {!reference && text.buttons.length < LIMITS.buttons ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="self-start"
-            onClick={() => onChange({ ...text, buttons: [...text.buttons, ""] })}
-          >
-            <PlusIcon aria-hidden="true" />
-            {t("interactiveMessages.form.addButton")}
-          </Button>
-        ) : null}
-      </FieldSet>
-      <MessageField
-        label={t("interactiveMessages.form.footer")}
-        value={text.footer}
-        onChange={(footer) => onChange({ ...text, footer })}
-        limit={LIMITS.footer}
-        reference={reference?.footer}
-        error={errors[`${prefix}.footer`]}
-      />
-    </>
+          ) : null}
+        </div>
+      ))}
+      {!reference && text.buttons.length < LIMITS.buttons ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => onChange({ ...text, buttons: [...text.buttons, ""] })}
+        >
+          <PlusIcon aria-hidden="true" />
+          {t("interactiveMessages.form.addButton")}
+        </Button>
+      ) : null}
+    </FieldSet>
   );
 }

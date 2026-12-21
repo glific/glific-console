@@ -122,6 +122,13 @@ export const interactiveMessageHandlers = [
       },
     });
   }),
+  api.query("InteractiveMessageOrder", () =>
+    HttpResponse.json({
+      data: {
+        interactiveTemplates: [...messages].sort((a, b) => a.label.localeCompare(b.label)).map(({ id }) => ({ id })),
+      },
+    }),
+  ),
   api.query("InteractiveMessage", ({ variables }) =>
     HttpResponse.json({ data: { interactiveTemplate: { interactiveTemplate: find(variables.id) ?? null } } }),
   ),
@@ -133,8 +140,8 @@ export const interactiveMessageHandlers = [
             organization: {
               defaultLanguage: { id: ENGLISH },
               activeLanguages: [
-                { id: ENGLISH, label: "English", locale: "en" },
-                { id: HINDI, label: "Hindi", locale: "hi" },
+                { id: ENGLISH, label: "English", labelLocale: "English", locale: "en" },
+                { id: HINDI, label: "Hindi", labelLocale: "हिंदी", locale: "hi" },
               ],
             },
           },

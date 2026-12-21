@@ -126,18 +126,20 @@ export function createRoutes(): RouteObject[] {
                       path: "interactive-message",
                       children: [
                         {
-                          index: true,
                           lazy: async () => ({
                             Component: (await import("@/features/interactive-messages/list/InteractiveMessagesPage"))
                               .InteractiveMessagesPage,
                           }),
-                        },
-                        {
-                          path: "add",
-                          lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
-                              .MessageFormPage,
-                          }),
+                          children: [
+                            { index: true, element: null },
+                            {
+                              path: "add",
+                              lazy: async () => ({
+                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
+                                  .MessageFormDialog,
+                              }),
+                            },
+                          ],
                         },
                         {
                           path: ":messageId",
@@ -145,13 +147,16 @@ export function createRoutes(): RouteObject[] {
                             Component: (await import("@/features/interactive-messages/message/InteractiveMessagePage"))
                               .InteractiveMessagePage,
                           }),
-                        },
-                        {
-                          path: ":messageId/edit",
-                          lazy: async () => ({
-                            Component: (await import("@/features/interactive-messages/form/MessageFormPage"))
-                              .MessageFormPage,
-                          }),
+                          children: [
+                            { index: true, element: null },
+                            {
+                              path: "edit",
+                              lazy: async () => ({
+                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
+                                  .MessageFormDialog,
+                              }),
+                            },
+                          ],
                         },
                       ],
                     },

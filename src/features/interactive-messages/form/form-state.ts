@@ -25,6 +25,8 @@ export interface MessageForm {
 
 export const LIMITS = {
   title: 60,
+  // WhatsApp's limit for an interactive message's text.
+  body: 1024,
   footer: 60,
   button: 20,
   buttons: 3,
