@@ -34,14 +34,19 @@ export function TypeChooser({ value, onChange, disabled }: TypeChooserProps) {
             <FieldLabel
               key={type}
               htmlFor={`message-type-${type}`}
-              className="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted has-disabled:cursor-not-allowed has-disabled:not-has-data-[state=checked]:opacity-60"
+              className="relative flex h-full w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted has-disabled:cursor-not-allowed has-disabled:not-has-data-[state=checked]:opacity-60"
             >
-              <RadioGroupItem id={`message-type-${type}`} value={type} className="sr-only" />
+              <RadioGroupItem
+                id={`message-type-${type}`}
+                value={type}
+                // The card is the control; the radio stays for keyboards and screen readers, out of the layout.
+                className="pointer-events-none absolute top-2 left-2 opacity-0"
+              />
               <span className="flex items-center gap-1.5 font-semibold">
                 <Icon aria-hidden="true" className="size-4" />
                 {t(`interactiveMessages.types.${type}`)}
               </span>
-              <span className="text-body-sm font-normal text-muted-foreground">
+              <span className="text-caption font-normal text-muted-foreground">
                 {t(`interactiveMessages.form.typeHints.${type}`)}
               </span>
             </FieldLabel>
