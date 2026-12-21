@@ -139,6 +139,13 @@ export function createRoutes(): RouteObject[] {
                                   .MessageFormDialog,
                               }),
                             },
+                            {
+                              path: ":messageId/edit",
+                              lazy: async () => ({
+                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
+                                  .MessageFormDialog,
+                              }),
+                            },
                           ],
                         },
                         {
@@ -147,16 +154,6 @@ export function createRoutes(): RouteObject[] {
                             Component: (await import("@/features/interactive-messages/message/InteractiveMessagePage"))
                               .InteractiveMessagePage,
                           }),
-                          children: [
-                            { index: true, element: null },
-                            {
-                              path: "edit",
-                              lazy: async () => ({
-                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
-                                  .MessageFormDialog,
-                              }),
-                            },
-                          ],
                         },
                       ],
                     },

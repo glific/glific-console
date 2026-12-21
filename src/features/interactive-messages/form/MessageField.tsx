@@ -1,4 +1,4 @@
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, InfoIcon } from "lucide-react";
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -24,6 +24,8 @@ interface MessageFieldProps {
   formatting?: boolean;
   placeholder?: string;
   hint?: string;
+  /** The label is the section's heading, with the count inside the box. */
+  heading?: boolean;
   /** The label is read out but not shown, where the group's heading already says what this is. */
   hideLabel?: boolean;
   id?: string;
@@ -43,6 +45,7 @@ export function MessageField({
   placeholder,
   hint,
   hideLabel = false,
+  heading = false,
   id: givenId,
   className,
 }: MessageFieldProps) {
@@ -71,11 +74,11 @@ export function MessageField({
   return (
     <Field data-invalid={error ? true : undefined} className={className}>
       <div className={cn("flex items-baseline justify-between gap-inline", hideLabel && "sr-only")}>
-        <FieldLabel htmlFor={id}>
+        <FieldLabel htmlFor={id} className={heading ? "text-subheading font-semibold" : "font-semibold"}>
           {label}
           {required ? <RequiredMark /> : null}
         </FieldLabel>
-        {multiline || hideLabel ? null : count}
+        {multiline || hideLabel || heading ? null : count}
       </div>
       {translating ? (
         <div id={`${id}-reference`} className="flex flex-col gap-0.5 rounded-md bg-muted px-3 py-2">
@@ -92,14 +95,20 @@ export function MessageField({
               <FormattingToolbar target={textarea} value={value} onChange={onChange} />
             </InputGroupAddon>
           ) : null}
-          <InputGroupTextarea {...control} ref={textarea} rows={5} onChange={(event) => onChange(event.target.value)} />
+          <InputGroupTextarea
+            {...control}
+            ref={textarea}
+            // A fixed height that can be dragged taller, so the box doesn't jump as text is added.
+            className="h-32 flex-none field-sizing-fixed resize-y overflow-y-auto"
+            onChange={(event) => onChange(event.target.value)}
+          />
           {count ? (
             <InputGroupAddon align="block-end" className="justify-end">
               {count}
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-      ) : hideLabel && count ? (
+      ) : (hideLabel || heading) && count ? (
         <div className="relative">
           <Input {...control} className="pr-14" onChange={(event) => onChange(event.target.value)} />
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center">{count}</span>
@@ -107,7 +116,12 @@ export function MessageField({
       ) : (
         <Input {...control} onChange={(event) => onChange(event.target.value)} />
       )}
-      {hint ? <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription> : null}
+      {hint ? (
+        <FieldDescription id={`${id}-hint`} className="flex items-start gap-1.5 text-body-sm">
+          <InfoIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+          {hint}
+        </FieldDescription>
+      ) : null}
       {error ? (
         <FieldError id={`${id}-error`} className="flex items-start gap-1.5">
           <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />

@@ -1,4 +1,4 @@
-import { CopyPlusIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { CopyPlusIcon, EllipsisIcon, EyeIcon, Trash2Icon } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -41,9 +41,9 @@ export function MessageMenu({ message, onDuplicate, onDelete, className }: Messa
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
         <DropdownMenuItem asChild>
-          <Link to={`/interactive-message/${message.id}/edit`}>
-            <PencilIcon aria-hidden="true" />
-            {t("interactiveMessages.edit")}
+          <Link to={`/interactive-message/${message.id}`}>
+            <EyeIcon aria-hidden="true" />
+            {t("interactiveMessages.view")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onDuplicate(message)}>

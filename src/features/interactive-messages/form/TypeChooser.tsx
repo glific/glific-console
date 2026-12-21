@@ -18,7 +18,7 @@ export function TypeChooser({ value, onChange, disabled }: TypeChooserProps) {
   const { t } = useTranslation();
   return (
     <FieldSet>
-      <FieldLegend variant="label">
+      <FieldLegend variant="label" className="text-subheading font-semibold">
         {t("interactiveMessages.form.type")}
         <RequiredMark inline />
       </FieldLegend>
@@ -34,7 +34,7 @@ export function TypeChooser({ value, onChange, disabled }: TypeChooserProps) {
             <FieldLabel
               key={type}
               htmlFor={`message-type-${type}`}
-              className="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted has-disabled:cursor-not-allowed has-disabled:opacity-60"
+              className="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted has-disabled:cursor-not-allowed has-disabled:not-has-data-[state=checked]:opacity-60"
             >
               <RadioGroupItem id={`message-type-${type}`} value={type} className="sr-only" />
               <span className="flex items-center gap-1.5 font-semibold">

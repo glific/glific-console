@@ -17,14 +17,14 @@ interface LanguagePickerProps {
 export function LanguagePicker({ message, languages, value, onChange, onWrite }: LanguagePickerProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-full max-w-xs flex-col items-stretch gap-1">
       <ToggleGroup
         type="single"
         orientation="vertical"
         value={value ?? ""}
         onValueChange={(next) => next && onChange(next)}
         aria-label={t("interactiveMessages.message.previewIn")}
-        className="flex-col items-start"
+        className="w-full flex-col items-stretch"
       >
         {languages.map((language) => {
           const written = message.translations.has(language.id);
@@ -33,7 +33,10 @@ export function LanguagePicker({ message, languages, value, onChange, onWrite }:
               key={language.id}
               value={language.id}
               size="sm"
-              className={cn("gap-2 font-normal data-[state=on]:font-semibold", !written && "text-warning")}
+              className={cn(
+                "w-full justify-start gap-2 font-normal data-[state=on]:font-semibold",
+                !written && "text-warning",
+              )}
             >
               <span
                 aria-hidden="true"
