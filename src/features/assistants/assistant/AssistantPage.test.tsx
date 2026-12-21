@@ -34,7 +34,9 @@ describe("AssistantPage", () => {
 
   it("shows the live version's instructions and model", async () => {
     renderRoute("/assistants/1");
-    expect(await screen.findByRole("heading", { level: 1, name: /Didi health helper/ })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Didi health helper/ }, { timeout: 5000 }),
+    ).toBeVisible();
     expect(versionPicker().textContent).toContain("Version 2.0");
     expect(screen.getByText(/You are Didi/)).toBeVisible();
     expect(screen.getByText("gpt-4o · temperature 0.2")).toBeVisible();
@@ -263,16 +265,17 @@ describe("AssistantPage", () => {
     renderRoute("/assistants/1");
     await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     const openGenerator = async () => {
-      // Closing dialogs hide the page from the accessibility tree until their exit animation ends.
-      await waitFor(() => expect(screen.queryAllByRole("dialog")).toHaveLength(0), { timeout: 5000 });
       await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
       await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
       return screen.findByRole("dialog", { name: /Generate instructions with AI/ });
     };
     let generator = await openGenerator();
     await userEvent.fill(within(generator).getAllByRole("textbox")[0] as HTMLElement, "Didi, by SNEHA");
+    // One Escape per dialog, each once the last has closed: a second Escape sent too soon is lost.
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1), { timeout: 5000 });
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryAllByRole("dialog")).toHaveLength(0), { timeout: 5000 });
     generator = await openGenerator();
     expect((within(generator).getAllByRole("textbox")[0] as HTMLTextAreaElement).value).toBe("Didi, by SNEHA");
 
