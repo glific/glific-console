@@ -133,6 +133,40 @@ export type FlowFilter = {
   uuid?: unknown;
 };
 
+/** The Interactive Message Types enum */
+export type InteractiveMessageTypeEnum =
+  | 'LIST'
+  | 'LOCATION_REQUEST_MESSAGE'
+  | 'QUICK_REPLY';
+
+/** Filtering options for interactives */
+export type InteractiveTemplateFilter = {
+  /** Match the label */
+  label?: string | null | undefined;
+  /** Match a language */
+  language?: string | null | undefined;
+  /** Match a language id */
+  languageId?: number | null | undefined;
+  /** Match a send interactive title field */
+  sendWithTitle?: boolean | null | undefined;
+  /** Match the tag_ids */
+  tagIds?: Array<number | null | undefined> | null | undefined;
+  /** Match term with label and associated tag of template */
+  term?: string | null | undefined;
+  /** Match the type of interactive */
+  type?: InteractiveMessageTypeEnum | null | undefined;
+};
+
+export type InteractiveTemplateInput = {
+  interactiveContent?: unknown;
+  label?: string | null | undefined;
+  languageId?: string | number | null | undefined;
+  sendWithTitle?: boolean | null | undefined;
+  tagId?: string | number | null | undefined;
+  translations?: unknown;
+  type?: InteractiveMessageTypeEnum | null | undefined;
+};
+
 /** The Message Channel enum */
 export type MessageChannelEnum =
   | 'WEB'
@@ -254,6 +288,18 @@ export type UserInput = {
   name?: string | null | undefined;
   roles?: Array<unknown> | null | undefined;
 };
+
+export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyAccountQuery = { currentUser: { user: { id: string | null, name: string | null, phone: string | null, email: string | null } | null } | null };
+
+export type UpdatePasswordMutationVariables = Exact<{
+  input: CurrentUserInput;
+}>;
+
+
+export type UpdatePasswordMutation = { updateCurrentUser: { user: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type AssistantsQueryVariables = Exact<{
   filter?: AssistantFilter | null | undefined;
@@ -396,6 +442,66 @@ export type UpdateGupshupCredentialMutationVariables = Exact<{
 
 export type UpdateGupshupCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
+export type InteractiveMessagesQueryVariables = Exact<{
+  filter: InteractiveTemplateFilter;
+  opts: Opts;
+}>;
+
+
+export type InteractiveMessagesQuery = { countInteractiveTemplates: number | null, interactiveTemplates: Array<{ id: string | null, label: string | null, type: InteractiveMessageTypeEnum | null, interactiveContent: unknown, translations: unknown, language: { id: string | null } | null } | null> | null };
+
+export type InteractiveMessageOrderQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InteractiveMessageOrderQuery = { interactiveTemplates: Array<{ id: string | null } | null> | null };
+
+export type InteractiveMessageQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InteractiveMessageQuery = { interactiveTemplate: { interactiveTemplate: { id: string | null, label: string | null, type: InteractiveMessageTypeEnum | null, interactiveContent: unknown, translations: unknown, sendWithTitle: boolean | null, language: { id: string | null } | null, tag: { id: string | null, label: string | null } | null } | null } | null };
+
+export type InteractiveLanguagesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InteractiveLanguagesQuery = { currentUser: { user: { organization: { defaultLanguage: { id: string | null } | null, activeLanguages: Array<{ id: string | null, label: string | null, labelLocale: string | null, locale: string | null } | null> | null } | null } | null } | null };
+
+export type DeleteInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteInteractiveMessageMutation = { deleteInteractiveTemplate: { errors: Array<{ message: string } | null> | null } | null };
+
+export type CopyInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+  input?: InteractiveTemplateInput | null | undefined;
+}>;
+
+
+export type CopyInteractiveMessageMutation = { copyInteractiveTemplate: { interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type CreateInteractiveMessageMutationVariables = Exact<{
+  input: InteractiveTemplateInput;
+}>;
+
+
+export type CreateInteractiveMessageMutation = { createInteractiveTemplate: { message: string | null, interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type UpdateInteractiveMessageMutationVariables = Exact<{
+  id: string | number;
+  input: InteractiveTemplateInput;
+}>;
+
+
+export type UpdateInteractiveMessageMutation = { updateInteractiveTemplate: { message: string | null, interactiveTemplate: { id: string | null } | null, errors: Array<{ message: string } | null> | null } | null };
+
+export type MessageTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MessageTagsQuery = { tags: Array<{ id: string | null, label: string | null } | null> | null };
+
 export type UpdateLanguageMutationVariables = Exact<{
   input: CurrentUserInput;
 }>;
@@ -446,28 +552,28 @@ export type OrganizationServicesQueryVariables = Exact<{ [key: string]: never; }
 
 export type OrganizationServicesQuery = { organizationServices: { aiGuardrailEnabled: boolean | null, askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, promptGeneratorEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null, webChannelEnabled: boolean | null } | null };
 
-export type ProviderSettingsQueryVariables = Exact<{
+export type IntegrationSettingsQueryVariables = Exact<{
   shortcode: string;
   filter?: ProviderFilter | null | undefined;
 }>;
 
 
-export type ProviderSettingsQuery = { providers: Array<{ id: string | null, name: string | null, keys: unknown, secrets: unknown } | null> | null, credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
+export type IntegrationSettingsQuery = { providers: Array<{ id: string | null, name: string | null, keys: unknown, secrets: unknown } | null> | null, credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
 
-export type CreateProviderCredentialMutationVariables = Exact<{
+export type CreateIntegrationCredentialMutationVariables = Exact<{
   input: CredentialInput;
 }>;
 
 
-export type CreateProviderCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+export type CreateIntegrationCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
-export type UpdateProviderCredentialMutationVariables = Exact<{
+export type UpdateIntegrationCredentialMutationVariables = Exact<{
   id: string | number;
   input: CredentialInput;
 }>;
 
 
-export type UpdateProviderCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+export type UpdateIntegrationCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type OrganizationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -490,6 +596,35 @@ export type SettingsProvidersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type SettingsProvidersQuery = { providers: Array<{ id: string | null, name: string | null, shortcode: string | null } | null> | null };
+
+export type ProviderSettingsQueryVariables = Exact<{
+  filter?: ProviderFilter | null | undefined;
+}>;
+
+
+export type ProviderSettingsQuery = { providers: Array<{ id: string | null, name: string | null, shortcode: string | null, keys: unknown, secrets: unknown } | null> | null };
+
+export type ProviderCredentialQueryVariables = Exact<{
+  shortcode: string;
+}>;
+
+
+export type ProviderCredentialQuery = { credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
+
+export type CreateCredentialMutationVariables = Exact<{
+  input: CredentialInput;
+}>;
+
+
+export type CreateCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type UpdateCredentialMutationVariables = Exact<{
+  id: string | number;
+  input: CredentialInput;
+}>;
+
+
+export type UpdateCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type UpdateOrganizationSettingsMutationVariables = Exact<{
   id: string | number;

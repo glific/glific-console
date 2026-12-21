@@ -2,18 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/graphql/client";
 import { graphql } from "@/graphql/document";
 import type {
-  CreateProviderCredentialMutation,
-  CreateProviderCredentialMutationVariables,
-  ProviderSettingsQuery,
-  ProviderSettingsQueryVariables,
-  UpdateProviderCredentialMutation,
-  UpdateProviderCredentialMutationVariables,
+  CreateIntegrationCredentialMutation,
+  CreateIntegrationCredentialMutationVariables,
+  IntegrationSettingsQuery,
+  IntegrationSettingsQueryVariables,
+  UpdateIntegrationCredentialMutation,
+  UpdateIntegrationCredentialMutationVariables,
 } from "@/graphql/generated/graphql";
 import { parseJsonObject } from "@/lib/json-object";
 import { type ProviderField, providerFields, type SavedProviderCredential } from "./provider-fields";
 
-const providerSettingsQuery = graphql<ProviderSettingsQuery, ProviderSettingsQueryVariables>(`
-  query ProviderSettings($shortcode: String!, $filter: ProviderFilter) {
+const providerSettingsQuery = graphql<IntegrationSettingsQuery, IntegrationSettingsQueryVariables>(`
+  query IntegrationSettings($shortcode: String!, $filter: ProviderFilter) {
     providers(filter: $filter) {
       id
       name
@@ -31,8 +31,11 @@ const providerSettingsQuery = graphql<ProviderSettingsQuery, ProviderSettingsQue
   }
 `);
 
-const createCredentialMutation = graphql<CreateProviderCredentialMutation, CreateProviderCredentialMutationVariables>(`
-  mutation CreateProviderCredential($input: CredentialInput!) {
+const createCredentialMutation = graphql<
+  CreateIntegrationCredentialMutation,
+  CreateIntegrationCredentialMutationVariables
+>(`
+  mutation CreateIntegrationCredential($input: CredentialInput!) {
     createCredential(input: $input) {
       credential {
         id
@@ -45,8 +48,11 @@ const createCredentialMutation = graphql<CreateProviderCredentialMutation, Creat
   }
 `);
 
-const updateCredentialMutation = graphql<UpdateProviderCredentialMutation, UpdateProviderCredentialMutationVariables>(`
-  mutation UpdateProviderCredential($id: ID!, $input: CredentialInput!) {
+const updateCredentialMutation = graphql<
+  UpdateIntegrationCredentialMutation,
+  UpdateIntegrationCredentialMutationVariables
+>(`
+  mutation UpdateIntegrationCredential($id: ID!, $input: CredentialInput!) {
     updateCredential(id: $id, input: $input) {
       credential {
         id

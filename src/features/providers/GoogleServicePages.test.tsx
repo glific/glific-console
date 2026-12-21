@@ -19,7 +19,7 @@ describe.each(pages)("Settings: $name", ({ shortcode, name }) => {
   it("asks for a JSON key, creates the credential, and passes axe", async () => {
     const saves: Input[] = [];
     worker.use(
-      glificApi.mutation("CreateProviderCredential", ({ variables }) => {
+      glificApi.mutation("CreateIntegrationCredential", ({ variables }) => {
         saves.push((variables as { input: Input }).input);
         return HttpResponse.json({ data: { createCredential: { credential: { id: "20" }, errors: null } } });
       }),
@@ -46,7 +46,7 @@ describe.each(pages)("Settings: $name", ({ shortcode, name }) => {
 
   it("shows a saved key as connected without showing the key", async () => {
     worker.use(
-      glificApi.query("ProviderSettings", () =>
+      glificApi.query("IntegrationSettings", () =>
         HttpResponse.json(
           googleData(shortcode, {
             id: "5",
@@ -74,7 +74,7 @@ describe("Settings: Google Cloud Storage", () => {
   it("shows the key field first and empty, the bucket filled in, and keeps the key when only the bucket changes", async () => {
     const saves: Input[] = [];
     worker.use(
-      glificApi.mutation("UpdateProviderCredential", ({ variables }) => {
+      glificApi.mutation("UpdateIntegrationCredential", ({ variables }) => {
         saves.push((variables as { input: Input }).input);
         return HttpResponse.json({ data: { updateCredential: { credential: { id: "6" }, errors: null } } });
       }),

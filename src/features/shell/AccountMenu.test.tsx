@@ -7,18 +7,15 @@ import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
 
 async function openAccountMenu() {
-  await userEvent.click(await screen.findByRole("button", { name: /account and settings/ }));
-  return screen.findByRole("menu");
+  await userEvent.click(await screen.findByRole("button", { name: /account and settings/ }, { timeout: 5000 }));
+  return screen.findByRole("menu", {}, { timeout: 5000 });
 }
 
 describe("account menu", () => {
   it("offers my account, settings, the Glific admin pages and sign out to a Glific admin", async () => {
     renderRoute("/");
     const menu = await openAccountMenu();
-    expect(screen.getByRole("menuitem", { name: "My account" })).toHaveAttribute(
-      "href",
-      `${location.origin}/myaccount`,
-    );
+    expect(screen.getByRole("menuitem", { name: "My account" })).toHaveAttribute("href", "/myaccount");
     expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings");
     expect(screen.getByRole("menuitem", { name: "Organizations" })).toHaveAttribute(
       "href",

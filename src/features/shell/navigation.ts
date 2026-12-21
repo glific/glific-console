@@ -121,8 +121,7 @@ export const railGroups: readonly (readonly NavSection[])[] = [
           label: "nav.pages.interactiveMessages",
           allow: managers,
           icon: ListChecksIcon,
-          to: "/library/interactive-messages",
-          comingSoon: { currentAppPath: "/interactive-message" },
+          to: "/interactive-message",
         },
         {
           id: "templates",
@@ -174,7 +173,7 @@ export const railGroups: readonly (readonly NavSection[])[] = [
       label: "nav.ai",
       icon: BotIcon,
       pages: [
-        { id: "assistants", label: "nav.pages.assistants", allow: managers, currentAppPath: "/assistants" },
+        { id: "assistants", label: "nav.pages.assistants", allow: managers, to: "/assistants" },
         { id: "aiEvaluations", label: "nav.pages.aiEvaluations", allow: managers, currentAppPath: "/ai-evaluations" },
       ],
     },
@@ -244,8 +243,6 @@ export const glificAdminSection: NavSection = {
     { id: "designSystem", label: "nav.designSystem", allow: glificAdmins, to: "/design-system" },
   ],
 };
-
-export const myAccountUrl = () => currentAppUrl("/myaccount");
 
 function resolvePage(page: NavPage): ResolvedPage {
   if (!("to" in page))

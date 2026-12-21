@@ -90,16 +90,20 @@ export function createRoutes(): RouteObject[] {
               children: [
                 {
                   index: true,
-                  lazy: async () => ({ Component: (await import("@/features/assistants/list")).AssistantsPage }),
+                  lazy: async () => ({
+                    Component: (await import("@/features/assistants/list")).AssistantsPage,
+                  }),
                 },
                 {
                   path: ":assistantId",
-                  lazy: async () => ({ Component: (await import("@/features/assistants/assistant")).AssistantPage }),
+                  lazy: async () => ({
+                    Component: (await import("@/features/assistants/assistant")).AssistantPage,
+                  }),
                 },
               ],
             },
             {
-              path: "library",
+              // The Library's pages share its column; interactive messages keep the current app's addresses.
               element: (
                 <RequireAccess allow={managers}>
                   <Outlet />
@@ -107,25 +111,68 @@ export function createRoutes(): RouteObject[] {
               ),
               children: [
                 {
-                  lazy: async () => ({
-                    Component: (await import("@/features/library")).LibraryLayout,
-                  }),
+                  lazy: async () => ({ Component: (await import("@/features/library")).LibraryLayout }),
                   children: [
                     {
-                      index: true,
-                      lazy: async () => ({
-                        Component: (await import("@/features/library")).LibraryIndex,
-                      }),
+                      path: "library",
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({ Component: (await import("@/features/library")).LibraryIndex }),
+                        },
+                        {
+                          path: "*",
+                          lazy: async () => ({ Component: (await import("@/features/library")).ComingSoonPage }),
+                        },
+                      ],
                     },
                     {
-                      path: "*",
-                      lazy: async () => ({
-                        Component: (await import("@/features/library")).ComingSoonPage,
-                      }),
+                      path: "interactive-message",
+                      children: [
+                        {
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/list/InteractiveMessagesPage"))
+                              .InteractiveMessagesPage,
+                          }),
+                          children: [
+                            { index: true, element: null },
+                            {
+                              path: "add",
+                              lazy: async () => ({
+                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
+                                  .MessageFormDialog,
+                              }),
+                            },
+                          ],
+                        },
+                        {
+                          path: ":messageId",
+                          lazy: async () => ({
+                            Component: (await import("@/features/interactive-messages/message/InteractiveMessagePage"))
+                              .InteractiveMessagePage,
+                          }),
+                          children: [
+                            { index: true, element: null },
+                            {
+                              path: "edit",
+                              lazy: async () => ({
+                                Component: (await import("@/features/interactive-messages/form/MessageFormDialog"))
+                                  .MessageFormDialog,
+                              }),
+                            },
+                          ],
+                        },
+                      ],
                     },
                   ],
                 },
               ],
+            },
+            {
+              path: "myaccount",
+              lazy: async () => ({
+                Component: (await import("@/features/account")).MyAccountPage,
+              }),
             },
             {
               path: "settings",
@@ -167,6 +214,12 @@ export function createRoutes(): RouteObject[] {
                       path: "staff",
                       lazy: async () => ({
                         Component: (await import("@/features/staff")).StaffPage,
+                      }),
+                    },
+                    {
+                      path: ":shortcode",
+                      lazy: async () => ({
+                        Component: (await import("@/features/settings")).ProviderSettingsPage,
                       }),
                     },
                     {

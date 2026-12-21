@@ -13,12 +13,12 @@ type Input = { isActive: boolean; keys: string; secrets: string; shortcode: stri
 function captureSaves() {
   const saves: { op: "create" | "update"; input: Input }[] = [];
   worker.use(
-    glificApi.mutation("UpdateProviderCredential", ({ variables }) => {
+    glificApi.mutation("UpdateIntegrationCredential", ({ variables }) => {
       const { id, input } = variables as { id: string; input: Input };
       saves.push({ op: "update", input });
       return HttpResponse.json({ data: { updateCredential: { credential: { id }, errors: null } } });
     }),
-    glificApi.mutation("CreateProviderCredential", ({ variables }) => {
+    glificApi.mutation("CreateIntegrationCredential", ({ variables }) => {
       saves.push({ op: "create", input: (variables as { input: Input }).input });
       return HttpResponse.json({ data: { createCredential: { credential: { id: "12" }, errors: null } } });
     }),
@@ -27,7 +27,7 @@ function captureSaves() {
 }
 
 const withCredential = (credential: ProviderCredential) =>
-  worker.use(glificApi.query("ProviderSettings", () => HttpResponse.json(providerData(credential))));
+  worker.use(glificApi.query("IntegrationSettings", () => HttpResponse.json(providerData(credential))));
 
 const productId = () => screen.findByRole("textbox", { name: "Product ID" });
 
@@ -94,7 +94,7 @@ describe("Settings: Maytapi", () => {
 
   it("shows Maytapi's reason when it refuses the change", async () => {
     worker.use(
-      glificApi.mutation("CreateProviderCredential", () =>
+      glificApi.mutation("CreateIntegrationCredential", () =>
         HttpResponse.json({ data: { createCredential: null }, errors: [{ message: "Failed to sync WhatsApp data" }] }),
       ),
     );
@@ -106,7 +106,7 @@ describe("Settings: Maytapi", () => {
   });
 
   it("shows an error with a retry when the settings don't load", async () => {
-    worker.use(glificApi.query("ProviderSettings", () => HttpResponse.json({ errors: [{ message: "boom" }] })));
+    worker.use(glificApi.query("IntegrationSettings", () => HttpResponse.json({ errors: [{ message: "boom" }] })));
     renderRoute("/settings/maytapi");
     expect(await screen.findByRole("heading", { name: "Couldn't load the settings" })).toBeVisible();
   });

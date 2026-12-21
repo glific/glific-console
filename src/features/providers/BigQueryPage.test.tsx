@@ -13,7 +13,7 @@ type Input = { isActive: boolean; keys: string; secrets: string; shortcode: stri
 function captureSaves() {
   const saves: Input[] = [];
   worker.use(
-    glificApi.mutation("UpdateProviderCredential", ({ variables }) => {
+    glificApi.mutation("UpdateIntegrationCredential", ({ variables }) => {
       const { id, input } = variables as { id: string; input: Input };
       saves.push(input);
       return HttpResponse.json({ data: { updateCredential: { credential: { id }, errors: null } } });
@@ -64,7 +64,7 @@ describe("Settings: BigQuery", () => {
   });
 
   it("asks for a key while there is none", async () => {
-    worker.use(glificApi.query("ProviderSettings", () => HttpResponse.json(bigQueryData(null))));
+    worker.use(glificApi.query("IntegrationSettings", () => HttpResponse.json(bigQueryData(null))));
     renderRoute("/settings/bigquery");
     await userEvent.click(await screen.findByRole("checkbox", { name: "Active" }));
     expect(screen.queryByText("Connected")).toBeNull();
@@ -74,7 +74,7 @@ describe("Settings: BigQuery", () => {
 
   it("shows BigQuery's reason when it refuses the key", async () => {
     worker.use(
-      glificApi.mutation("UpdateProviderCredential", () =>
+      glificApi.mutation("UpdateIntegrationCredential", () =>
         HttpResponse.json({ data: { updateCredential: null }, errors: [{ message: "Invalid BigQuery credentials" }] }),
       ),
     );

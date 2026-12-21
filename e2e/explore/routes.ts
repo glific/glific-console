@@ -22,6 +22,9 @@ export const exploreRoutes: ExploreRoute[] = [
   { path: "/assistants/1" },
   { path: "/assistants/add" },
   { path: "/settings/organization" },
+  { path: "/settings/google_cloud_storage" },
+  { path: "/settings/gupshup" },
+  { path: "/myaccount" },
   { path: "/settings/staff" },
   { path: "/settings/web-channel" },
   { path: "/settings/gupshup" },
@@ -35,6 +38,10 @@ export const exploreRoutes: ExploreRoute[] = [
   { path: "/design-system", maxControls: 150 },
   // Every Library page not rebuilt yet is the same "coming soon" page; one stands for them all.
   { path: "/library/templates" },
+  { path: "/interactive-message" },
+  { path: "/interactive-message/2" },
+  { path: "/interactive-message/add" },
+  { path: "/interactive-message/1/edit" },
   { path: "/nowhere" },
   { path: "/login", signedOut: true, scope: "page" },
   { path: "/register", signedOut: true, scope: "page" },
@@ -48,6 +55,10 @@ export const exploredElsewhere: RegExp[] = [
   /^\/logout$/,
   // The other coming-soon Library pages, explored as /library/templates.
   /^\/library\/[a-z-]+$/,
+  // Each message's page and form, explored on the mock's messages above.
+  /^\/interactive-message\/\d+(\/edit)?$/,
   // Settings opens on its Organisation tab, explored above.
   /^\/settings$/,
+  // Every integration is the same page; Google Cloud Storage and Gupshup stand for them all.
+  /^\/settings\/(bigquery|google_sheets|maytapi)$/,
 ];

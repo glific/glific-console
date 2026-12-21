@@ -48,6 +48,30 @@ page → a page not rebuilt yet says "<page> is coming soon" → Open in the cur
 an organisation feature that's off (Polls, Certificates, WhatsApp forms) isn't in the column, and its address says
 Page not found. The same address with a trailing slash opens the same page.
 
+## Interactive messages
+
+**Find a message**: Library › Interactive messages → the list loads with a count and each message's languages (one
+not written in a language is marked) → search by name or tag → filter by type, and by tag (the address gets
+`?tag=<label>`) → switch to the gallery and back → a search that finds nothing offers Clear search and filters.
+
+**Create one**: New interactive message → a dialog opens over the list, with the cursor in Name → pick Reply
+buttons, List or Location request → write the name and the message (B, I, S and emoji wrap or add at the cursor), add
+buttons (up to 3) or a list's button, sections and options (up to 10) → Optional › Add a footer, an attachment or a tag,
+and Remove takes one out again → the phone beside it follows, greyed until something is written → Save → the dialog
+closes on the message's page; Back doesn't reopen it. An empty Save marks every missing field. A document attachment
+lets the message go without text. A bad attachment link is said, on the default language's tab. Cancel, × or Escape
+closes it; with changes, you're asked first.
+
+**Translate one**: open a message › Edit (a dialog over the message), or Write it on a language it isn't written in →
+languages show in their own script (हिंदी) as tabs → the default's text shows above each field; buttons and options can
+only be reworded → Save. A location request or a message with an attachment asks a translation for its text only.
+
+**Look at one**: open a message → its preview in a tall phone, in each language (one not written says so, with Write
+it), a list's options, and the list shown open → the up and down arrows step through the messages, "2 of 3".
+
+**Duplicate and delete**: row menu or the message's page › Duplicate → the copy opens to change. Row menu, or ⋯ on the
+message's page › Delete → asked first → gone, back on the list; Escape in the dialog gives focus back to what opened it.
+
 ## Home
 
 **Home**: `/` shows the greeting, the ask box and suggested actions → typing in the ask box and sending opens
@@ -101,7 +125,15 @@ the browser's own "Leave site?" prompt shows for those instead.)
 **Read-only fields**: the phone number (unless Glific has allowed a change) and the WhatsApp tier look read-only
 and can't be typed into; the copy button still copies the number.
 
-**Other tabs**: Flows, Billing and each integration under Integrations open in the current app.
+**Integrations**: Settings › Google Cloud Storage → the title with "Connected" on the right, Active ticked, the
+service account key (JSON) first and the bucket name below → change the bucket name → Save → "Settings saved".
+BigQuery and Google Sheet show only the service account key. Google Sheet (no credential yet) → tick Active → Save →
+"Service account key (JSON) is required." → paste a key → Save. Gupshup has no Active box and shows only App name,
+API key (masked) and App ID → Save → "Confirm your credentials" lists the values → Continue saves; once all three
+are set the fields are read-only and the button says "Credentials locked". Maytapi asks "Are you sure you want to
+change these credentials?" first.
+
+**Other tabs**: Flows, Billing and Web channel open in the current app.
 
 **Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
 
@@ -193,6 +225,16 @@ own service account key: empty when one is saved, checked as JSON, kept when lef
 stores; the prototype's Account SID, API key and API token have nowhere to go yet.
 
 **Roles**: managers and staff can't open `/settings/exotel`.
+
+## My account
+
+**Account details**: account menu › My account → `/myaccount` shows the name, phone number and email, read-only.
+
+**Interface language**: pick हिंदी under "Glific's language" → Save → the UI changes language → switch back.
+
+**Change the password**: Send a code to my WhatsApp → the Code and New password fields appear → a short password
+→ Save → the password rules show → a wrong code → "Please enter a valid OTP" on the Code field → the right code
+and a strong password → Save → "Password updated successfully!" and the form closes. Cancel closes it too.
 
 ## Design system (Glific admins)
 

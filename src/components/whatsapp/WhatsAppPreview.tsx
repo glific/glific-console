@@ -1,4 +1,4 @@
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, MicIcon, PaperclipIcon, SmileIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ContactAvatar } from "@/components/chat/ContactAvatar";
@@ -18,7 +18,7 @@ export function WhatsAppPreview({ businessName, children, className }: WhatsAppP
       aria-label={t("whatsapp.preview")}
       data-slot="whatsapp-preview"
       className={cn(
-        "flex h-128 w-80 flex-col overflow-hidden rounded-4xl border-8 border-foreground bg-chat-surface",
+        "flex h-144 w-80 flex-col overflow-hidden rounded-4xl border-8 border-foreground bg-chat-surface",
         className,
       )}
     >
@@ -31,6 +31,16 @@ export function WhatsAppPreview({ businessName, children, className }: WhatsAppP
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">{children}</div>
+      <div aria-hidden="true" className="flex items-center gap-2 p-2">
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-background px-3 py-2 text-caption text-muted-foreground">
+          <SmileIcon className="size-4" />
+          <span className="flex-1">{t("whatsapp.typeMessage")}</span>
+          <PaperclipIcon className="size-4" />
+        </div>
+        <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <MicIcon className="size-4" />
+        </span>
+      </div>
     </figure>
   );
 }

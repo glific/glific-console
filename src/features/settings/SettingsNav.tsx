@@ -6,16 +6,6 @@ import { useOrganizationServices } from "@/features/organization/organization";
 import { currentAppUrl } from "@/lib/backend";
 import { useProviders } from "./api";
 
-const REBUILT_PROVIDERS = new Set([
-  "bigquery",
-  "exotel",
-  "google_cloud_storage",
-  "google_sheets",
-  "google_slides",
-  "gupshup",
-  "maytapi",
-]);
-
 // Tabs move here one at a time; until then a tab opens its page in the current app, so Settings stays complete.
 export function SettingsNav() {
   const { t } = useTranslation();
@@ -39,14 +29,22 @@ export function SettingsNav() {
   }
 
   const general: SectionNavItem[] = [
-    { id: "organization", label: t("settings.tabs.organization"), destination: { to: "/settings/organization" } },
+    {
+      id: "organization",
+      label: t("settings.tabs.organization"),
+      destination: { to: "/settings/organization" },
+    },
     staff,
     {
       id: "flows",
       label: t("settings.tabs.flows"),
       destination: { to: "/settings/flows" },
     },
-    { id: "billing", label: t("settings.tabs.billing"), destination: { href: currentAppUrl("/settings/billing") } },
+    {
+      id: "billing",
+      label: t("settings.tabs.billing"),
+      destination: { href: currentAppUrl("/settings/billing") },
+    },
     ...(services.enabled("webChannelEnabled")
       ? [
           {
@@ -62,9 +60,7 @@ export function SettingsNav() {
     .map((provider) => ({
       id: provider.shortcode,
       label: provider.name,
-      destination: REBUILT_PROVIDERS.has(provider.shortcode)
-        ? { to: `/settings/${provider.shortcode}` }
-        : { href: currentAppUrl(`/settings/${provider.shortcode}`) },
+      destination: { to: `/settings/${provider.shortcode}` },
     }));
 
   return (

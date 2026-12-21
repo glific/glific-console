@@ -41,8 +41,14 @@ The app runs on mock data at `$APP_URL` (sign in with any phone number and the p
 `123456`). The design is at https://glific.vercel.app. `docs/review/design-map.md` says where each page lives in
 the prototype; if a page isn't there, find it and say where in your summary.
 
+To open the prototype, follow "Getting in" in the design map: set the sample organisation in `localStorage` with
+`browser_evaluate`, then reload. Try it fresh on every review, re-reviews included: never carry over an earlier
+review's "unusable". Only if it still fails after that, say what failed (the step and the error) and write
+"Design: not compared".
+
 For each screen the PR adds or changes: open it in both, take a screenshot of each, and compare layout, hierarchy,
-components, copy, spacing and states. The prototype's data is invented, so compare structure, not numbers.
+components, copy, spacing and states. Use the prototype's bottom bar to show each state the PR handles (empty,
+loading, error, a form's errors). The prototype's data is invented, so compare structure, not numbers.
 Release one pages are reskins: same behaviour as the current app in the new design.
 
 ## 4. User flows

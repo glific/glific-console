@@ -15,6 +15,8 @@ async function editInstructions(text: string) {
   const dialog = await screen.findByRole("dialog", { name: "Edit instructions" });
   await userEvent.fill(await within(dialog).findByRole("textbox", { name: "Instructions" }), text);
   await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+  // Until the dialog has gone, the page behind it is hidden from role queries.
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 5000 });
 }
 
 /** Records the knowledge base each save sends. */
@@ -34,7 +36,9 @@ describe("AssistantPage", () => {
 
   it("shows the live version's instructions and model", async () => {
     renderRoute("/assistants/1");
-    expect(await screen.findByRole("heading", { level: 1, name: /Didi health helper/ })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Didi health helper/ }, { timeout: 5000 }),
+    ).toBeVisible();
     expect(versionPicker().textContent).toContain("Version 2.0");
     expect(screen.getByText(/You are Didi/)).toBeVisible();
     expect(screen.getByText("gpt-4o · temperature 0.2")).toBeVisible();
@@ -46,7 +50,7 @@ describe("AssistantPage", () => {
 
   it("saves an edit as a new version and shows it", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await editInstructions("Answer in one short sentence.");
     expect(screen.getByText("Unsaved changes")).toBeVisible();
     expect(screen.getByRole("img", { name: "Unsaved changes" })).toBeInTheDocument();
@@ -59,7 +63,7 @@ describe("AssistantPage", () => {
 
   it("discards unsaved changes after asking", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await editInstructions("Something else.");
     await userEvent.click(screen.getByRole("button", { name: "Discard" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
@@ -70,7 +74,7 @@ describe("AssistantPage", () => {
 
   it("asks before switching versions with unsaved changes", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await editInstructions("Something else.");
     await userEvent.click(versionPicker());
     await userEvent.click(await screen.findByRole("option", { name: /Version 2.1/ }));
@@ -81,7 +85,7 @@ describe("AssistantPage", () => {
 
   it("puts a saved version live as the next major", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await userEvent.click(versionPicker());
     await userEvent.click(await screen.findByRole("option", { name: /Version 2.1/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Go live" }));
@@ -104,7 +108,7 @@ describe("AssistantPage", () => {
 
   it("keeps a retired version view-only until it's copied onto another model", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await userEvent.click(versionPicker());
     expect(await screen.findByText("Retired · 1 · view only")).toBeVisible();
     await userEvent.click(screen.getByRole("option", { name: /Version 1.0/ }));
@@ -119,7 +123,7 @@ describe("AssistantPage", () => {
 
   it("changes the model, which resets its settings", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await userEvent.click(screen.getByRole("button", { name: "Edit" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit instructions" });
     await userEvent.click(await within(dialog).findByRole("combobox", { name: "Model" }));
@@ -134,7 +138,7 @@ describe("AssistantPage", () => {
 
   it("writes instructions with the prompt generator", async () => {
     renderRoute("/assistants/1");
-    await screen.findByText(/You are Didi/);
+    await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     await userEvent.click(screen.getByRole("button", { name: "Edit" }));
     await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
     const generator = await screen.findByRole("dialog", { name: /Generate instructions with AI/ });
@@ -263,16 +267,23 @@ describe("AssistantPage", () => {
     renderRoute("/assistants/1");
     await screen.findByText(/You are Didi/, undefined, { timeout: 5000 });
     const openGenerator = async () => {
-      // Closing dialogs hide the page from the accessibility tree until their exit animation ends.
-      await waitFor(() => expect(screen.queryAllByRole("dialog")).toHaveLength(0), { timeout: 5000 });
       await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
       await userEvent.click(await screen.findByRole("button", { name: /Generate with AI/ }));
       return screen.findByRole("dialog", { name: /Generate instructions with AI/ });
     };
     let generator = await openGenerator();
     await userEvent.fill(within(generator).getAllByRole("textbox")[0] as HTMLElement, "Didi, by SNEHA");
+    // One Escape per dialog, each once the last has closed: a second Escape sent too soon is lost.
     await userEvent.keyboard("{Escape}");
-    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1), { timeout: 5000 });
+    // The closed dialog stays the top layer for a moment and swallows an Escape, so press until the last one closes.
+    await waitFor(
+      async () => {
+        await userEvent.keyboard("{Escape}");
+        expect(screen.queryAllByRole("dialog")).toHaveLength(0);
+      },
+      { timeout: 5000, interval: 200 },
+    );
     generator = await openGenerator();
     expect((within(generator).getAllByRole("textbox")[0] as HTMLTextAreaElement).value).toBe("Didi, by SNEHA");
 

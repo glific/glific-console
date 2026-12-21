@@ -115,7 +115,7 @@ export function bigQueryData(credential: ProviderCredential) {
 }
 
 export const providerHandlers = [
-  glificApi.query("ProviderSettings", ({ variables }) => {
+  glificApi.query("IntegrationSettings", ({ variables }) => {
     const { shortcode } = variables as { shortcode: string };
     if (shortcode === "bigquery") return HttpResponse.json(bigQueryData(bigQueryCredential));
     if (shortcode === "google_cloud_storage") {
@@ -134,12 +134,12 @@ export const providerHandlers = [
     }
     return HttpResponse.json(providerData(null));
   }),
-  glificApi.mutation("UpdateProviderCredential", ({ variables }) =>
+  glificApi.mutation("UpdateIntegrationCredential", ({ variables }) =>
     HttpResponse.json({
       data: { updateCredential: { credential: { id: (variables as { id: string }).id }, errors: null } },
     }),
   ),
-  glificApi.mutation("CreateProviderCredential", () =>
+  glificApi.mutation("CreateIntegrationCredential", () =>
     HttpResponse.json({ data: { createCredential: { credential: { id: "12" }, errors: null } } }),
   ),
 ];

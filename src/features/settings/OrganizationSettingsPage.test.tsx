@@ -16,7 +16,11 @@ function captureUpdate() {
   worker.use(
     glificApi.mutation("UpdateOrganizationSettings", ({ variables }) => {
       calls.push(variables as (typeof calls)[number]);
-      return HttpResponse.json({ data: { updateOrganization: { organization: { id: "1" }, errors: null } } });
+      return HttpResponse.json({
+        data: {
+          updateOrganization: { organization: { id: "1" }, errors: null },
+        },
+      });
     }),
   );
   return calls;
@@ -28,7 +32,10 @@ function withSetting(setting: Partial<typeof organizationSettings.setting>) {
       HttpResponse.json({
         data: {
           organization: {
-            organization: { ...organizationSettings, setting: { ...organizationSettings.setting, ...setting } },
+            organization: {
+              ...organizationSettings,
+              setting: { ...organizationSettings.setting, ...setting },
+            },
           },
         },
       }),
@@ -67,14 +74,16 @@ describe("Settings: Organisation", () => {
       "href",
       "/settings/web-channel",
     );
-    const integrations = await screen.findByRole("navigation", { name: "Integrations" });
+    const integrations = await screen.findByRole("navigation", {
+      name: "Integrations",
+    });
     await expect
       .poll(() =>
         within(integrations)
           .queryAllByRole("link")
           .map((link) => link.textContent),
       )
-      .toEqual(["BigQuery", "Exotel", "Google Cloud Storage", "Google sheet", "Google Slides", "Gupshup", "Maytapi"]);
+      .toEqual(["BigQuery", "Exotel", "Google Cloud Storage", "Google Sheet", "Google Slides", "Gupshup", "Maytapi"]);
     expect(within(integrations).getByRole("link", { name: "BigQuery" })).toHaveAttribute("href", "/settings/bigquery");
     expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute("href", "/settings/gupshup");
   });
@@ -83,7 +92,11 @@ describe("Settings: Organisation", () => {
     const calls = captureUpdate();
     renderRoute("/settings/organization");
     await userEvent.fill(await nameField(), "Protsahan");
-    await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
+    await userEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Email me when the balance runs low",
+      }),
+    );
     await userEvent.fill(screen.getByRole("spinbutton", { name: "Low balance at ($)" }), "20");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await expect.poll(() => calls.length).toBe(1);
@@ -94,7 +107,11 @@ describe("Settings: Organisation", () => {
         activeLanguageIds: ["1", "2"],
         defaultLanguageId: "1",
         signaturePhrase: "glific-secret",
-        setting: { sendWarningMail: true, lowBalanceThreshold: "20", criticalBalanceThreshold: "5" },
+        setting: {
+          sendWarningMail: true,
+          lowBalanceThreshold: "20",
+          criticalBalanceThreshold: "5",
+        },
       },
     });
     expect(await screen.findByText("Settings saved")).toBeVisible();
@@ -136,7 +153,11 @@ describe("Settings: Organisation", () => {
   });
 
   it("asks for the thresholds only when warning emails are on", async () => {
-    withSetting({ sendWarningMail: true, lowBalanceThreshold: "", criticalBalanceThreshold: "-1" });
+    withSetting({
+      sendWarningMail: true,
+      lowBalanceThreshold: "",
+      criticalBalanceThreshold: "-1",
+    });
     const calls = captureUpdate();
     renderRoute("/settings/organization");
     await userEvent.fill(await nameField(), "Protsahan");
@@ -145,14 +166,24 @@ describe("Settings: Organisation", () => {
     expect(screen.getByText("Threshold value should not be negative!")).toBeVisible();
     expect(calls).toHaveLength(0);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Email me when the balance runs low" }));
+    await userEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Email me when the balance runs low",
+      }),
+    );
     expect(screen.queryByRole("spinbutton", { name: "Low balance at ($)" })).toBeNull();
   });
 
   it("saves without a stored phone number while the number is read-only", async () => {
     worker.use(
       glificApi.query("OrganizationSettings", () =>
-        HttpResponse.json({ data: { organization: { organization: { ...organizationSettings, contact: null } } } }),
+        HttpResponse.json({
+          data: {
+            organization: {
+              organization: { ...organizationSettings, contact: null },
+            },
+          },
+        }),
       ),
     );
     const calls = captureUpdate();
@@ -167,7 +198,9 @@ describe("Settings: Organisation", () => {
     withSetting({ allowBotNumberUpdate: true });
     const calls = captureUpdate();
     renderRoute("/settings/organization");
-    const phone = await screen.findByRole("textbox", { name: "Organisation phone number" });
+    const phone = await screen.findByRole("textbox", {
+      name: "Organisation phone number",
+    });
     await expect.element(phone).toHaveValue("917834811114");
     await userEvent.fill(phone, "919999999999");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -185,7 +218,12 @@ describe("Settings: Organisation", () => {
     worker.use(
       glificApi.mutation("UpdateOrganizationSettings", () =>
         HttpResponse.json({
-          data: { updateOrganization: { organization: null, errors: [{ key: "name", message: "Name is taken" }] } },
+          data: {
+            updateOrganization: {
+              organization: null,
+              errors: [{ key: "name", message: "Name is taken" }],
+            },
+          },
         }),
       ),
     );
@@ -223,7 +261,9 @@ describe("Settings: Organisation", () => {
       ),
       glificApi.query("QualityRating", () => {
         asked = true;
-        return HttpResponse.json({ data: { qualityRating: { currentLimit: "TIER_10K" } } });
+        return HttpResponse.json({
+          data: { qualityRating: { currentLimit: "TIER_10K" } },
+        });
       }),
     );
     renderRoute("/settings/organization");
@@ -235,7 +275,11 @@ describe("Settings: Organisation", () => {
   it("shows an error with a retry when the settings don't load", async () => {
     worker.use(glificApi.query("OrganizationSettings", () => HttpResponse.json({ errors: [{ message: "boom" }] })));
     renderRoute("/settings/organization");
-    expect(await screen.findByRole("heading", { name: "Couldn't load the organisation settings" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Couldn't load the organisation settings",
+      }),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 
@@ -246,14 +290,23 @@ describe("Settings: Organisation", () => {
       ),
     );
     renderRoute("/settings/organization");
-    expect(await screen.findByRole("heading", { name: "Couldn't load the organisation settings" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Couldn't load the organisation settings",
+      }),
+    ).toBeVisible();
   });
 
   it("is open to admins only, as in the current app", async () => {
     for (const roles of [["Manager"], ["Staff"], ["Counsellor"]]) {
       worker.use(currentUserWithRoles(roles));
       const { unmount } = renderRoute("/settings/organization");
-      expect(await screen.findByRole("heading", { level: 1, name: /permission|access/i })).toBeVisible();
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: /permission|access/i,
+        }),
+      ).toBeVisible();
       expect(screen.queryByRole("textbox", { name: "Organisation name" })).toBeNull();
       unmount();
     }

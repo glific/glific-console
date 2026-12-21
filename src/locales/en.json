@@ -287,7 +287,8 @@
     "businessAccount": "Business account",
     "listButton": "View options",
     "sendLocation": "Send location",
-    "templateFooter": "Template"
+    "templateFooter": "Template",
+    "typeMessage": "Type a message"
   },
   "ai": {
     "name": "Glific AI",
@@ -741,6 +742,201 @@
       "openCurrentApp": "Open in the current app"
     }
   },
+  "interactiveMessages": {
+    "title": "Interactive messages",
+    "description": "Reply buttons, lists and location requests, so contacts can answer in a flow with a tap.",
+    "new": "New interactive message",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "actions": "Actions for {{name}}",
+    "languages": "Languages",
+    "missing": "not written yet",
+    "notWritten": "Not written in {{language}} yet",
+    "listWithOptions_one": "List · {{count}} option",
+    "listWithOptions_other": "List · {{count}} options",
+    "types": {
+      "QUICK_REPLY": "Reply buttons",
+      "LIST": "List",
+      "LOCATION_REQUEST_MESSAGE": "Location request"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "message": "Message",
+      "languages": "Languages",
+      "actions": "Actions"
+    },
+    "list": {
+      "search": "Search names and tags",
+      "allTypes": "All types",
+      "count_one": "{{count}} message",
+      "count_other": "{{count}} messages",
+      "view": "View",
+      "asList": "List",
+      "asGallery": "Gallery",
+      "error": "Couldn't load interactive messages",
+      "empty": {
+        "title": "No interactive messages yet",
+        "description": "Send reply buttons, a list, or a location request inside a conversation, so people can answer with a tap."
+      },
+      "noResults": {
+        "title": "No results found",
+        "description": "Try a shorter word, or clear the filters."
+      },
+      "clearFilters": "Clear search and filters",
+      "allTags": "All tags"
+    },
+    "message": {
+      "error": "Couldn't load the interactive message",
+      "notFound": "Interactive message not found",
+      "back": "Back to interactive messages",
+      "options": "Options",
+      "tag": "Tag",
+      "previewIn": "Preview in",
+      "notWrittenFallback": "Contacts who use {{language}} get the default language until it's written.",
+      "write": "Write it",
+      "notFoundDescription": "It may have been deleted, or the link is wrong.",
+      "position": "{{position}} of {{total}}",
+      "previous": "Previous message",
+      "next": "Next message",
+      "more": "More actions",
+      "notWritten": "not written"
+    },
+    "preview": {
+      "business": "Your organisation",
+      "showListOpen": "Show the list opened",
+      "header": "Header",
+      "body": "Body text",
+      "footer": "Footer",
+      "button": "Button",
+      "caption": "What the contact sees"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete “{{name}}”?",
+      "description": "Flows that use it stop at that step until you pick another message there. This can't be undone.",
+      "confirm": "Delete",
+      "done": "Deleted “{{name}}”",
+      "failed": "Couldn't delete the message"
+    },
+    "duplicate": {
+      "action": "Duplicate",
+      "name": "{{name}} copy",
+      "done": "Duplicated as “{{name}}”, with its translations",
+      "failed": "Couldn't duplicate the message"
+    },
+    "form": {
+      "newTitle": "New interactive message",
+      "editTitle": "Edit “{{name}}”",
+      "type": "Message type",
+      "typeHints": {
+        "QUICK_REPLY": "Up to 3 buttons to tap",
+        "LIST": "One button opens up to 10 options",
+        "LOCATION_REQUEST_MESSAGE": "Asks them to share a pin"
+      },
+      "languages": "Language",
+      "hasErrors": "has errors",
+      "title": "Title",
+      "sendWithTitle": "Also show it as a title above the message",
+      "body": "Message text",
+      "optional": " (optional)",
+      "count": "{{length}}/{{limit}}",
+      "buttons": "Reply buttons",
+      "button": "Button {{number}}",
+      "addButton": "Add a reply button",
+      "removeButton": "Remove button {{number}}",
+      "footer": "Footer",
+      "listButton": "List button",
+      "listButtonHint": "The button contacts tap to open the list.",
+      "section": "Section {{number}}",
+      "sectionTitle": "Section title",
+      "removeSection": "Remove section {{number}}",
+      "addSection": "Add a section",
+      "option": "Option {{number}}",
+      "optionDescription": "Description",
+      "addOption": "Add an option",
+      "removeOption": "Remove option {{number}}",
+      "attachment": "Attachment",
+      "attachmentKinds": {
+        "image": "Image",
+        "video": "Video",
+        "document": "Document"
+      },
+      "attachmentUrl": "Attachment URL",
+      "dynamic": "The link uses contact variables",
+      "dynamicHint": "A link with variables can't be checked in advance: make sure it opens for every contact.",
+      "tag": "Tag",
+      "tagHint": "Tags help you find and filter messages later.",
+      "save": "Save",
+      "checkingLink": "Checking the link…",
+      "created": "Interactive message created",
+      "updated": "Interactive message saved",
+      "saveFailed": "Couldn't save the message",
+      "requiredNote": "Needed to save. Everything marked Optional can be left out.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Pick a district",
+      "nameHint": "Names it in the Library, and is its title when it's shown above the message.",
+      "translatingHint": "The same message as {{language}}: its buttons and rows are set there. Here only the words change.",
+      "messageSection": "Message",
+      "bodyPlaceholder": "Write the message in {{language}}.",
+      "notWrittenYet": "Not written yet",
+      "formatting": {
+        "label": "Formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "strikethrough": "Strikethrough"
+      },
+      "buttonsHint": " · {{count}} of {{max}} · up to {{limit}} characters each",
+      "optionalSection": "Optional",
+      "add": {
+        "footer": "Add a footer",
+        "attachment": "Add an attachment",
+        "tag": "Add a tag"
+      },
+      "removeShort": "Remove",
+      "remove": "Remove the {{part}}",
+      "footerPlaceholder": "A short line under the message",
+      "attachmentType": "Attachment type",
+      "pickType": "Pick a type",
+      "publicLink": "The link must be public.",
+      "pickTag": "Pick a tag",
+      "gaps": "Still needs {{gaps}}. Each is marked below.",
+      "gap": {
+        "name": "a name",
+        "shorterName": "a shorter name ({{max}} characters at most)",
+        "title": "a title in each language",
+        "shorterTitle": "a shorter title ({{max}} characters at most)",
+        "body": "the message",
+        "shorterBody": "a message that fits ({{max}} characters at most)",
+        "buttons": "text for each reply button",
+        "shorterButtons": "shorter reply buttons ({{max}} characters at most)",
+        "uniqueButtons": "a different label for each reply button",
+        "list": "the list button's text, each section title and each option",
+        "shorterListButton": "a shorter list button ({{max}} characters at most)",
+        "shorterSectionTitles": "shorter section titles ({{max}} characters at most)",
+        "shorterOptions": "shorter option titles ({{max}} characters at most)",
+        "shorterDescriptions": "shorter option descriptions ({{max}} characters at most)",
+        "uniqueOptions": "a different title for each option",
+        "noEmoji": "option titles without emoji",
+        "attachment": "the attachment type and link",
+        "footer": "a shorter footer ({{max}} characters at most)"
+      }
+    },
+    "errors": {
+      "required": "Required",
+      "nameRequired": "Give it a name, so you can find it in the Library.",
+      "titleRequired": "Title is required",
+      "bodyRequired": "Write the message people will see.",
+      "max": "At most {{max}} characters",
+      "uniqueButton": "Each button needs a different label",
+      "uniqueOption": "Each option needs a different title",
+      "noEmoji": "Emojis aren't allowed in option titles",
+      "mediaUrl": "Add the attachment's link",
+      "mediaMissing": "Pick a type and add a link, or remove the attachment",
+      "mediaInvalid": "This link doesn't open as that kind of file"
+    },
+    "about": "About interactive messages"
+  },
   "settings": {
     "title": "Settings",
     "saved": "Settings saved",
@@ -793,6 +989,63 @@
         "lowBalanceThreshold": "Low balance threshold is required.",
         "criticalBalanceThreshold": "Critical balance threshold is required."
       }
+    },
+    "providers": {
+      "active": "Active",
+      "connected": "Connected",
+      "serviceAccount": "Service account key (JSON)",
+      "bucket": "Bucket name",
+      "required": "{{label}} is required.",
+      "placeholder": "Enter {{label}} here",
+      "locked": "Credentials locked",
+      "notSet": "N/A",
+      "confirm": "Continue",
+      "loadError": "Couldn't load this integration",
+      "notFound": "This integration doesn't exist",
+      "notFoundHint": "Pick an integration from the list.",
+      "gupshupConfirm": {
+        "title": "Confirm your credentials",
+        "description": "Once submitted, these credentials cannot be changed. Are you sure you want to continue?"
+      },
+      "maytapiConfirm": {
+        "title": "Are you sure you want to change these credentials?",
+        "description": "All information related to this account will be deleted. All data has already been backed up in BigQuery."
+      },
+      "currentApp": {
+        "title": "{{name}} opens in the current app",
+        "description": "Its settings need a file upload, which isn't here yet.",
+        "open": "Open in the current app"
+      }
+    }
+  },
+  "account": {
+    "title": "My account",
+    "details": "Profile",
+    "name": "Name",
+    "phone": "Phone number",
+    "email": "Email",
+    "loadError": "Couldn't load your account",
+    "language": {
+      "title": "Glific's language",
+      "label": "Language",
+      "placeholder": "Available languages",
+      "required": "Pick a language."
+    },
+    "password": {
+      "title": "Password",
+      "hint": "To change your password, first get a code on WhatsApp.",
+      "sendCode": "Send a code to my WhatsApp",
+      "resend": "Send the code again",
+      "sending": "Sending",
+      "codeSent": "Code sent to your WhatsApp",
+      "sendError": "Couldn't send a code to {{phone}}.",
+      "code": "Code",
+      "codeHint": "Please confirm the OTP received at your WhatsApp number.",
+      "newPassword": "New password",
+      "saved": "Password updated successfully!",
+      "invalidCode": "Please enter a valid OTP",
+      "tooManyAttempts": "Too many attempts, please retry after sometime.",
+      "error": "Sorry! An error occurred!"
     }
   },
   "staff": {
