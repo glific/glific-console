@@ -15,20 +15,64 @@ export type FormErrors = Record<string, string>;
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 
+/** Why a field has its error, so the summary can say what to do about it. */
+export type Reason = "required" | "max" | "unique" | "emoji";
+
+interface ValidateOptions {
+  attachmentAdded?: boolean;
+}
+
 /** The current app's rules, for every language that's saved. */
-export function validate(
-  form: MessageForm,
-  baseLanguageId: string,
-  t: TFunction,
-  { attachmentAdded = false }: { attachmentAdded?: boolean } = {},
-): FormErrors {
+export function validate(form: MessageForm, baseLanguageId: string, t: TFunction, options: ValidateOptions = {}) {
+  return check(form, baseLanguageId, t, options).errors;
+}
+
+/** What's still wrong, in the form's order, for the summary at its top. */
+export function gapsOf(form: MessageForm, baseLanguageId: string, t: TFunction, options: ValidateOptions = {}) {
+  const { reasons } = check(form, baseLanguageId, t, options);
+  const found = new Set<Gap>();
+  for (const [key, reason] of Object.entries(reasons)) {
+    const [languageId, field] = key.split(".");
+    if (key === "media") found.add("attachment");
+    else if (field === "title" && languageId === baseLanguageId) found.add(reason === "max" ? "shorterName" : "name");
+    else if (field === "title") found.add(reason === "max" ? "shorterTitle" : "title");
+    else if (field === "body") found.add(reason === "max" ? "shorterBody" : "body");
+    else if (field === "buttons") found.add(reason === "unique" ? "uniqueButtons" : "buttons");
+    else if (field === "listButton" || field === "sections") {
+      found.add(reason === "unique" ? "uniqueOptions" : reason === "emoji" ? "noEmoji" : "list");
+    } else if (field === "footer") found.add("footer");
+  }
+  return GAPS.filter((gap) => found.has(gap));
+}
+
+export const GAPS = [
+  "name",
+  "shorterName",
+  "title",
+  "shorterTitle",
+  "body",
+  "shorterBody",
+  "buttons",
+  "uniqueButtons",
+  "list",
+  "uniqueOptions",
+  "noEmoji",
+  "attachment",
+  "footer",
+] as const;
+export type Gap = (typeof GAPS)[number];
+
+function check(form: MessageForm, baseLanguageId: string, t: TFunction, { attachmentAdded = false }: ValidateOptions) {
   const errors: FormErrors = {};
+  const reasons: Record<string, Reason> = {};
   const shape = form.texts[baseLanguageId];
-  const set = (key: string, message: string) => {
-    errors[key] ??= message;
+  const set = (key: string, message: string, reason: Reason = "required") => {
+    if (key in errors) return;
+    errors[key] = message;
+    reasons[key] = reason;
   };
   const max = (key: string, value: string, limit: number) => {
-    if (value.length > limit) set(key, t("interactiveMessages.errors.max", { max: limit }));
+    if (value.length > limit) set(key, t("interactiveMessages.errors.max", { max: limit }), "max");
   };
 
   for (const languageId of writtenLanguages(form, baseLanguageId)) {
@@ -51,7 +95,7 @@ export function validate(
         const key = at(`buttons.${i}`);
         if (!button.trim()) set(key, t("interactiveMessages.errors.required"));
         max(key, button, LIMITS.button);
-        if (seen.has(button.trim())) set(key, t("interactiveMessages.errors.uniqueButton"));
+        if (seen.has(button.trim())) set(key, t("interactiveMessages.errors.uniqueButton"), "unique");
         seen.add(button.trim());
       });
     }
@@ -66,9 +110,9 @@ export function validate(
         section.options.forEach((option, o) => {
           const key = at(`sections.${s}.options.${o}.title`);
           if (!option.title.trim()) set(key, t("interactiveMessages.errors.required"));
-          if (EMOJI.test(option.title)) set(key, t("interactiveMessages.errors.noEmoji"));
+          if (EMOJI.test(option.title)) set(key, t("interactiveMessages.errors.noEmoji"), "emoji");
           max(key, option.title, LIMITS.optionTitle);
-          if (seen.has(option.title.trim())) set(key, t("interactiveMessages.errors.uniqueOption"));
+          if (seen.has(option.title.trim())) set(key, t("interactiveMessages.errors.uniqueOption"), "unique");
           seen.add(option.title.trim());
           max(at(`sections.${s}.options.${o}.description`), option.description, LIMITS.optionDescription);
         });
@@ -82,28 +126,7 @@ export function validate(
   if (form.type === "QUICK_REPLY" && attachmentAdded && !form.media) {
     set("media", t("interactiveMessages.errors.mediaMissing"));
   }
-  return errors;
-}
-
-export const GAPS = ["name", "title", "body", "buttons", "list", "attachment", "footer"] as const;
-export type Gap = (typeof GAPS)[number];
-
-/** What's still missing, in the form's order, for the summary at its top. */
-export function gapsOf(errors: FormErrors, baseLanguageId: string): Gap[] {
-  const found = new Set<Gap>();
-  for (const key of Object.keys(errors)) {
-    if (key === "media") {
-      found.add("attachment");
-      continue;
-    }
-    const [languageId, field] = key.split(".");
-    if (field === "title") found.add(languageId === baseLanguageId ? "name" : "title");
-    else if (field === "body") found.add("body");
-    else if (field === "buttons") found.add("buttons");
-    else if (field === "listButton" || field === "sections") found.add("list");
-    else if (field === "footer") found.add("footer");
-  }
-  return GAPS.filter((gap) => found.has(gap));
+  return { errors, reasons };
 }
 
 /**

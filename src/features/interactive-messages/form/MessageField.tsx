@@ -1,3 +1,4 @@
+import { CircleAlertIcon } from "lucide-react";
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -107,7 +108,12 @@ export function MessageField({
         <Input {...control} onChange={(event) => onChange(event.target.value)} />
       )}
       {hint ? <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription> : null}
-      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
+      {error ? (
+        <FieldError id={`${id}-error`} className="flex items-start gap-1.5">
+          <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+          {error}
+        </FieldError>
+      ) : null}
     </Field>
   );
 }

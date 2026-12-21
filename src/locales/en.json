@@ -903,10 +903,16 @@
       "gaps": "Still needs {{gaps}}. Each is marked below.",
       "gap": {
         "name": "a name",
+        "shorterName": "a shorter name",
         "title": "a title in each language",
+        "shorterTitle": "a shorter title",
         "body": "the message",
+        "shorterBody": "a message that fits (1024 characters at most)",
         "buttons": "text for each reply button (20 characters at most)",
+        "uniqueButtons": "a different label for each reply button",
         "list": "the list button's text, each section title and each option (24 characters at most)",
+        "uniqueOptions": "a different title for each option",
+        "noEmoji": "option titles without emoji",
         "attachment": "the attachment type and link",
         "footer": "a shorter footer"
       }

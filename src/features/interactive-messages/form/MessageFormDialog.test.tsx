@@ -58,6 +58,20 @@ describe("MessageFormDialog", () => {
     await expect.poll(() => screen.queryByText("Give it a name, so you can find it in the Library.")).toBeNull();
   });
 
+  it("says what to fix when something is too long or repeated, not missing", async () => {
+    renderRoute("/interactive-message/add");
+    await openForm("New interactive message");
+    await userEvent.fill(field("Name"), "n".repeat(61));
+    await userEvent.fill(field("Message text"), "Hello");
+    await userEvent.fill(field("Button 1"), "Yes");
+    await userEvent.click(screen.getByRole("button", { name: "Add a reply button" }));
+    await userEvent.fill(field("Button 2"), "Yes");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/^Still needs/)).toHaveTextContent(
+      "Still needs a shorter name, a different label for each reply button. Each is marked below.",
+    );
+  });
+
   it("formats the selected words the WhatsApp way", async () => {
     renderRoute("/interactive-message/add");
     await openForm("New interactive message");

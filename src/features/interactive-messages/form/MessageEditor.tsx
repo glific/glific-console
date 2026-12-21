@@ -1,4 +1,4 @@
-import { PlusIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, PlusIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -154,7 +154,8 @@ export function MessageEditor({
   };
 
   const busy = checking || save.isPending;
-  const gaps = gapsOf(shownErrors, baseLanguageId);
+  const found = showErrors ? gapsOf(form, baseLanguageId, t, { attachmentAdded: parts.attachment }) : [];
+  const gaps = mediaError && !found.includes("attachment") ? [...found, "attachment" as const] : found;
   const withErrors = new Set(
     Object.keys(shownErrors).flatMap((key) => (key === "media" ? [] : [key.split(".")[0] ?? ""])),
   );
@@ -205,7 +206,13 @@ export function MessageEditor({
               <ReferenceLanguage.Provider value={languageName(baseLanguageId)}>
                 <div className="flex max-w-2xl min-w-72 flex-1 flex-col gap-section">
                   {gaps.length > 0 ? (
-                    <Alert id={GAPS_SUMMARY} tabIndex={-1} variant="destructive" className="scroll-mt-6">
+                    <Alert
+                      id={GAPS_SUMMARY}
+                      tabIndex={-1}
+                      variant="destructive"
+                      className="scroll-mt-6 border-destructive/20 bg-destructive/10"
+                    >
+                      <CircleAlertIcon aria-hidden="true" />
                       <AlertDescription>
                         {t("interactiveMessages.form.gaps", {
                           gaps: gaps.map((gap) => t(`interactiveMessages.form.gap.${gap}`)).join(", "),
