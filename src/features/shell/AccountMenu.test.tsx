@@ -34,10 +34,7 @@ describe("account menu", () => {
     worker.use(currentUserWithRoles(["Manager"]));
     renderRoute("/");
     await openAccountMenu();
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute(
-      "href",
-      `${location.origin}/staff-management`,
-    );
+    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings/staff");
     expect(screen.queryByRole("menuitem", { name: "Organizations" })).toBeNull();
   });
 

@@ -11,6 +11,7 @@ describe("parseEnv", () => {
       VITE_POSTHOG_KEY: null,
       VITE_POSTHOG_HOST: "https://us.i.posthog.com",
       VITE_RECAPTCHA_SITE_KEY: null,
+      VITE_WEB_CHANNEL_URL: null,
     });
     const env = parseEnv({
       VITE_BACKEND_URL: "https://api.glific.test:4001/",

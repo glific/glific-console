@@ -160,7 +160,8 @@ export const moreSections: CatalogSection[] = [
     group: "Components",
     id: "pickers",
     title: "Pickers and inputs",
-    description: "Combobox (single and multi), date and time pickers, server search select, search, file upload.",
+    description:
+      "Combobox (single and multi), date and time pickers, server search select, search, colour, file upload.",
     content: <PickersDemo />,
   },
   {
@@ -175,7 +176,7 @@ export const moreSections: CatalogSection[] = [
     group: "Components",
     id: "feedback",
     title: "Feedback and status",
-    description: "Alert, Progress, StatusDot, StatTile, HelpTip, Kbd",
+    description: "Alert (default, destructive, warning), Progress, StatusDot, StatTile, HelpTip, Kbd",
     content: (
       <div className="flex w-full flex-col gap-stack">
         <div className="grid gap-stack md:grid-cols-2">
@@ -188,6 +189,10 @@ export const moreSections: CatalogSection[] = [
             <AlertCircleIcon />
             <AlertTitle>Webhook failing</AlertTitle>
             <AlertDescription>12 contacts are stuck at “Send certificate”.</AlertDescription>
+          </Alert>
+          <Alert variant="warning">
+            <AlertTitle>The web channel is off</AlertTitle>
+            <AlertDescription>Your settings are kept until you turn it back on.</AlertDescription>
           </Alert>
         </div>
         <DemoRow label="Progress">

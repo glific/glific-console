@@ -22,6 +22,8 @@ interface PageHeaderProps extends Omit<ComponentProps<"header">, "title"> {
   /** The pages above this one, outermost first; the title is the current page. */
   breadcrumbs?: readonly Crumb[];
   sections?: ReactNode;
+  /** 2 when the page sits inside another page's header, as a Settings tab does. */
+  headingLevel?: 1 | 2;
 }
 
 export function PageHeader({
@@ -30,9 +32,11 @@ export function PageHeader({
   actions,
   breadcrumbs,
   sections,
+  headingLevel = 1,
   className,
   ...props
 }: PageHeaderProps) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   const { t } = useTranslation();
   return (
     <header data-slot="page-header" className={cn("flex flex-col gap-stack", className)} {...props}>
@@ -54,7 +58,7 @@ export function PageHeader({
               </BreadcrumbList>
             </Breadcrumb>
           ) : null}
-          <h1 className="text-title">{title}</h1>
+          <Heading className={headingLevel === 1 ? "text-title" : "text-heading"}>{title}</Heading>
           {description ? <p className="text-body text-muted-foreground">{description}</p> : null}
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-inline">{actions}</div> : null}

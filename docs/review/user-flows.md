@@ -105,6 +105,95 @@ and can't be typed into; the copy button still copies the number.
 
 **Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
 
+## Staff (admins and managers)
+
+**See the staff**: Settings › Staff → `/settings/staff` lists everyone with their phone, role badges and collections
+→ search by name → "No staff match your search" for a name nobody has → sort by name both ways.
+
+**Edit a member**: a row's ⋯ › Change role → name, role, collections, and for a member whose only role is Staff, "Can chat
+with contacts from assigned collections only" → change the role to Manager → the checkbox goes → Save → one request
+with only the roles that changed → "Staff member saved". An admin who takes Admin away from themselves is logged out.
+
+**Remove a member**: ⋯ › Remove → "Remove {name}?" → Remove → the row goes and "{name} removed" shows.
+
+**Remove several**: tick rows (or Select all) → the bar says "N selected" → Remove → "Remove N staff members?" →
+Remove → "N staff members removed" and the selection clears. Locked rows have a disabled checkbox and no ⋯ menu.
+
+**Who can do what**: the organisation's own number and Glific admins have no Edit or Remove; an admin can't give the
+Glific admin role. A manager sees only the Staff tab, can't edit admins, and can't change roles (the field is
+disabled with "Only admins can change roles."). Staff can't open `/settings/staff`.
+
+## Web channel (admins, when the organisation has it)
+
+**Set it up**: Settings › Web channel → "Chat on your website" is off → turn it on → the test link, display picture,
+display name (with a 30-character count), brand colour with its preview, About the organisation and the signing
+secret appear → upload a picture (a file over the limit says so before uploading) → fill the required fields → Save →
+"Web channel saved", and a signing secret appears if you left it blank.
+
+**Check the form**: clear the display name → Save → "Display name is required." → type a colour close to white → the
+preview warns and Save says "Pick a colour that is not this close to white." → type `abc` in the colour and leave the
+field → it becomes `#AABBCC`. Nothing below the switch is checked while it's off.
+
+**Turn it off / replace the secret**: switch off → Save → "Turn off the web channel?" → Turn off → "The web channel is
+off." shows, and the settings are kept. With it on, change the signing secret → Save → "Replace the signing secret?".
+
+**Roles**: managers and staff can't open `/settings/web-channel`; the tab shows only when the web channel is enabled.
+
+## Gupshup (admins)
+
+**Connect**: Settings › Gupshup (under integrations) → "Not connected" → App name, API key and App ID, each required
+(a value the backend holds as `NA` shows empty) → Save → "Confirm your credentials" lists all three → Submit →
+"Gupshup connected", or Gupshup's own reason (for example "App Name and/or App ID invalid") when it refuses them.
+Cancel in the dialog keeps what you typed.
+
+**Connected**: with all three set the page shows a "Connected" badge and "Active"; App name and API key are read-only,
+App ID is hidden and Save stays disabled, with a hint that only Glific support changes them, as in the current app.
+
+**Roles**: managers and staff can't open `/settings/gupshup`. Maytapi opens here too; the other integrations still
+open in the current app.
+
+## Flows (admins)
+
+**Default flow**: Settings › Flows → tick "Default flow" → pick a flow, days, and either "All day" or a start and stop
+time → once days are picked, "Select flow" for the other days and times appears → Save → "Flows saved". A stop time of
+12 AM says "End time cannot be 12 AM."; no days says "Please select days.".
+
+**Other flows**: tick "New contact flow", "Optin flow" or "Regular expression flow" to enable its fields; each needs a
+flow, and the regular expression flow also needs an expression. Unticking one and saving clears it. Only published
+flows are offered. Cancel puts back what was saved.
+
+**Roles**: managers and staff can't open `/settings/flows`.
+
+## Maytapi (admins)
+
+**Set it up**: Settings › Maytapi → "Active", Product ID and Token → Save with Active ticked and a field empty →
+"Product ID is required." → fill both → Save → "Are you sure you want to change these credentials?" → Save →
+"Maytapi saved", or Maytapi's own reason when the sync can't start. Inactive, only Token is required.
+
+**Roles**: managers and staff can't open `/settings/maytapi`.
+
+## BigQuery (admins)
+
+**Connect**: Settings › BigQuery → "Connected" when active → "Service account key (JSON)" is empty even when a key is
+saved, with "A key is saved…" under it → paste a key that isn't JSON → Save → "…this isn't valid JSON." → paste the
+JSON key file → Save → "BigQuery saved", or BigQuery's own reason when the key can't write to it.
+
+**Keep the key**: untick Active → Save → the saved key and the fixed BigQuery URL are sent unchanged.
+
+**Roles**: managers and staff can't open `/settings/bigquery`.
+
+**Google Sheet and Google Slides** (`/settings/google_sheets`, `/settings/google_slides`) work the same way with their
+own service account key: empty when one is saved, checked as JSON, kept when left blank. **Google Cloud Storage**
+(`/settings/google_cloud_storage`) adds "Bucket name", shown and editable.
+
+## Exotel (admins)
+
+**Set it up**: Settings › Exotel → Active, "Exotel number", "Flow to start" and "Call direction" (starts as
+`incoming`) → with Active ticked every field is required → Save → "Exotel saved". These are the fields the backend
+stores; the prototype's Account SID, API key and API token have nowhere to go yet.
+
+**Roles**: managers and staff can't open `/settings/exotel`.
+
 ## Design system (Glific admins)
 
 **Browse components**: `/design-system` → every section renders → open each dialog, menu and picker demo and close

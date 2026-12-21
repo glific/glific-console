@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { UnsavedChangesGuard } from "@/components/form/UnsavedChangesGuard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Assistant } from "../api";
-import { ConfirmDialog } from "../ConfirmDialog";
 import { InstructionsPanel } from "../instructions/InstructionsPanel";
 import { type AssistantModel, configForModel, defaultModelName, findModel, versionLock } from "../models";
 import { type AssistantVersion, defaultVersion, sortVersions } from "../versions";

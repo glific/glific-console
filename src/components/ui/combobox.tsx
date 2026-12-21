@@ -158,6 +158,8 @@ function Combobox(props: ComboboxProps) {
           <div
             ref={fieldRef}
             data-slot="combobox-field"
+            // Marks the greyed-out chips as part of a disabled control, which contrast rules exempt.
+            aria-disabled={disabled || undefined}
             className={cn(
               "flex min-h-8 w-full flex-wrap items-center gap-1.5 rounded-lg border border-input px-2 py-1.5 transition-colors has-aria-expanded:border-ring has-aria-expanded:ring-3 has-aria-expanded:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-disabled:opacity-50",
               className,

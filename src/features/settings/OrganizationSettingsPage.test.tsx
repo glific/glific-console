@@ -58,17 +58,14 @@ describe("Settings: Organisation", () => {
     renderRoute("/settings/organization");
     const general = await screen.findByRole("navigation", { name: "Settings" });
     expect(within(general).getByRole("link", { name: "Organisation" })).toHaveAttribute("aria-current", "page");
-    expect(within(general).getByRole("link", { name: "Flows" })).toHaveAttribute(
-      "href",
-      `${location.origin}/settings/organization-flows`,
-    );
+    expect(within(general).getByRole("link", { name: "Flows" })).toHaveAttribute("href", "/settings/flows");
     expect(within(general).getByRole("link", { name: "Billing" })).toHaveAttribute(
       "href",
       `${location.origin}/settings/billing`,
     );
     expect(await within(general).findByRole("link", { name: "Web channel" })).toHaveAttribute(
       "href",
-      `${location.origin}/settings/web_channel`,
+      "/settings/web-channel",
     );
     const integrations = await screen.findByRole("navigation", { name: "Integrations" });
     await expect
@@ -77,11 +74,9 @@ describe("Settings: Organisation", () => {
           .queryAllByRole("link")
           .map((link) => link.textContent),
       )
-      .toEqual(["BigQuery", "Google Cloud Storage", "Gupshup"]);
-    expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute(
-      "href",
-      `${location.origin}/settings/gupshup`,
-    );
+      .toEqual(["BigQuery", "Exotel", "Google Cloud Storage", "Google sheet", "Google Slides", "Gupshup", "Maytapi"]);
+    expect(within(integrations).getByRole("link", { name: "BigQuery" })).toHaveAttribute("href", "/settings/bigquery");
+    expect(within(integrations).getByRole("link", { name: "Gupshup" })).toHaveAttribute("href", "/settings/gupshup");
   });
 
   it("saves the same fields as the current app", async () => {

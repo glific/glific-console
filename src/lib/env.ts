@@ -10,6 +10,8 @@ export interface Env {
   readonly VITE_POSTHOG_HOST: string;
   /** Google reCAPTCHA v3 site key for staff sign-up; unset skips the captcha. */
   readonly VITE_RECAPTCHA_SITE_KEY: string | null;
+  /** Where the web chat runs, when it can't be derived from this console's host (local dev). */
+  readonly VITE_WEB_CHANNEL_URL: string | null;
 }
 
 export class EnvError extends Error {
@@ -53,6 +55,7 @@ export function parseEnv(raw: RawEnv): Env {
     VITE_POSTHOG_KEY: optionalString(raw, "VITE_POSTHOG_KEY"),
     VITE_POSTHOG_HOST: optionalUrl(raw, "VITE_POSTHOG_HOST", problems) ?? "https://us.i.posthog.com",
     VITE_RECAPTCHA_SITE_KEY: optionalString(raw, "VITE_RECAPTCHA_SITE_KEY"),
+    VITE_WEB_CHANNEL_URL: optionalUrl(raw, "VITE_WEB_CHANNEL_URL", problems),
   };
   if (problems.length > 0) {
     throw new EnvError(`Invalid environment:\n  - ${problems.join("\n  - ")}\nSee .env.example.`);

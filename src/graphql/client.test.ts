@@ -5,7 +5,7 @@ import { getSession, setSession } from "@/lib/session";
 import { mockSession } from "@/mocks/auth";
 import { glificApi } from "@/mocks/handlers";
 import { worker } from "@/test/msw";
-import { GraphQLRequestError, request } from "./client";
+import { GraphQLRequestError, request, requestWithFiles } from "./client";
 import type { TypedDocument } from "./document";
 import { subscribe } from "./subscriptions";
 
@@ -60,5 +60,31 @@ describe("GraphQL subscriptions", () => {
     await expect.poll(() => next.mock.calls.length, { timeout: 5000 }).toBe(1);
     expect(next).toHaveBeenCalledWith({ receivedMessage: { id: "m1", body: "Hi" } });
     unsubscribe();
+  });
+
+  it("sends files as multipart parts, each named by its variable", async () => {
+    let sent: { query: string; variables: unknown; file: File | null } | null = null;
+    worker.use(
+      http.post("*/api", async ({ request: req }) => {
+        const form = await req.formData();
+        sent = {
+          query: String(form.get("query")),
+          variables: JSON.parse(String(form.get("variables"))),
+          file: form.get("media") as File | null,
+        };
+        return HttpResponse.json({ data: { upload: "https://example.org/a.png" } });
+      }),
+    );
+    setSession(mockSession());
+    const upload = "mutation Upload($media: Upload!, $folder: String) { upload }" as TypedDocument<
+      { upload: string },
+      { media: unknown; folder: string }
+    >;
+    const file = new File(["png"], "a.png", { type: "image/png" });
+    await expect(requestWithFiles(upload, { folder: "logos" }, { media: file })).resolves.toEqual({
+      upload: "https://example.org/a.png",
+    });
+    expect(sent).toMatchObject({ query: upload, variables: { folder: "logos", media: "media" } });
+    expect(await (sent as unknown as { file: File }).file.text()).toBe("png");
   });
 });

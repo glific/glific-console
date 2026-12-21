@@ -4,7 +4,12 @@ import { glificApi } from "./api";
 import { assistantHandlers } from "./assistants";
 import { authHandlers } from "./auth";
 import { contacts } from "./data";
+import { gupshupHandlers } from "./gupshup";
+import { organizationFlowsHandlers } from "./organization-flows";
+import { providerHandlers } from "./providers";
 import { settingsHandlers } from "./settings";
+import { staffHandlers } from "./staff";
+import { webChannelHandlers } from "./web-channel";
 
 export { glificApi };
 
@@ -136,4 +141,9 @@ export const handlers = [
     });
   }),
   ...settingsHandlers,
+  ...staffHandlers,
+  ...webChannelHandlers,
+  ...gupshupHandlers,
+  ...organizationFlowsHandlers,
+  ...providerHandlers,
 ];

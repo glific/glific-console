@@ -28,6 +28,10 @@ export const settingsProviders = [
   { id: "2", name: "BigQuery", shortcode: "bigquery" },
   { id: "3", name: "Google Cloud Storage", shortcode: "google_cloud_storage" },
   { id: "4", name: "Web channel", shortcode: "web_channel" },
+  { id: "11", name: "Maytapi", shortcode: "maytapi" },
+  { id: "12", name: "Google sheet", shortcode: "google_sheets" },
+  { id: "13", name: "Google Slides", shortcode: "google_slides" },
+  { id: "14", name: "Exotel", shortcode: "exotel" },
 ];
 
 export const settingsHandlers = [

@@ -10,7 +10,7 @@ export function SettingsLayout() {
       <PageHeader title={t("settings.title")} />
       <div className="flex flex-col gap-section md:flex-row">
         <SettingsNav />
-        <div className="flex min-w-0 max-w-2xl flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <Outlet />
         </div>
       </div>

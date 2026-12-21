@@ -9,6 +9,8 @@ interface FileDropzoneProps {
   multiple?: boolean
   disabled?: boolean
   hint?: string
+  /** Replaces the generic "drop a file" text; it is also the file input's name for screen readers. */
+  title?: string
   className?: string
 }
 
@@ -19,6 +21,7 @@ export function FileDropzone({
   multiple,
   disabled,
   hint,
+  title,
   className,
 }: FileDropzoneProps) {
   const { t } = useTranslation()
@@ -52,7 +55,9 @@ export function FileDropzone({
       )}
     >
       <UploadIcon aria-hidden="true" className="size-6 text-muted-foreground" />
-      <span className="text-body font-medium">{t("fileDropzone.title")}</span>
+      <span className="text-body font-medium">
+        {title ?? t("fileDropzone.title")}
+      </span>
       {hint || accept ? (
         <span className="text-body-sm text-muted-foreground">
           {hint ?? t("fileDropzone.accepts", { types: accept })}
