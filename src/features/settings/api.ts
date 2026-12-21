@@ -4,15 +4,24 @@ import { useOrganization } from "@/features/organization/organization";
 import { request } from "@/graphql/client";
 import { graphql } from "@/graphql/document";
 import type {
+  CreateCredentialMutation,
+  CreateCredentialMutationVariables,
+  CredentialInput,
   OrganizationInput,
   OrganizationSettingsQuery,
   OrganizationSettingsQueryVariables,
+  ProviderCredentialQuery,
+  ProviderCredentialQueryVariables,
+  ProviderSettingsQuery,
+  ProviderSettingsQueryVariables,
   QualityRatingQuery,
   QualityRatingQueryVariables,
   SettingsLanguagesQuery,
   SettingsLanguagesQueryVariables,
   SettingsProvidersQuery,
   SettingsProvidersQueryVariables,
+  UpdateCredentialMutation,
+  UpdateCredentialMutationVariables,
   UpdateOrganizationSettingsMutation,
   UpdateOrganizationSettingsMutationVariables,
 } from "@/graphql/generated/graphql";
@@ -71,6 +80,59 @@ const providersQuery = graphql<SettingsProvidersQuery, SettingsProvidersQueryVar
   }
 `);
 
+const providerSettingsQuery = graphql<ProviderSettingsQuery, ProviderSettingsQueryVariables>(`
+  query ProviderSettings($filter: ProviderFilter) {
+    providers(filter: $filter) {
+      id
+      name
+      shortcode
+      keys
+      secrets
+    }
+  }
+`);
+
+const providerCredentialQuery = graphql<ProviderCredentialQuery, ProviderCredentialQueryVariables>(`
+  query ProviderCredential($shortcode: String!) {
+    credential(shortcode: $shortcode) {
+      credential {
+        id
+        isActive
+        keys
+        secrets
+      }
+    }
+  }
+`);
+
+const createCredentialMutation = graphql<CreateCredentialMutation, CreateCredentialMutationVariables>(`
+  mutation CreateCredential($input: CredentialInput!) {
+    createCredential(input: $input) {
+      credential {
+        id
+      }
+      errors {
+        key
+        message
+      }
+    }
+  }
+`);
+
+const updateCredentialMutation = graphql<UpdateCredentialMutation, UpdateCredentialMutationVariables>(`
+  mutation UpdateCredential($id: ID!, $input: CredentialInput!) {
+    updateCredential(id: $id, input: $input) {
+      credential {
+        id
+      }
+      errors {
+        key
+        message
+      }
+    }
+  }
+`);
+
 const updateOrganizationMutation = graphql<
   UpdateOrganizationSettingsMutation,
   UpdateOrganizationSettingsMutationVariables
@@ -94,6 +156,8 @@ export const settingsKeys = {
   languages: () => [...settingsKeys.all, "languages"] as const,
   qualityRating: () => [...settingsKeys.all, "qualityRating"] as const,
   providers: () => [...settingsKeys.all, "providers"] as const,
+  provider: (shortcode: string) => [...settingsKeys.providers(), shortcode] as const,
+  credential: (shortcode: string) => [...settingsKeys.all, "credential", shortcode] as const,
 };
 
 export function useOrganizationSettings() {
@@ -157,5 +221,36 @@ export function useUpdateOrganization() {
         queryClient.invalidateQueries({ queryKey: currentUserKey }),
       ]);
     },
+  });
+}
+
+export function useProviderSettings(shortcode: string) {
+  return useQuery({
+    queryKey: settingsKeys.provider(shortcode),
+    queryFn: async () => (await request(providerSettingsQuery, { filter: { shortcode } })).providers?.[0] ?? null,
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useProviderCredential(shortcode: string) {
+  return useQuery({
+    queryKey: settingsKeys.credential(shortcode),
+    queryFn: async () => (await request(providerCredentialQuery, { shortcode })).credential?.credential ?? null,
+  });
+}
+
+/** The backend refused the credentials; its message is meant for the user. */
+export class CredentialSaveError extends Error {}
+
+export function useSaveCredential(shortcode: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string | null; input: CredentialInput }) => {
+      const result = id
+        ? (await request(updateCredentialMutation, { id, input })).updateCredential
+        : (await request(createCredentialMutation, { input })).createCredential;
+      if (result?.errors?.length) throw new CredentialSaveError(result.errors[0]?.message ?? "");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKeys.credential(shortcode) }),
   });
 }

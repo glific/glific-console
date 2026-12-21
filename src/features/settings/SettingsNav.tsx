@@ -34,7 +34,7 @@ export function SettingsNav() {
     .map((provider) => ({
       id: provider.shortcode,
       label: provider.name,
-      destination: { href: currentAppUrl(`/settings/${provider.shortcode}`) },
+      destination: { to: `/settings/${provider.shortcode}` },
     }));
 
   return (
