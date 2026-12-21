@@ -419,29 +419,6 @@ export type AskGlificFeedbackMutationVariables = Exact<{
 
 export type AskGlificFeedbackMutation = { askGlificFeedback: { success: boolean | null } | null };
 
-export type GupshupQueryVariables = Exact<{
-  shortcode: string;
-  filter?: ProviderFilter | null | undefined;
-}>;
-
-
-export type GupshupQuery = { providers: Array<{ id: string | null, name: string | null, keys: unknown } | null> | null, credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
-
-export type CreateGupshupCredentialMutationVariables = Exact<{
-  input: CredentialInput;
-}>;
-
-
-export type CreateGupshupCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
-
-export type UpdateGupshupCredentialMutationVariables = Exact<{
-  id: string | number;
-  input: CredentialInput;
-}>;
-
-
-export type UpdateGupshupCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
-
 export type InteractiveMessagesQueryVariables = Exact<{
   filter: InteractiveTemplateFilter;
   opts: Opts;
@@ -551,29 +528,6 @@ export type OrganizationServicesQueryVariables = Exact<{ [key: string]: never; }
 
 
 export type OrganizationServicesQuery = { organizationServices: { aiGuardrailEnabled: boolean | null, askGlificEnabled: boolean | null, glificAiEnabled: boolean | null, certificateEnabled: boolean | null, promptGeneratorEnabled: boolean | null, rolesAndPermission: boolean | null, ticketingEnabled: boolean | null, whatsappFormsEnabled: boolean | null, whatsappGroupEnabled: boolean | null, webChannelEnabled: boolean | null } | null };
-
-export type IntegrationSettingsQueryVariables = Exact<{
-  shortcode: string;
-  filter?: ProviderFilter | null | undefined;
-}>;
-
-
-export type IntegrationSettingsQuery = { providers: Array<{ id: string | null, name: string | null, keys: unknown, secrets: unknown } | null> | null, credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null };
-
-export type CreateIntegrationCredentialMutationVariables = Exact<{
-  input: CredentialInput;
-}>;
-
-
-export type CreateIntegrationCredentialMutation = { createCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
-
-export type UpdateIntegrationCredentialMutationVariables = Exact<{
-  id: string | number;
-  input: CredentialInput;
-}>;
-
-
-export type UpdateIntegrationCredentialMutation = { updateCredential: { credential: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
 
 export type OrganizationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 

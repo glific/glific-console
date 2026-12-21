@@ -1207,31 +1207,6 @@
   "colorInput": {
     "pick": "Pick a colour"
   },
-  "gupshup": {
-    "title": "Gupshup",
-    "connected": "Connected",
-    "notConnected": "Not connected",
-    "appName": "App name",
-    "apiKey": "API key",
-    "appId": "App ID",
-    "appIdHint": "Find it in your Gupshup dashboard, under the app's settings.",
-    "placeholder": "Enter {{label}} here",
-    "confirm": {
-      "title": "Confirm your credentials",
-      "description": "Once submitted, these credentials cannot be changed. Are you sure you want to continue?",
-      "action": "Submit"
-    },
-    "errors": {
-      "appName": "App name is required.",
-      "apiKey": "API key is required.",
-      "appId": "App ID is required."
-    },
-    "saved": "Gupshup connected",
-    "saveError": "Couldn't save the Gupshup credentials. Try again.",
-    "loadError": "Couldn't load the Gupshup settings",
-    "active": "Active",
-    "lockedHint": "These credentials are locked once set. To change them, contact Glific support."
-  },
   "organizationFlows": {
     "title": "Flows",
     "description": "Manage organisation flows.",
@@ -1282,36 +1257,5 @@
     "saved": "Flows saved",
     "saveError": "Couldn't save the flows. Try again.",
     "loadError": "Couldn't load the flow settings"
-  },
-  "providers": {
-    "active": "Active",
-    "required": "{{label}} is required.",
-    "confirm": "Save",
-    "maytapi": {
-      "confirmTitle": "Are you sure you want to change these credentials?",
-      "confirmDescription": "All information related to this account will be deleted. All data has already been backed up in BigQuery."
-    },
-    "saved": "{{name}} saved",
-    "saveError": "Couldn't save the settings. Try again.",
-    "loadError": "Couldn't load the settings",
-    "connected": "Connected",
-    "invalidJson": "Paste the whole JSON key file; this isn't valid JSON.",
-    "savedSecret": "A key is saved. Paste a new one to replace it, or leave this empty to keep it.",
-    "serviceAccount": {
-      "label": "Service account key (JSON)",
-      "hint": "Paste the JSON key file of the Google Cloud service account to use."
-    },
-    "gcs": {
-      "bucket": "Bucket name",
-      "bucketHint": "The Cloud Storage bucket that holds your media."
-    },
-    "exotel": {
-      "phone": "Exotel number",
-      "phoneHint": "Your Exotel numbers, separated by commas.",
-      "flows": "Flow to start",
-      "flowsHint": "The IDs of the Glific flows a call starts, separated by commas.",
-      "direction": "Call direction",
-      "directionHint": "incoming, or outbound-dial."
-    }
   }
 }

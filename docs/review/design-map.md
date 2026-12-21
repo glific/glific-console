@@ -62,14 +62,7 @@ Settings
 | My account (`/myaccount`) | `/home` | Account menu (bottom left) › My account |
 | Staff (`/settings/staff`) | `/` | Account menu (bottom left) › Settings › Staff |
 | Web channel (`/settings/web-channel`) | `/` | Account menu (bottom left) › Settings › Web channel |
-| Gupshup (`/settings/gupshup`) | `/` | Account menu (bottom left) › Settings › Gupshup |
 | Flows (`/settings/flows`) | `/` | Account menu (bottom left) › Settings › Flows |
-| Maytapi (`/settings/maytapi`) | `/` | Account menu (bottom left) › Settings › Maytapi |
-| BigQuery (`/settings/bigquery`) | `/` | Account menu (bottom left) › Settings › BigQuery |
-| Google Sheet (`/settings/google_sheets`) | `/` | Account menu (bottom left) › Settings › Google Sheet |
-| Google Slides (`/settings/google_slides`) | `/` | Account menu (bottom left) › Settings › Google Slides |
-| Google Cloud Storage (`/settings/google_cloud_storage`) | `/` | Account menu (bottom left) › Settings › Google Cloud Storage |
-| Exotel (`/settings/exotel`) | `/` | Account menu (bottom left) › Settings › Exotel |
 | AI assistants (`/assistants`) | `/ai` | AI assistants |
 | An AI assistant (`/assistants/:id`) | `/ai` | AI assistants › click a card |
 | Library pages | `/library/:section` | The section named in the URL |

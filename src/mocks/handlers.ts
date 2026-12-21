@@ -4,10 +4,8 @@ import { glificApi } from "./api";
 import { assistantHandlers } from "./assistants";
 import { authHandlers, MOCK_OTP } from "./auth";
 import { contacts } from "./data";
-import { gupshupHandlers } from "./gupshup";
 import { interactiveMessageHandlers } from "./interactive-messages";
 import { organizationFlowsHandlers } from "./organization-flows";
-import { providerHandlers } from "./providers";
 import { settingsHandlers } from "./settings";
 import { staffHandlers } from "./staff";
 import { webChannelHandlers } from "./web-channel";
@@ -196,7 +194,5 @@ export const handlers = [
   ...settingsHandlers,
   ...staffHandlers,
   ...webChannelHandlers,
-  ...gupshupHandlers,
   ...organizationFlowsHandlers,
-  ...providerHandlers,
 ];

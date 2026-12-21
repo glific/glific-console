@@ -14,11 +14,15 @@ export const webChannelProviderKeys = {
   },
 };
 
+// Inline images, so the mock pages load their logo without a network (the explorer fails on any failed request).
+const savedLogoUrl =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
 export const webChannelCredential = {
   id: "7",
   isActive: true,
   keys: JSON.stringify({
-    logo_url: "https://storage.example.org/org_logo/1/logo.png",
+    logo_url: savedLogoUrl,
     display_name: "Protsahan",
     primary_color: "#119656",
     about_description: "We help girls stay in school.",
@@ -32,7 +36,7 @@ export const webChannelCredential = {
   }),
 };
 
-export const uploadedLogoUrl = "https://storage.example.org/org_logo/1/uploaded.png";
+export const uploadedLogoUrl = `${savedLogoUrl}#uploaded`;
 
 /** Uploads are multipart, which the GraphQL handlers don't read, so they're answered by operation name here. */
 export const uploadHandler = http.post("*/api", async ({ request }) => {

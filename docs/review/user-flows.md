@@ -171,19 +171,6 @@ off." shows, and the settings are kept. With it on, change the signing secret �
 
 **Roles**: managers and staff can't open `/settings/web-channel`; the tab shows only when the web channel is enabled.
 
-## Gupshup (admins)
-
-**Connect**: Settings › Gupshup (under integrations) → "Not connected" → App name, API key and App ID, each required
-(a value the backend holds as `NA` shows empty) → Save → "Confirm your credentials" lists all three → Submit →
-"Gupshup connected", or Gupshup's own reason (for example "App Name and/or App ID invalid") when it refuses them.
-Cancel in the dialog keeps what you typed.
-
-**Connected**: with all three set the page shows a "Connected" badge and "Active"; App name and API key are read-only,
-App ID is hidden and Save stays disabled, with a hint that only Glific support changes them, as in the current app.
-
-**Roles**: managers and staff can't open `/settings/gupshup`. Maytapi opens here too; the other integrations still
-open in the current app.
-
 ## Flows (admins)
 
 **Default flow**: Settings › Flows → tick "Default flow" → pick a flow, days, and either "All day" or a start and stop
@@ -195,36 +182,6 @@ flow, and the regular expression flow also needs an expression. Unticking one an
 flows are offered. Cancel puts back what was saved.
 
 **Roles**: managers and staff can't open `/settings/flows`.
-
-## Maytapi (admins)
-
-**Set it up**: Settings › Maytapi → "Active", Product ID and Token → Save with Active ticked and a field empty →
-"Product ID is required." → fill both → Save → "Are you sure you want to change these credentials?" → Save →
-"Maytapi saved", or Maytapi's own reason when the sync can't start. Inactive, only Token is required.
-
-**Roles**: managers and staff can't open `/settings/maytapi`.
-
-## BigQuery (admins)
-
-**Connect**: Settings › BigQuery → "Connected" when active → "Service account key (JSON)" is empty even when a key is
-saved, with "A key is saved…" under it → paste a key that isn't JSON → Save → "…this isn't valid JSON." → paste the
-JSON key file → Save → "BigQuery saved", or BigQuery's own reason when the key can't write to it.
-
-**Keep the key**: untick Active → Save → the saved key and the fixed BigQuery URL are sent unchanged.
-
-**Roles**: managers and staff can't open `/settings/bigquery`.
-
-**Google Sheet and Google Slides** (`/settings/google_sheets`, `/settings/google_slides`) work the same way with their
-own service account key: empty when one is saved, checked as JSON, kept when left blank. **Google Cloud Storage**
-(`/settings/google_cloud_storage`) adds "Bucket name", shown and editable.
-
-## Exotel (admins)
-
-**Set it up**: Settings › Exotel → Active, "Exotel number", "Flow to start" and "Call direction" (starts as
-`incoming`) → with Active ticked every field is required → Save → "Exotel saved". These are the fields the backend
-stores; the prototype's Account SID, API key and API token have nowhere to go yet.
-
-**Roles**: managers and staff can't open `/settings/exotel`.
 
 ## My account
 

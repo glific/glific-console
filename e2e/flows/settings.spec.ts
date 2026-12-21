@@ -67,19 +67,6 @@ test.describe("settings", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
   });
 
-  test("opens Gupshup, connected and locked", async ({ page }) => {
-    await page.goto("/settings/organization");
-    await page.getByRole("link", { name: "Gupshup" }).click();
-    await expect(page).toHaveURL(/\/settings\/gupshup$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Gupshup" })).toBeVisible();
-    // The dev seeds set all three credentials, so Gupshup is connected and the fields can't change.
-    await expect(page.getByText("Connected", { exact: true })).toBeVisible();
-    await expect(page.getByText("Active", { exact: true })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "App name" })).not.toHaveValue("");
-    await expect(page.getByRole("textbox", { name: "App name" })).toHaveAttribute("readonly", "");
-    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
-  });
-
   test("opens Flows with the saved settings and checks them as the current app does", async ({ page }) => {
     await page.goto("/settings/organization");
     await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Flows" }).click();
@@ -95,47 +82,6 @@ test.describe("settings", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("Please select default flow.")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
-  });
-
-  test("opens Maytapi with its fields", async ({ page }) => {
-    await page.goto("/settings/maytapi");
-    await expect(page.getByRole("heading", { level: 2, name: "Maytapi" })).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Active" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Product ID" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Token" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
-  });
-
-  test("opens BigQuery without showing the saved key", async ({ page }) => {
-    await page.goto("/settings/bigquery");
-    await expect(page.getByRole("heading", { level: 2, name: "BigQuery" })).toBeVisible();
-    const key = page.getByRole("textbox", { name: "Service account key (JSON)" });
-    await expect(key).toHaveValue("");
-    await key.fill("not json");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText(/this isn't valid JSON/)).toBeVisible();
-    await page.getByRole("button", { name: "Cancel" }).click();
-  });
-
-  for (const [path, name] of [
-    ["/settings/google_sheets", "Google sheet"],
-    ["/settings/google_slides", "Google Slides"],
-    ["/settings/google_cloud_storage", "Google Cloud Storage"],
-  ] as const) {
-    test(`opens ${name} with an empty key field`, async ({ page }) => {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
-      await expect(page.getByRole("textbox", { name: "Service account key (JSON)" })).toHaveValue("");
-      await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
-    });
-  }
-
-  test("opens Exotel with the fields the backend keeps", async ({ page }) => {
-    await page.goto("/settings/exotel");
-    await expect(page.getByRole("heading", { level: 2, name: "Exotel" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Exotel number" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Flow to start" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Call direction" })).toHaveValue("incoming");
   });
 
   test.describe("as staff", () => {
