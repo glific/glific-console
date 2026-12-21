@@ -15,9 +15,10 @@ describe("InteractiveMessagesPage", () => {
 
   it("lists messages with their type and the languages they're written in", async () => {
     renderRoute("/interactive-message");
+    // A message opens for editing, as in the current app.
     expect(await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 })).toHaveAttribute(
       "href",
-      "/interactive-message/1",
+      "/interactive-message/1/edit",
     );
     expect(screen.getByText("3 messages")).toBeVisible();
     const library = screen.getByRole("navigation", { name: "Library" });

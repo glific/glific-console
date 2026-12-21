@@ -212,15 +212,26 @@ describe("MessageFormDialog", () => {
     expect(screen.getByRole("combobox", { name: /^Tag/ }).textContent).toContain("Onboarding");
   });
 
-  it("closes back to the message, even when the form opened first in the tab", async () => {
-    const { router } = renderRoute("/interactive-message/1/edit");
+  it("opens over the list from a row and closes back to where it was opened from", async () => {
+    const { router } = renderRoute("/interactive-message");
+    await userEvent.click(await screen.findByRole("link", { name: "Consent" }, { timeout: 5000 }));
     await openForm("Edit “Consent”");
+    expect(router.state.location.pathname).toBe("/interactive-message/1/edit");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message/1");
-    await userEvent.click(await screen.findByRole("link", { name: "Edit" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message");
+
+    await router.navigate("/interactive-message/1");
+    await userEvent.click(await screen.findByRole("link", { name: "Edit" }, { timeout: 5000 }));
     await openForm("Edit “Consent”");
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => router.state.location.pathname).toBe("/interactive-message/1");
+  });
+
+  it("closes to the list when opened straight from its address, as the current app's links do", async () => {
+    const { router } = renderRoute("/interactive-message/1/edit");
+    await openForm("Edit “Consent”");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/interactive-message");
   });
 
   it("checks an attachment's link before saving", async () => {

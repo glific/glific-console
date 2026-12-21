@@ -18,7 +18,7 @@ export function WhatsAppPreview({ businessName, children, className }: WhatsAppP
       aria-label={t("whatsapp.preview")}
       data-slot="whatsapp-preview"
       className={cn(
-        "flex h-144 w-80 flex-col overflow-hidden rounded-4xl border-8 border-foreground bg-chat-surface",
+        "flex h-150 w-75 flex-col overflow-hidden rounded-4xl border-8 border-foreground bg-chat-surface",
         className,
       )}
     >

@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useInteractiveMessage, useMessageLanguages, useMessageTags } from "../api";
+import type { ReturnTo } from "../edit-link";
 import { formFromMessage, newForm } from "./form-state";
 import { MessageEditor } from "./MessageEditor";
 
 /**
- * `/interactive-message/add` over the list and `/interactive-message/:id/edit` over the message, so the current app's
- * links keep working; `?language=<id>` opens that language's tab.
+ * `/interactive-message/add` and `/interactive-message/:id/edit`, both over the list as in the current app, whose links
+ * keep working; `?language=<id>` opens that language's tab. Closing returns to where the form was opened from.
  */
 export function MessageFormDialog() {
   const { t } = useTranslation();
@@ -21,8 +22,11 @@ export function MessageFormDialog() {
   // `?tag=<label>`: a new message from a list filtered by tag starts with that tag, as in the current app.
   const tagLabel = messageId ? null : params.get("tag");
   const tags = useMessageTags();
-  const close = () =>
-    navigate(messageId ? `/interactive-message/${messageId}` : `/interactive-message${tagLabel ? `?${params}` : ""}`);
+  const from = (useLocation().state as ReturnTo | null)?.from;
+  const list = `/interactive-message${tagLabel ? `?${params}` : ""}`;
+  const close = () => navigate(from ?? list);
+  // Replaces the form in history, so Back after saving doesn't reopen it. A new message opens on its own page.
+  const saved = (id: string) => navigate(messageId ? (from ?? list) : `/interactive-message/${id}`, { replace: true });
 
   const failed = (messageId && message.isError) || languages.isError;
   const loading = (messageId && message.isPending) || languages.isPending || (tagLabel && tags.isPending);
@@ -73,6 +77,7 @@ export function MessageFormDialog() {
         startLanguageId={startLanguageId}
         title={title}
         onClose={close}
+        onSaved={saved}
       />
     );
   }

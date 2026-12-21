@@ -51,7 +51,7 @@ Page not found. The same address with a trailing slash opens the same page.
 ## Interactive messages
 
 **Find a message**: Library › Interactive messages → the list loads with a count and each message's languages (one
-not written in a language is marked) → search by name or tag → filter by type, and by tag (the address gets
+not written in a language is marked; past three languages the rest fold into "+N more") → search by name or tag → filter by type, and by tag (the address gets
 `?tag=<label>`) → switch to the gallery and back → a search that finds nothing offers Clear search and filters.
 
 **Create one**: New interactive message → a dialog opens over the list, with the cursor in Name → pick Reply
@@ -62,11 +62,14 @@ closes on the message's page; Back doesn't reopen it. An empty Save marks every 
 lets the message go without text. A bad attachment link is said, on the default language's tab. Cancel, × or Escape
 closes it; with changes, you're asked first.
 
-**Translate one**: open a message › Edit (a dialog over the message), or Write it on a language it isn't written in →
+**Edit one**: click a message in the list (as in the current app) → its edit dialog opens over the list → Save or
+Cancel returns to the list. Edit on a message's page returns to that page.
+
+**Translate one**: Edit a message, or Write it on a language it isn't written in →
 languages show in their own script (हिंदी) as tabs → the default's text shows above each field; buttons and options can
 only be reworded → Save. A location request or a message with an attachment asks a translation for its text only.
 
-**Look at one**: open a message → its preview in a tall phone, in each language (one not written says so, with Write
+**Look at one**: row menu › View → its preview in a tall phone, in each language (one not written says so, with Write
 it), a list's options, and the list shown open → the up and down arrows step through the messages, "2 of 3".
 
 **Duplicate and delete**: row menu or the message's page › Duplicate → the copy opens to change. Row menu, or ⋯ on the

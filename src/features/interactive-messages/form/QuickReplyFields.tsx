@@ -22,8 +22,8 @@ export function QuickReplyFields({ text, reference, errors, prefix, onChange }: 
   const setButton = (index: number, value: string) =>
     onChange({ ...text, buttons: text.buttons.map((button, i) => (i === index ? value : button)) });
   return (
-    <FieldSet>
-      <FieldLegend variant="label">
+    <FieldSet className="gap-2.5">
+      <FieldLegend variant="label" className="mb-1 font-semibold">
         {t("interactiveMessages.form.buttons")}
         <RequiredMark inline />
         <span className="font-normal text-muted-foreground">
@@ -62,9 +62,9 @@ export function QuickReplyFields({ text, reference, errors, prefix, onChange }: 
       {!reference && text.buttons.length < LIMITS.buttons ? (
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           size="sm"
-          className="self-start"
+          className="mt-1 self-start"
           onClick={() => onChange({ ...text, buttons: [...text.buttons, ""] })}
         >
           <PlusIcon aria-hidden="true" />
