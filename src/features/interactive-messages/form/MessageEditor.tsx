@@ -1,7 +1,6 @@
 import { CircleAlertIcon, PlusIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 import { UnsavedChangesGuard } from "@/components/form/UnsavedChangesGuard";
 import { Spinner } from "@/components/Spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -49,6 +48,7 @@ interface MessageEditorProps {
   startLanguageId: string;
   title: string;
   onClose: () => void;
+  onSaved: (messageId: string) => void;
 }
 
 export function MessageEditor({
@@ -59,9 +59,9 @@ export function MessageEditor({
   startLanguageId,
   title,
   onClose,
+  onSaved,
 }: MessageEditorProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const save = useSaveMessage(messageId);
   const [form, setForm] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -114,9 +114,8 @@ export function MessageEditor({
 
   // Leaving waits for the render after saving, so the unsaved-changes guard sees the form as saved.
   useEffect(() => {
-    // Replaces the form in history, so Back after saving doesn't reopen a blank New form.
-    if (savedId && !dirty) navigate(`/interactive-message/${savedId}`, { replace: true });
-  }, [savedId, dirty, navigate]);
+    if (savedId && !dirty) onSaved(savedId);
+  }, [savedId, dirty, onSaved]);
 
   const setText = (next: typeof text) =>
     setForm((current) => ({ ...current, texts: { ...current.texts, [languageId]: next } }));
@@ -177,7 +176,7 @@ export function MessageEditor({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="top-6 bottom-6 flex translate-y-0 flex-col gap-0 p-0 sm:max-w-6xl"
+        className="top-6 bottom-6 flex translate-y-0 flex-col gap-0 rounded-3xl p-0 sm:max-w-280"
       >
         <form
           noValidate
@@ -187,8 +186,8 @@ export function MessageEditor({
             void submit();
           }}
         >
-          <header className="flex flex-wrap items-center justify-between gap-inline border-b px-6 py-4">
-            <DialogTitle className="text-heading">{title}</DialogTitle>
+          <header className="flex flex-wrap items-center justify-between gap-inline px-10 pt-5 pb-3">
+            <DialogTitle className="text-title">{title}</DialogTitle>
             <DialogDescription className="sr-only">{t("interactiveMessages.form.requiredNote")}</DialogDescription>
             <div className="flex items-center gap-inline">
               <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
@@ -202,9 +201,9 @@ export function MessageEditor({
             </div>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="flex flex-wrap items-start gap-section px-6 py-5">
+            <div className="flex flex-wrap items-start gap-12 px-10 pt-3 pb-10">
               <ReferenceLanguage.Provider value={languageName(baseLanguageId)}>
-                <div className="flex max-w-2xl min-w-72 flex-1 flex-col gap-section">
+                <div className="flex max-w-150 min-w-72 flex-1 flex-col gap-5">
                   {gaps.length > 0 ? (
                     <Alert id={GAPS_SUMMARY} tabIndex={-1} variant="destructive" className="scroll-mt-6">
                       <CircleAlertIcon aria-hidden="true" />
@@ -228,9 +227,10 @@ export function MessageEditor({
                     disabled={messageId !== null}
                     onChange={(type) => setForm((current) => ({ ...current, type }))}
                   />
-                  <div className="flex flex-col gap-stack border-t pt-section">
+                  <div className="flex flex-col gap-3 border-t pt-5">
                     <MessageField
                       id={NAME_FIELD}
+                      heading
                       label={t("interactiveMessages.form.name")}
                       placeholder={t("interactiveMessages.form.namePlaceholder")}
                       hint={t("interactiveMessages.form.nameHint")}
@@ -279,7 +279,7 @@ export function MessageEditor({
                       />
                     ) : null}
                     <section className="flex flex-col gap-stack">
-                      <h3 className="text-subheading">{t("interactiveMessages.form.messageSection")}</h3>
+                      <h3 className="text-subheading font-semibold">{t("interactiveMessages.form.messageSection")}</h3>
                       <MessageField
                         label={t("interactiveMessages.form.body")}
                         placeholder={t("interactiveMessages.form.bodyPlaceholder", {
@@ -314,8 +314,10 @@ export function MessageEditor({
                       ) : null}
                     </section>
                     {isBase || (quickReply && parts.footer) ? (
-                      <section className="flex flex-col gap-section border-t pt-section">
-                        <h3 className="text-subheading">{t("interactiveMessages.form.optionalSection")}</h3>
+                      <section className="flex flex-col gap-4 border-t pt-5">
+                        <h3 className="text-subheading font-semibold">
+                          {t("interactiveMessages.form.optionalSection")}
+                        </h3>
                         {quickReply && parts.footer ? (
                           <OptionalPart
                             title={t("interactiveMessages.form.footer")}
@@ -389,7 +391,7 @@ export function MessageEditor({
                                 <Button
                                   key={part}
                                   type="button"
-                                  variant="outline"
+                                  variant="secondary"
                                   size="sm"
                                   onClick={() => setParts((current) => ({ ...current, [part]: true }))}
                                 >
@@ -404,7 +406,7 @@ export function MessageEditor({
                   </LanguageTabs>
                 </div>
               </ReferenceLanguage.Provider>
-              <div className="sticky top-0 mx-auto">
+              <div className="sticky top-0">
                 <PhonePreview content={content} showHeader={form.sendWithTitle} captioned />
               </div>
             </div>

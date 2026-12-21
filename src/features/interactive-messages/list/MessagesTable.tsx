@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import type { InteractiveMessage, Language } from "../api";
+import { editLink } from "../edit-link";
 import { LanguagePills } from "../LanguagePills";
 import { MessageMenu, type OnDelete } from "../MessageMenu";
 import { TypeLabel } from "../TypeLabel";
@@ -30,6 +31,8 @@ export function MessagesTable({
 }: MessagesTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.pathname + location.search;
   const columns = useMemo<DataTableColumn<InteractiveMessage>[]>(
     () => [
       {
@@ -37,7 +40,7 @@ export function MessagesTable({
         header: t("interactiveMessages.columns.name"),
         enableSorting: false,
         cell: ({ row }) => (
-          <Link to={`/interactive-message/${row.original.id}`} className="font-medium hover:underline">
+          <Link {...editLink(row.original.id, from)} className="font-medium hover:underline">
             {row.original.label}
           </Link>
         ),
@@ -73,7 +76,7 @@ export function MessagesTable({
         cell: ({ row }) => <MessageMenu message={row.original} onDuplicate={onDuplicate} onDelete={onDelete} />,
       },
     ],
-    [t, languages, onDuplicate, onDelete],
+    [t, languages, onDuplicate, onDelete, from],
   );
   return (
     <DataTable
@@ -82,7 +85,10 @@ export function MessagesTable({
       data={messages}
       getRowId={(row) => row.id}
       isLoading={isLoading}
-      onRowClick={(row) => navigate(`/interactive-message/${row.id}`)}
+      onRowClick={(row) => {
+        const link = editLink(row.id, from);
+        navigate(link.to, { state: link.state });
+      }}
       server={{
         rowCount: total,
         pagination,

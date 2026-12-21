@@ -10,7 +10,7 @@ export function LibraryLayout() {
   return (
     <div className="flex flex-col gap-section md:flex-row">
       <div className="flex shrink-0 flex-col gap-stack md:w-56 md:border-r md:pr-4">
-        <p className="px-3 text-subheading">{t("nav.library")}</p>
+        <p className="px-3 text-title">{t("nav.library")}</p>
         <SectionNav
           label={t("nav.library")}
           variant="column"

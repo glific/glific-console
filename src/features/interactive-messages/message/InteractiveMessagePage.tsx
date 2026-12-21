@@ -1,7 +1,7 @@
 import { ChevronRightIcon, CopyPlusIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { useInteractiveMessage, useMessageLanguages } from "../api";
 import { DeleteMessageDialog } from "../DeleteMessageDialog";
+import { editLink } from "../edit-link";
 import { PhonePreview } from "../PhonePreview";
 import { TypeLabel } from "../TypeLabel";
 import { useDuplicate } from "../use-duplicate";
@@ -89,7 +90,7 @@ export function InteractiveMessagePage() {
             {t("interactiveMessages.duplicate.action")}
           </Button>
           <Button asChild>
-            <Link to={`/interactive-message/${current.id}/edit`}>
+            <Link {...editLink(current.id, `/interactive-message/${current.id}`)}>
               <PencilIcon aria-hidden="true" />
               {t("interactiveMessages.edit")}
             </Link>
@@ -131,7 +132,10 @@ export function InteractiveMessagePage() {
               languages={languages.data.languages}
               value={shownLanguage}
               onChange={setLanguageId}
-              onWrite={(id) => navigate(`/interactive-message/${current.id}/edit?language=${id}`)}
+              onWrite={(id) => {
+                const link = editLink(current.id, `/interactive-message/${current.id}`, id);
+                navigate(link.to, { state: link.state });
+              }}
             />
           </MessageDetail>
         </dl>
@@ -147,7 +151,6 @@ export function InteractiveMessagePage() {
         onClose={() => setDeleting(null)}
         onDeleted={() => navigate("/interactive-message", { replace: true })}
       />
-      <Outlet />
     </div>
   );
 }
