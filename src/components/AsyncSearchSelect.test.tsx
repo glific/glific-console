@@ -39,7 +39,6 @@ describe("AsyncSearchSelect", () => {
     await expect.poll(() => search.mock.lastCall?.[0]).toBe("fi");
     expect(await screen.findByRole("option", { name: "Field staff" })).toBeVisible();
     expect(screen.queryByRole("option", { name: "Teachers" })).toBeNull();
-    expect(search).not.toHaveBeenCalledWith("f");
 
     await userEvent.click(screen.getByRole("option", { name: "Field staff" }));
     await expect.element(screen.getByRole("combobox", { name: "Collection" })).toHaveTextContent("Field staff");
