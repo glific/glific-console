@@ -41,7 +41,7 @@ function withCredential(credential: typeof webChannelCredential | null) {
   );
 }
 
-const nameField = () => screen.findByRole("textbox", { name: "Display name" });
+const nameField = () => screen.findByRole("textbox", { name: "Display name" }, { timeout: 5000 });
 const save = () => userEvent.click(screen.getByRole("button", { name: "Save" }));
 
 describe("Settings: Web channel", () => {

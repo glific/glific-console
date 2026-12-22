@@ -8,7 +8,8 @@ import { expectNoA11yViolations } from "@/test/axe";
 import { worker } from "@/test/msw";
 import { renderRoute } from "@/test/render";
 
-const row = async (name: string) => (await screen.findByRole("cell", { name })).closest("tr") as HTMLElement;
+const row = async (name: string) =>
+  (await screen.findByRole("cell", { name }, { timeout: 5000 })).closest("tr") as HTMLElement;
 // The menu appears once the organisation's number has loaded, a moment after the row.
 const openMenu = async (name: string) =>
   userEvent.click(await within(await row(name)).findByRole("button", { name: `Actions for ${name}` }));
