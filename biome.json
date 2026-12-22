@@ -68,7 +68,18 @@
   "plugins": [
     {
       "path": "./tools/ds-lint/rules/no-raw-color.grit",
-      "includes": ["src/**", "!src/styles/tokens.css", "!src/styles/tokens.ts", "!src/components/ui/chart.tsx"]
+      "includes": [
+        "src/**",
+        "!src/styles/tokens.css",
+        "!src/styles/tokens.ts",
+        "!src/components/ui/chart.tsx",
+        "!src/components/ui/ColorInput.test.tsx",
+        "!src/features/web-channel/branding.ts",
+        "!src/features/web-channel/*.test.ts",
+        "!src/features/web-channel/*.test.tsx",
+        "!src/mocks/web-channel.ts",
+        "!src/features/design-system/PickersDemo.tsx"
+      ]
     },
     {
       "path": "./tools/ds-lint/rules/no-raw-color-css.grit",
@@ -80,7 +91,7 @@
     },
     {
       "path": "./tools/ds-lint/rules/no-inline-style.grit",
-      "includes": ["src/**", "!src/components/ui/**"]
+      "includes": ["src/**", "!src/components/ui/**", "!src/features/web-channel/ColourPreview.tsx"]
     },
     {
       "path": "./tools/ds-lint/rules/no-raw-controls.grit",

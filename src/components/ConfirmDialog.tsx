@@ -55,7 +55,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{cancel ?? t("assistants.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{cancel ?? t("form.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
             disabled={pending}

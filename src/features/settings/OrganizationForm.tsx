@@ -91,7 +91,7 @@ export function OrganizationForm({ id, defaults, languages, allowPhoneUpdate, ti
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-section">
+    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-section">
       <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
       <FormSection title={t("settings.tabs.organization")}>
         <FormField

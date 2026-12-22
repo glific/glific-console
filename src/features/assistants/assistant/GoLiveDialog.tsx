@@ -1,8 +1,8 @@
 import { Trans, useTranslation } from "react-i18next";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "@/components/ui/sonner";
 import { errorMessage } from "@/graphql/payload";
 import { useSetLiveVersion } from "../api";
-import { ConfirmDialog } from "../ConfirmDialog";
 import { type AssistantVersion, nextLiveLabel } from "../versions";
 
 interface GoLiveDialogProps {

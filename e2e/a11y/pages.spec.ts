@@ -7,6 +7,9 @@ const pages = [
   { path: "/assistants", heading: "AI assistants" },
   { path: "/assistants/add", heading: /Untitled assistant/ },
   { path: "/settings/organization", heading: "Settings" },
+  { path: "/settings/staff", heading: "Settings" },
+  { path: "/settings/web-channel", heading: "Settings" },
+  { path: "/settings/flows", heading: "Settings" },
   { path: "/design-system", heading: "Design system" },
   { path: "/nowhere", heading: "Page not found" },
 ];
@@ -16,7 +19,7 @@ for (const { path, heading } of pages) {
     await page.goto(path);
     // The first load of each page waits on the real backend, which is slow while CI is cold.
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible({ timeout: 15_000 });
-    if (path === "/contacts") await expect(page.getByRole("table")).toBeVisible();
+    if (path === "/contacts" || path === "/settings/staff") await expect(page.getByRole("table")).toBeVisible();
     if (path === "/settings/organization") {
       await expect(page.getByRole("textbox", { name: "Organisation name" })).not.toHaveValue("");
     }

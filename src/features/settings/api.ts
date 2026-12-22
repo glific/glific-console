@@ -188,8 +188,9 @@ export function useQualityRating() {
   });
 }
 
-export function useProviders() {
+export function useProviders({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled,
     queryKey: settingsKeys.providers(),
     queryFn: async () =>
       ((await request(providersQuery)).providers ?? [])

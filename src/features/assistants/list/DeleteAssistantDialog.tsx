@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "@/components/ui/sonner";
 import { errorMessage } from "@/graphql/payload";
 import { type AssistantSummary, useDeleteAssistant } from "../api";
-import { ConfirmDialog } from "../ConfirmDialog";
 
 interface DeleteAssistantDialogProps {
   assistant: AssistantSummary | null;

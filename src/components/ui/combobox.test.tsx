@@ -124,4 +124,20 @@ describe("Combobox", () => {
       hindi.querySelector("[data-slot=combobox-radio] span"),
     ).not.toBeNull()
   })
+
+  it("greys out its chips while disabled, without failing contrast", async () => {
+    renderWithProviders(
+      <Combobox
+        multiple
+        disabled
+        aria-label="Languages"
+        options={options}
+        value={["en", "hi"]}
+        onValueChange={() => undefined}
+      />,
+    )
+    expect(screen.getByRole("combobox", { name: "Languages" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: /English/ })).toBeDisabled()
+    await expectNoA11yViolations()
+  })
 })

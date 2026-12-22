@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
-import { admins, managers } from "@/features/auth/current-user";
+import { admins, managers, staffManagers } from "@/features/auth/current-user";
 import { RequireAccess } from "@/features/auth/RequireAccess";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequireGlificAdmin } from "@/features/auth/RequireGlificAdmin";
@@ -90,11 +90,15 @@ export function createRoutes(): RouteObject[] {
               children: [
                 {
                   index: true,
-                  lazy: async () => ({ Component: (await import("@/features/assistants/list")).AssistantsPage }),
+                  lazy: async () => ({
+                    Component: (await import("@/features/assistants/list")).AssistantsPage,
+                  }),
                 },
                 {
                   path: ":assistantId",
-                  lazy: async () => ({ Component: (await import("@/features/assistants/assistant")).AssistantPage }),
+                  lazy: async () => ({
+                    Component: (await import("@/features/assistants/assistant")).AssistantPage,
+                  }),
                 },
               ],
             },
@@ -172,8 +176,9 @@ export function createRoutes(): RouteObject[] {
             },
             {
               path: "settings",
+              // Managers see only the Staff tab, as in the current app; every other tab is for admins.
               element: (
-                <RequireAccess allow={admins}>
+                <RequireAccess allow={staffManagers}>
                   <Outlet />
                 </RequireAccess>
               ),
@@ -185,12 +190,30 @@ export function createRoutes(): RouteObject[] {
                   children: [
                     {
                       index: true,
-                      element: <Navigate to="organization" replace />,
+                      lazy: async () => ({
+                        Component: (await import("@/features/settings")).SettingsIndex,
+                      }),
                     },
                     {
                       path: "organization",
+                      element: (
+                        <RequireAccess allow={admins}>
+                          <Outlet />
+                        </RequireAccess>
+                      ),
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({
+                            Component: (await import("@/features/settings")).OrganizationSettingsPage,
+                          }),
+                        },
+                      ],
+                    },
+                    {
+                      path: "staff",
                       lazy: async () => ({
-                        Component: (await import("@/features/settings")).OrganizationSettingsPage,
+                        Component: (await import("@/features/staff")).StaffPage,
                       }),
                     },
                     {
@@ -198,6 +221,38 @@ export function createRoutes(): RouteObject[] {
                       lazy: async () => ({
                         Component: (await import("@/features/settings")).ProviderSettingsPage,
                       }),
+                    },
+                    {
+                      path: "flows",
+                      element: (
+                        <RequireAccess allow={admins}>
+                          <Outlet />
+                        </RequireAccess>
+                      ),
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({
+                            Component: (await import("@/features/organization-flows")).OrganizationFlowsPage,
+                          }),
+                        },
+                      ],
+                    },
+                    {
+                      path: "web-channel",
+                      element: (
+                        <RequireAccess allow={admins}>
+                          <Outlet />
+                        </RequireAccess>
+                      ),
+                      children: [
+                        {
+                          index: true,
+                          lazy: async () => ({
+                            Component: (await import("@/features/web-channel")).WebChannelPage,
+                          }),
+                        },
+                      ],
                     },
                   ],
                 },

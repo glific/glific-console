@@ -947,6 +947,7 @@
     },
     "tabs": {
       "organization": "Organisation",
+      "staff": "Staff",
       "flows": "Flows",
       "billing": "Billing",
       "webChannel": "Web channel"
@@ -1046,5 +1047,215 @@
       "tooManyAttempts": "Too many attempts, please retry after sometime.",
       "error": "Sorry! An error occurred!"
     }
+  },
+  "staff": {
+    "title": "Staff",
+    "search": "Search staff by name",
+    "loadError": "Couldn't load the staff",
+    "empty": {
+      "title": "No staff yet",
+      "description": "People who register with your organisation's number show up here."
+    },
+    "noResults": {
+      "title": "No staff match your search",
+      "description": "Try a different name."
+    },
+    "columns": {
+      "name": "Name",
+      "phone": "Phone number",
+      "role": "Role",
+      "collections": "Collections",
+      "actions": "Actions"
+    },
+    "actions": "Actions for {{name}}",
+    "fields": {
+      "name": "Name",
+      "role": "Role",
+      "roles": "Roles",
+      "rolePlaceholder": "Choose a role",
+      "rolesPlaceholder": "Choose roles",
+      "rolesLocked": "Only admins can change roles.",
+      "collections": "Collections",
+      "collectionsPlaceholder": "Choose collections",
+      "restricted": "Can chat with contacts from assigned collections only"
+    },
+    "errors": {
+      "name": "Name is required.",
+      "roles": "Choose at least one role."
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit staff member",
+      "saved": "Staff member saved",
+      "error": "Couldn't save the staff member. Try again.",
+      "loadError": "Couldn't load roles and collections",
+      "changeRole": "Change role"
+    },
+    "remove": {
+      "action": "Remove",
+      "title": "Remove {{name}}?",
+      "description": "Once deleted this action cannot be undone.",
+      "confirm": "Remove",
+      "done": "{{name}} removed",
+      "error": "Couldn't remove the staff member. Try again."
+    },
+    "bulkRemove": {
+      "title_one": "Remove {{count}} staff member?",
+      "title_other": "Remove {{count}} staff members?",
+      "done_one": "{{count}} staff member removed",
+      "done_other": "{{count}} staff members removed",
+      "error_one": "Couldn't remove {{count}} staff member. Try again.",
+      "error_other": "Couldn't remove {{count}} staff members. Try again."
+    }
+  },
+  "webChannel": {
+    "title": "Web channel",
+    "new": "New",
+    "active": "Chat on your website",
+    "activeHint": "Your branding and business profile apply to the web chat only while this is on.",
+    "saved": "Web channel saved",
+    "saveError": "Couldn't save the web channel. Try again.",
+    "loadError": "Couldn't load the web channel settings",
+    "off": {
+      "title": "The web channel is off.",
+      "description": "Contacts can't sign in to the web chat or connect to it. Anyone who opens a link to it, including links in your web flows, is told the chat is unavailable and shown your WhatsApp number instead. Your settings are kept.",
+      "confirmTitle": "Turn off the web channel?",
+      "confirm": "Turn off"
+    },
+    "link": {
+      "label": "Test link · internal only",
+      "hint": "Use it to check how your chat looks. Contacts reach the chat through links in your web flows, not this one.",
+      "flows": "Go to Flows",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyError": "Couldn't copy the link"
+    },
+    "branding": {
+      "title": "Branding"
+    },
+    "logo": {
+      "label": "Display picture",
+      "description": "Your logo, shown as the avatar in the chat and on the sign-in page. A square image works best.",
+      "hint": "PNG, JPEG, WEBP or SVG up to {{max}}KB",
+      "wrongType": "That file type is not supported.",
+      "tooBig": "That file is {{size}}KB. Please upload something under {{max}}KB.",
+      "noFile": "The upload did not return a file. Please try again.",
+      "uploadError": "An error occurred while uploading the file.",
+      "current": "Current display picture",
+      "remove": "Remove display picture",
+      "uploading": "Uploading",
+      "urlPlaceholder": "Or paste a link: https://…",
+      "upload": "Upload a display picture",
+      "replace": "Replace display picture"
+    },
+    "displayName": {
+      "label": "Display name",
+      "hint": "The name contacts see at the top of the chat and on the sign-in page. Usually your organisation name, or a short form of it.",
+      "placeholder": "e.g. Akshar Foundation"
+    },
+    "colour": {
+      "label": "Brand colour",
+      "hint": "Fills the top of the chat and its buttons. Glific picks dark or light text to go on it, so it stays readable.",
+      "tooLight": "This colour is too close to white. The top of the chat would blend into the page.",
+      "preview": "How the chat looks in this colour",
+      "yourOrganisation": "Your organisation",
+      "send": "Send",
+      "readable": "Text on this colour is easy to read ({{ratio}}:1)",
+      "hardToRead": "Text on this colour is hard to read ({{ratio}}:1)"
+    },
+    "about": {
+      "title": "About the organisation",
+      "description": "The business info contacts can open from the chat menu — the web equivalent of a WhatsApp business profile.",
+      "summary": "Description",
+      "summaryHint": "One or two lines on what your organisation does and who it helps.",
+      "summaryPlaceholder": "e.g. We help young people find their first job through free skills courses.",
+      "website": "Website",
+      "websiteHint": "Contacts can open it from your profile in the chat.",
+      "websitePlaceholder": "e.g. www.example.org",
+      "address": "Address",
+      "addressHint": "Optional. Where contacts can find you.",
+      "email": "Contact email",
+      "emailHint": "Optional. Where contacts can write to you.",
+      "other": "Any other info",
+      "otherHint": "Optional. Anything else contacts should know, such as when you reply."
+    },
+    "secret": {
+      "title": "JWT signature secret",
+      "description": "Your organisation has one secret. Give it to your backend to sign contacts' login tokens (HS256 JWT), and keep it on your server only.",
+      "label": "Signing secret",
+      "hint": "At least 32 characters. It can be replaced but not removed, and replacing it signs out every web user of your organisation immediately.",
+      "empty": "No secret yet. Glific generates one when you save with the web channel on, or you can paste your own.",
+      "confirmTitle": "Replace the signing secret?",
+      "confirmDescription": "Every web user of your organisation is signed out as soon as you save. Switch your backend to the new secret at the same time.",
+      "confirm": "Replace secret"
+    },
+    "errors": {
+      "logo": "Add a display picture.",
+      "displayName": "Display name is required.",
+      "tooLong": "Use at most {{max}} characters.",
+      "colour": "Brand colour is required.",
+      "colourFormat": "Enter a colour like #4C3BCF.",
+      "colourWhite": "Pick a colour that is not this close to white.",
+      "description": "Description is required.",
+      "website": "Website is required.",
+      "websiteFormat": "Enter a link like www.example.org.",
+      "email": "Enter a valid email address.",
+      "secretKept": "The signing secret can be replaced but not removed.",
+      "secretLength": "Use at least {{min}} characters."
+    }
+  },
+  "colorInput": {
+    "pick": "Pick a colour"
+  },
+  "organizationFlows": {
+    "title": "Flows",
+    "description": "Manage organisation flows.",
+    "defaultFlow": "Default flow",
+    "selectFlow": "Select flow",
+    "selectFlowFor": "Select flow ({{name}})",
+    "pickFlow": "Pick a flow",
+    "searchFlows": "Search flows",
+    "noFlows": "No published flows",
+    "unpublished": "A flow that isn't published",
+    "defaultFlowHint": "The selected flow will trigger when end-users aren't in any flow, their message doesn't match any keyword, and the time of their message is as defined below.",
+    "selectDays": "Select days",
+    "pickDays": "Pick days",
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "allDay": "All day",
+    "start": "Start",
+    "startHint": "Note: The next day begins after 12AM.",
+    "stop": "Stop",
+    "otherTimes": "other days and times",
+    "otherTimesHint": "Would you like to trigger a flow for all the other days & times?",
+    "newcontactFlow": "New contact flow",
+    "newcontactHint": "For new contacts messaging your chatbot for the first time",
+    "optinFlow": "Optin flow",
+    "regxFlow": "Regular expression flow",
+    "regxFlowHint": "The selected flow will trigger when end-users aren't in any flow, their message doesn't match any keyword, and their message matches the regular expression defined below.",
+    "regx": "Regular expression",
+    "regxHint": "A pattern that the regular expression engine attempts to match in input text.",
+    "regxOpt": "Regular expression modifiers",
+    "regxOptHint": "Optional, for example i to ignore case.",
+    "errors": {
+      "defaultFlow": "Please select default flow.",
+      "days": "Please select days.",
+      "time": "Not a valid time.",
+      "midnight": "End time cannot be 12 AM.",
+      "newcontactFlow": "New contact flow is required.",
+      "optinFlow": "Optin flow is required.",
+      "regxFlow": "Regular expression flow is required.",
+      "regx": "Regular expression is required."
+    },
+    "saved": "Flows saved",
+    "saveError": "Couldn't save the flows. Try again.",
+    "loadError": "Couldn't load the flow settings"
   }
 }

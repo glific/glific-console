@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SectionNav, type SectionNavItem } from "@/components/SectionNav";
 import { Separator } from "@/components/ui/separator";
+import { admins, useAccess } from "@/features/auth/current-user";
 import { useOrganizationServices } from "@/features/organization/organization";
 import { currentAppUrl } from "@/lib/backend";
 import { useProviders } from "./api";
@@ -9,22 +10,47 @@ import { useProviders } from "./api";
 export function SettingsNav() {
   const { t } = useTranslation();
   const services = useOrganizationServices();
-  const providers = useProviders().data ?? [];
+  const isAdmin = useAccess().can(admins);
+  // The backend serves providers to admins only; a manager's request would fail and retry on every visit.
+  const providers = useProviders({ enabled: isAdmin }).data ?? [];
+
+  const staff: SectionNavItem = {
+    id: "staff",
+    label: t("settings.tabs.staff"),
+    destination: { to: "/settings/staff" },
+  };
+  // Managers can open only Staff, as in the current app.
+  if (!isAdmin) {
+    return (
+      <div className="flex flex-col gap-stack md:w-60 md:shrink-0">
+        <SectionNav label={t("settings.nav.general")} items={[staff]} variant="column" />
+      </div>
+    );
+  }
 
   const general: SectionNavItem[] = [
-    { id: "organization", label: t("settings.tabs.organization"), destination: { to: "/settings/organization" } },
+    {
+      id: "organization",
+      label: t("settings.tabs.organization"),
+      destination: { to: "/settings/organization" },
+    },
+    staff,
     {
       id: "flows",
       label: t("settings.tabs.flows"),
-      destination: { href: currentAppUrl("/settings/organization-flows") },
+      destination: { to: "/settings/flows" },
     },
-    { id: "billing", label: t("settings.tabs.billing"), destination: { href: currentAppUrl("/settings/billing") } },
+    {
+      id: "billing",
+      label: t("settings.tabs.billing"),
+      destination: { href: currentAppUrl("/settings/billing") },
+    },
     ...(services.enabled("webChannelEnabled")
       ? [
           {
             id: "webChannel",
             label: t("settings.tabs.webChannel"),
-            destination: { href: currentAppUrl("/settings/web_channel") },
+            destination: { to: "/settings/web-channel" },
           },
         ]
       : []),

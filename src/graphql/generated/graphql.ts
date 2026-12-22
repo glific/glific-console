@@ -107,6 +107,32 @@ export type EnabledDayInput = {
   id: number;
 };
 
+/** Filtering options for flows */
+export type FlowFilter = {
+  /** Match the channel the flow runs on */
+  channel?: MessageChannelEnum | null | undefined;
+  /** Match the is_active flag of flow */
+  isActive?: boolean | null | undefined;
+  /** Match the is_background flag of flow */
+  isBackground?: boolean | null | undefined;
+  /** Match the is_pinned flag of flow */
+  isPinned?: boolean | null | undefined;
+  /** Match the is_template flag of flow */
+  isTemplate?: boolean | null | undefined;
+  /** Match the keyword */
+  keyword?: string | null | undefined;
+  /** Match the name */
+  name?: string | null | undefined;
+  /** Match the name or keyword or tags */
+  nameOrKeywordOrTags?: string | null | undefined;
+  /** Match the status of flow revision */
+  status?: string | null | undefined;
+  /** Match the tag_ids */
+  tagIds?: Array<number | null | undefined> | null | undefined;
+  /** Match the uuid */
+  uuid?: unknown;
+};
+
 /** The Interactive Message Types enum */
 export type InteractiveMessageTypeEnum =
   | 'LIST'
@@ -140,6 +166,11 @@ export type InteractiveTemplateInput = {
   translations?: unknown;
   type?: InteractiveMessageTypeEnum | null | undefined;
 };
+
+/** The Message Channel enum */
+export type MessageChannelEnum =
+  | 'WEB'
+  | 'WHATSAPP';
 
 /** Lets collapse sort order, limit and offset into its own little groups */
 export type Opts = {
@@ -238,6 +269,25 @@ export type SettingInput = {
 export type SortOrder =
   | 'ASC'
   | 'DESC';
+
+/** Filtering options for users */
+export type UserFilter = {
+  /** Match the name */
+  name?: string | null | undefined;
+  /** Match the phone */
+  phone?: string | null | undefined;
+};
+
+export type UserInput = {
+  addRoleIds?: Array<string | number | null | undefined> | null | undefined;
+  deleteRoleIds?: Array<string | number | null | undefined> | null | undefined;
+  email?: string | null | undefined;
+  groupIds?: Array<string | number | null | undefined> | null | undefined;
+  isRestricted?: boolean | null | undefined;
+  languageId?: string | number | null | undefined;
+  name?: string | null | undefined;
+  roles?: Array<unknown> | null | undefined;
+};
 
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -453,6 +503,22 @@ export type MarkNotificationsReadMutationVariables = Exact<{ [key: string]: neve
 
 export type MarkNotificationsReadMutation = { markNotificationAsRead: boolean | null };
 
+export type OrganizationFlowsQueryVariables = Exact<{
+  filter?: FlowFilter | null | undefined;
+  opts?: Opts | null | undefined;
+}>;
+
+
+export type OrganizationFlowsQuery = { organization: { organization: { id: string | null, newcontactFlowId: string | null, optinFlowId: string | null, regxFlow: { flowId: string | null, regx: string | null, regxOpt: string | null } | null, outOfOffice: { enabled: boolean | null, startTime: string | null, endTime: string | null, flowId: string | null, defaultFlowId: string | null, enabledDays: Array<{ id: number | null, enabled: boolean | null } | null> | null } | null } | null } | null, flows: Array<{ id: string | null, name: string | null } | null> | null };
+
+export type UpdateOrganizationFlowsMutationVariables = Exact<{
+  id: string | number;
+  input: OrganizationInput;
+}>;
+
+
+export type UpdateOrganizationFlowsMutation = { updateOrganization: { organization: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
 export type OrganizationQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -533,3 +599,76 @@ export type WalletBalanceUpdatedSubscriptionVariables = Exact<{
 
 
 export type WalletBalanceUpdatedSubscription = { bspBalance: unknown };
+
+export type StaffQueryVariables = Exact<{
+  filter?: UserFilter | null | undefined;
+  opts?: Opts | null | undefined;
+}>;
+
+
+export type StaffQuery = { countUsers: number | null, users: Array<{ id: string | null, name: string | null, phone: string | null, isRestricted: boolean | null, accessRoles: Array<{ id: string | null, label: string | null } | null> | null, groups: Array<{ id: string | null, label: string | null } | null> | null, contact: { id: string | null } | null } | null> | null };
+
+export type StaffRolesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StaffRolesQuery = { accessRoles: Array<{ id: string | null, label: string | null, isReserved: boolean | null } | null> | null };
+
+export type StaffCollectionsQueryVariables = Exact<{
+  opts?: Opts | null | undefined;
+}>;
+
+
+export type StaffCollectionsQuery = { groups: Array<{ id: string | null, label: string | null } | null> | null };
+
+export type StaffOrganizationPhoneQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StaffOrganizationPhoneQuery = { organization: { organization: { id: string | null, contact: { phone: string | null } | null } | null } | null };
+
+export type UpdateStaffMutationVariables = Exact<{
+  id: string | number;
+  input: UserInput;
+}>;
+
+
+export type UpdateStaffMutation = { updateUser: { user: { id: string | null } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type DeleteStaffMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteStaffMutation = { deleteUser: { errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type WebChannelQueryVariables = Exact<{
+  shortcode: string;
+  filter?: ProviderFilter | null | undefined;
+}>;
+
+
+export type WebChannelQuery = { providers: Array<{ id: string | null, keys: unknown } | null> | null, credential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null } | null, organization: { organization: { id: string | null, shortcode: string | null } | null } | null };
+
+export type CreateWebChannelCredentialMutationVariables = Exact<{
+  input: CredentialInput;
+}>;
+
+
+export type CreateWebChannelCredentialMutation = { createCredential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type UpdateWebChannelCredentialMutationVariables = Exact<{
+  id: string | number;
+  input: CredentialInput;
+}>;
+
+
+export type UpdateWebChannelCredentialMutation = { updateCredential: { credential: { id: string | null, isActive: boolean | null, keys: unknown, secrets: unknown } | null, errors: Array<{ key: string, message: string } | null> | null } | null };
+
+export type UploadWebChannelLogoMutationVariables = Exact<{
+  media: unknown;
+  extension: string;
+  maxSizeKb?: number | null | undefined;
+  folder?: string | null | undefined;
+}>;
+
+
+export type UploadWebChannelLogoMutation = { uploadMedia: string | null };

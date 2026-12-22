@@ -16,6 +16,7 @@ export function OrganizationSettingsPage() {
   if (organization.isError || languages.isError || missing) {
     return (
       <ErrorState
+        className="max-w-2xl"
         title={t("settings.organization.loadError")}
         onRetry={() => {
           void organization.refetch();
@@ -27,7 +28,7 @@ export function OrganizationSettingsPage() {
 
   if (organization.isPending || languages.isPending || !data?.id) {
     return (
-      <div aria-busy="true" className="flex flex-col gap-stack">
+      <div aria-busy="true" className="flex max-w-2xl flex-col gap-stack">
         <span className="sr-only">{t("common.loading")}</span>
         {["name", "languages", "default", "signature", "phone"].map((row) => (
           <div key={row} className="flex flex-col gap-2">

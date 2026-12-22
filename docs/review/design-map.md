@@ -47,8 +47,6 @@ add it here; when the prototype moves a screen, update its row.
 | -------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
 | Home (`/`)                             | `/home`           | The page that opens                                                                           |
 | Contacts (`/contacts`)                 | `/contacts`       | The page that opens                                                                           |
-| Settings (`/settings/*`)               | `/settings`       | The page that opens; also Account menu (bottom left) › Settings                               |
-| My account (`/myaccount`)              | `/home`           | Account menu (bottom left) › My account                                                       |
 | AI assistants (`/assistants`)          | `/ai-assistants`  | The page that opens                                                                           |
 | An AI assistant (`/assistants/:id`)    | `/ai-assistants`  | Click a card                                                                                  |
 | Library (`/library`)                   | `/home`           | Rail › Library: the column of Library pages                                                   |
@@ -59,3 +57,14 @@ add it here; when the prototype moves a screen, update its row.
 | Other Library pages                    | `/home`           | Rail › Library › the page in the column                                                       |
 | Flows (`/flows`)                       | `/flows`          | The page that opens                                                                           |
 | Log in, sign up, reset password        | none              | Not designed in the prototype; compare with the design system page (`/design-system`) instead |
+
+Settings  
+| My account (`/myaccount`) | `/home` | Account menu (bottom left) › My account |
+| Staff (`/settings/staff`) | `/` | Account menu (bottom left) › Settings › Staff |
+| Web channel (`/settings/web-channel`) | `/` | Account menu (bottom left) › Settings › Web channel |
+| Flows (`/settings/flows`) | `/` | Account menu (bottom left) › Settings › Flows |
+| AI assistants (`/assistants`) | `/ai` | AI assistants |
+| An AI assistant (`/assistants/:id`) | `/ai` | AI assistants › click a card |
+| Library pages | `/library/:section` | The section named in the URL |
+| Flows (`/flows`) | `/flows` | The page that opens |
+| Log in, sign up, reset password | none | Not designed in the prototype; compare with the design system page (`/design-system`) instead |

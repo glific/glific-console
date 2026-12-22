@@ -1,10 +1,10 @@
 import { LockIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Spinner } from "@/components/Spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "../ConfirmDialog";
 import { type AssistantVersion, goLiveBlock } from "../versions";
 import { GoLiveDialog } from "./GoLiveDialog";
 import type { AssistantEditor } from "./use-assistant-editor";

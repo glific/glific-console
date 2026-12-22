@@ -1,8 +1,8 @@
 import { Trans, useTranslation } from "react-i18next";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "@/components/ui/sonner";
 import { errorMessage } from "@/graphql/payload";
 import { type AssistantSummary, useCloneAssistant } from "../api";
-import { ConfirmDialog } from "../ConfirmDialog";
 
 interface CloneAssistantDialogProps {
   assistant: AssistantSummary | null;

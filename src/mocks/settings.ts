@@ -30,6 +30,8 @@ export const settingsProviders = [
   { id: "4", name: "Web channel", shortcode: "web_channel" },
   { id: "5", name: "Google Sheet", shortcode: "google_sheets" },
   { id: "6", name: "Maytapi", shortcode: "maytapi" },
+  { id: "7", name: "Google Slides", shortcode: "google_slides" },
+  { id: "8", name: "Exotel", shortcode: "exotel" },
 ];
 
 const serviceAccount = { type: "string", label: "Goth Credentials ", default: null, view_only: false };

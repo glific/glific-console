@@ -15,6 +15,7 @@ interface ListPageProps<TRow extends RowData> {
   actions?: ReactNode;
   breadcrumbs?: readonly Crumb[];
   sections?: ReactNode;
+  headingLevel?: 1 | 2;
   search: { value: string; onValueChange: (value: string) => void; placeholder: string };
   filters?: ReactNode;
   label: string;
@@ -33,6 +34,7 @@ interface ListPageProps<TRow extends RowData> {
   noResults: { title: string; description?: string };
   onRowClick?: (row: TRow) => void;
   bulkActions?: (selected: string[], clear: () => void) => ReactNode;
+  canSelectRow?: (row: TRow) => boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export function ListPage<TRow extends RowData>({
   actions,
   breadcrumbs,
   sections,
+  headingLevel,
   search,
   filters,
   label,
@@ -62,10 +65,22 @@ export function ListPage<TRow extends RowData>({
   noResults,
   onRowClick,
   bulkActions,
+  canSelectRow,
 }: ListPageProps<TRow>) {
   const { t } = useTranslation();
   const [localSorting, setLocalSorting] = useState<SortingState>([]);
   const [selection, setSelection] = useState<RowSelectionState>({});
+  // A selection only covers the rows on screen: kept across a search, page or sort, a bulk action would also hit rows
+  // the user can no longer see.
+  const [selectionScope, setSelectionScope] = useState({ search: search.value, pagination, controlledSorting });
+  if (
+    selectionScope.search !== search.value ||
+    selectionScope.pagination !== pagination ||
+    selectionScope.controlledSorting !== controlledSorting
+  ) {
+    setSelectionScope({ search: search.value, pagination, controlledSorting });
+    setSelection({});
+  }
   const selected = Object.keys(selection).filter((id) => selection[id]);
   const searching = search.value.trim() !== "";
 
@@ -84,6 +99,7 @@ export function ListPage<TRow extends RowData>({
         isLoading={isLoading}
         empty={<EmptyState className="border-0" icon={<SearchXIcon />} {...noResults} />}
         selectable={Boolean(bulkActions)}
+        {...(canSelectRow ? { canSelectRow } : {})}
         rowSelection={selection}
         onRowSelectionChange={setSelection}
         server={{
@@ -106,6 +122,7 @@ export function ListPage<TRow extends RowData>({
         actions={actions}
         breadcrumbs={breadcrumbs}
         sections={sections}
+        headingLevel={headingLevel}
       />
       <div className="flex flex-col gap-stack">
         <div className="flex flex-wrap items-center gap-inline">

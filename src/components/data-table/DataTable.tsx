@@ -47,6 +47,8 @@ interface DataTableProps<TData extends RowData> {
   isLoading?: boolean;
   empty?: ReactNode;
   selectable?: boolean;
+  /** Rows that can't be acted on stay unticked, and Select all skips them. */
+  canSelectRow?: (row: TData) => boolean;
   rowSelection?: RowSelectionState;
   onRowSelectionChange?: (selection: RowSelectionState) => void;
   /** Rows per page for client-side pagination. Omit to show every row. */
@@ -71,6 +73,7 @@ export function DataTable<TData extends RowData>({
   isLoading,
   empty,
   selectable,
+  canSelectRow,
   rowSelection: controlledSelection,
   onRowSelectionChange,
   pageSize,
@@ -95,7 +98,7 @@ export function DataTable<TData extends RowData>({
     columns,
     data,
     getRowId: (row) => getRowId(row),
-    enableRowSelection: Boolean(selectable),
+    enableRowSelection: selectable ? (canSelectRow ? (row) => canSelectRow(row.original) : true) : false,
     state: { sorting, pagination, rowSelection },
     onSortingChange: (updater) => {
       const next = typeof updater === "function" ? updater(sorting) : updater;
@@ -201,6 +204,7 @@ export function DataTable<TData extends RowData>({
                     <Checkbox
                       aria-label={t("dataTable.selectRow")}
                       checked={row.getIsSelected()}
+                      disabled={!row.getCanSelect()}
                       onCheckedChange={(checked) => row.toggleSelected(checked === true)}
                     />
                   </TableCell>

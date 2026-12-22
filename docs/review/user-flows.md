@@ -137,6 +137,52 @@ change these credentials?" first.
 
 **Roles**: as staff, Settings isn't in the account menu and `/settings/organization` doesn't open.
 
+## Staff (admins and managers)
+
+**See the staff**: Settings › Staff → `/settings/staff` lists everyone with their phone, role badges and collections
+→ search by name → "No staff match your search" for a name nobody has → sort by name both ways.
+
+**Edit a member**: a row's ⋯ › Change role → name, role, collections, and for a member whose only role is Staff, "Can chat
+with contacts from assigned collections only" → change the role to Manager → the checkbox goes → Save → one request
+with only the roles that changed → "Staff member saved". An admin who takes Admin away from themselves is logged out.
+
+**Remove a member**: ⋯ › Remove → "Remove {name}?" → Remove → the row goes and "{name} removed" shows.
+
+**Remove several**: tick rows (or Select all) → the bar says "N selected" → Remove → "Remove N staff members?" →
+Remove → "N staff members removed" and the selection clears. Locked rows have a disabled checkbox and no ⋯ menu.
+
+**Who can do what**: the organisation's own number and Glific admins have no Edit or Remove; an admin can't give the
+Glific admin role. A manager sees only the Staff tab, can't edit admins, and can't change roles (the field is
+disabled with "Only admins can change roles."). Staff can't open `/settings/staff`.
+
+## Web channel (admins, when the organisation has it)
+
+**Set it up**: Settings › Web channel → "Chat on your website" is off → turn it on → the test link, display picture,
+display name (with a 30-character count), brand colour with its preview, About the organisation and the signing
+secret appear → upload a picture (a file over the limit says so before uploading) → fill the required fields → Save →
+"Web channel saved", and a signing secret appears if you left it blank.
+
+**Check the form**: clear the display name → Save → "Display name is required." → type a colour close to white → the
+preview warns and Save says "Pick a colour that is not this close to white." → type `abc` in the colour and leave the
+field → it becomes `#AABBCC`. Nothing below the switch is checked while it's off.
+
+**Turn it off / replace the secret**: switch off → Save → "Turn off the web channel?" → Turn off → "The web channel is
+off." shows, and the settings are kept. With it on, change the signing secret → Save → "Replace the signing secret?".
+
+**Roles**: managers and staff can't open `/settings/web-channel`; the tab shows only when the web channel is enabled.
+
+## Flows (admins)
+
+**Default flow**: Settings › Flows → tick "Default flow" → pick a flow, days, and either "All day" or a start and stop
+time → once days are picked, "Select flow" for the other days and times appears → Save → "Flows saved". A stop time of
+12 AM says "End time cannot be 12 AM."; no days says "Please select days.".
+
+**Other flows**: tick "New contact flow", "Optin flow" or "Regular expression flow" to enable its fields; each needs a
+flow, and the regular expression flow also needs an expression. Unticking one and saving clears it. Only published
+flows are offered. Cancel puts back what was saved.
+
+**Roles**: managers and staff can't open `/settings/flows`.
+
 ## My account
 
 **Account details**: account menu › My account → `/myaccount` shows the name, phone number and email, read-only.

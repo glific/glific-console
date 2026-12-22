@@ -214,7 +214,7 @@ export const settingsSection: NavSection = {
   icon: SettingsIcon,
   pages: [
     { id: "settings", label: "nav.pages.organizationSettings", allow: admins, to: "/settings" },
-    { id: "staff", label: "nav.pages.staff", allow: staffManagers, currentAppPath: "/staff-management" },
+    { id: "staff", label: "nav.pages.staff", allow: staffManagers, to: "/settings/staff" },
     {
       id: "roles",
       label: "nav.pages.roles",
